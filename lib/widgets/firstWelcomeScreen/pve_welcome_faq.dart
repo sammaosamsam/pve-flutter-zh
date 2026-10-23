@@ -39,7 +39,7 @@ class PveWelcomePageFAQ extends StatelessWidget {
           ),
           const PveAnswer(
               text:
-                  "Spice is currently supported, and we also support VNC through noVNC." ),
+                  "Spice is currently supported, and we also support VNC through noVNC."),
           const PveQuestion(text: "Which Spice client works?"),
           const PveAnswer(
               text:
@@ -47,7 +47,8 @@ class PveWelcomePageFAQ extends StatelessWidget {
           Center(
             child: OutlinedButton(
               onPressed: () {
-                final link = Platform.isIOS ? Links.aSpiceClient : Links.opaqueApp;
+                final link =
+                    Platform.isIOS ? Links.aSpiceClient : Links.opaqueApp;
                 launchUrl(link);
               },
               style: OutlinedButton.styleFrom(
