@@ -60,20 +60,24 @@ class _PveRRDChartState extends State<PveRRDChart> {
     return Column(
       crossAxisAlignment: widget.titleAlignment,
       children: <Widget>[
-        Container(
-          width: widget.titleWidth,
-          padding: widget.titlePadding,
-          child: ListTile(
-            leading: widget.icon,
-            title: Text(
-              widget.title!,
-              style: TextStyle(
-                  fontSize: 12, color: fgColor, fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              '${widget.subtitle}',
-              style: TextStyle(
-                  fontSize: 20, color: fgColor, fontWeight: FontWeight.bold),
+        SafeArea(
+          bottom: false,
+          top: false,
+          child: Container(
+            padding: widget.titlePadding,
+            width: widget.titleWidth,
+            child: ListTile(
+              leading: widget.icon,
+              title: Text(
+                widget.title!,
+                style: TextStyle(
+                    fontSize: 12, color: fgColor, fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                '${widget.subtitle}',
+                style: TextStyle(
+                    fontSize: 20, color: fgColor, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ),
