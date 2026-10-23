@@ -62,9 +62,7 @@ class PveNodeOverview extends StatelessWidget {
             ),
           ),
           backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-          body: SafeArea(
-            bottom: !Platform.isIOS,
-            child: SingleChildScrollView(
+          body: SingleChildScrollView(
               child: Column(
                 children: <Widget>[
                   if (rrd.isNotEmpty)
@@ -446,10 +444,10 @@ class PveNodeOverview extends StatelessWidget {
                           .data!
                           .compareTo((b.title as Text).data!)),
                   ),
+                  SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
                 ],
               ),
             ),
-          ),
         );
       },
     );

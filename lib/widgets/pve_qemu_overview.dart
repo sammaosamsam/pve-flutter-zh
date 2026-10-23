@@ -66,9 +66,7 @@ class PveQemuOverview extends StatelessWidget {
                 title: Text(config?.name ?? 'VM $guestID'),
               ),
               backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              body: SafeArea(
-                bottom: !Platform.isIOS,
-                child: SingleChildScrollView(
+              body: SingleChildScrollView(
                     child: Column(
                   children: <Widget>[
                     PveGuestOverviewHeader(
@@ -236,9 +234,9 @@ class PveQemuOverview extends StatelessWidget {
                                 title: Text(net),
                               )
                           ]),
+                    SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
                   ],
                 )),
-              ),
             );
           }),
     );

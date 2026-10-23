@@ -65,9 +65,7 @@ class PveLxcOverview extends StatelessWidget {
                 title: Text(config?.hostname ?? 'CT $guestID'),
               ),
               backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              body: SafeArea(
-                bottom: !Platform.isIOS,
-                child: SingleChildScrollView(
+              body: SingleChildScrollView(
                   child: Column(
                     children: <Widget>[
                       PveGuestOverviewHeader(
@@ -247,11 +245,11 @@ class PveLxcOverview extends StatelessWidget {
                                 subtitle: const Text('DNS Server'),
                               ),
                             ]),
-                      ]
+                      ],
+                      SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
                     ],
                   ),
                 ),
-              ),
             );
           }),
     );
