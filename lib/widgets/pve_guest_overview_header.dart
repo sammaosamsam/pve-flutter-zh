@@ -51,7 +51,7 @@ class PveGuestOverviewHeader extends StatelessWidget {
           fit: StackFit.expand,
           alignment: Alignment.center,
           children: <Widget>[
-            if (background != null) background!,
+            ?background,
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[

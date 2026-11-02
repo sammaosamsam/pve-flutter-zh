@@ -7,10 +7,9 @@ typedef PveConfigEditorBuilder<T> = Widget Function(
 
 class PveConfigEditorController<T> {
   PveConfigEditorController({
-    required void Function(bool) onDirtyChanged,
-    required void Function(T) onValueChanged,
-  })  : _onDirtyChanged = onDirtyChanged,
-        _onValueChanged = onValueChanged;
+    required this._onDirtyChanged,
+    required this._onValueChanged,
+  });
 
   final void Function(bool) _onDirtyChanged;
   final void Function(T) _onValueChanged;
