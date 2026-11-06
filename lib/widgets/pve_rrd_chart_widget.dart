@@ -99,8 +99,8 @@ class _PveRRDChartState extends State<PveRRDChart> {
               onPanDown: (details) {
                 setState(() {
                   touchpoint = Point(
-                    details.globalPosition.dx,
-                    details.globalPosition.dy,
+                    details.localPosition.dx,
+                    details.localPosition.dy,
                   );
                 });
               },

@@ -109,30 +109,34 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
         ..severity = PveMigrateSeverity.warning
         ..message = "Couldn't get migration preconditions from API!"));
       yield latestState.rebuild((b) => b..preconditions.replace(preconditions));
+      return;
     }
-    final qPreconditions = qPreconditions0!;
-    for (var d in qPreconditions.localDisks!) {
-      var disk = d.asMap;
-      if (disk['cdrom'] == 1) {
-        if (disk['volid'].contains('vm-$guestID-cloudinit')) {
-          if (qPreconditions.running!) {
+    final qPreconditions = qPreconditions0;
+    if (qPreconditions.localDisks != null) {
+      for (var d in qPreconditions.localDisks!) {
+        var disk = d.asMap;
+        if (disk['cdrom'] == 1) {
+          if ((disk['volid'] as String?)?.contains('vm-$guestID-cloudinit') ??
+              false) {
+            if (qPreconditions.running ?? false) {
+              preconditions.add(PveMigrateCondition((b) => b
+                ..severity = PveMigrateSeverity.error
+                ..message =
+                    "Can't live migrate VM with local cloudinit disk, use shared storage instead"));
+            } else {
+              continue;
+            }
+          } else {
             preconditions.add(PveMigrateCondition((b) => b
               ..severity = PveMigrateSeverity.error
-              ..message =
-                  "Can't live migrate VM with local cloudinit disk, use shared storage instead"));
-          } else {
-            continue;
+              ..message = "Can't migrate VM with local CD/DVD"));
           }
         } else {
           preconditions.add(PveMigrateCondition((b) => b
-            ..severity = PveMigrateSeverity.error
-            ..message = "Can't migrate VM with local CD/DVD"));
+            ..severity = PveMigrateSeverity.warning
+            ..message =
+                "Migration with local disk might take long: ${Renderers.formatSize(disk['size'])}"));
         }
-      } else {
-        preconditions.add(PveMigrateCondition((b) => b
-          ..severity = PveMigrateSeverity.warning
-          ..message =
-              "Migration with local disk might take long: ${Renderers.formatSize(disk['size'])}"));
       }
     }
 

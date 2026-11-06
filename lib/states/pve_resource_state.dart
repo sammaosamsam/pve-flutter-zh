@@ -1,5 +1,6 @@
 import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
+import 'package:collection/collection.dart';
 import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart';
 import 'package:pve_flutter_frontend/states/pve_base_state.dart';
 
@@ -50,8 +51,8 @@ abstract class PveResourceState
   Iterable<PveClusterResourcesModel> get storages =>
       resources.where((element) => element.type == "storage");
 
-  PveClusterResourcesModel resourceByID(String id) =>
-      resources.singleWhere((element) => element.id == id);
+  PveClusterResourcesModel? resourceByID(String id) =>
+      resources.singleWhereOrNull((element) => element.id == id);
 
   bool get isStandalone => nodes.length < 2;
 

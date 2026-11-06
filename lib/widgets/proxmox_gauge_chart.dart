@@ -34,8 +34,9 @@ class ProxmoxGaugeChartPainter extends CustomPainter {
         center: size.center(Offset(0, size.height / 2)),
         height: size.width,
         width: size.width);
-    canvas.drawArc(
-        circleRect, -pi, pi * (value / maxValue!), false, foregroundPaint);
+    final maxVal = maxValue ?? 0;
+    final ratio = maxVal > 0 ? (value / maxVal).clamp(0.0, 1.0) : 0.0;
+    canvas.drawArc(circleRect, -pi, pi * ratio, false, foregroundPaint);
 
     canvas.drawArc(circleRect, -pi, pi, false, backgroundPaint);
   }
@@ -195,8 +196,8 @@ class ProxmoxGaugeChartListTile extends StatelessWidget {
             width: 100,
             height: 50,
             child: ProxmoxGaugeChart(
-              value: value as double? ?? 0.0,
-              maxValue: maxValue as double? ?? 100.0,
+              value: value?.toDouble() ?? 0.0,
+              maxValue: maxValue?.toDouble() ?? 100.0,
               info: legend ?? const SizedBox(),
             ),
           )

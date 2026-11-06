@@ -112,19 +112,26 @@ class ProxmoxLineChart extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) {
-    return true;
+  bool shouldRepaint(covariant ProxmoxLineChart oldDelegate) {
+    return oldDelegate.data != data ||
+        oldDelegate.touchPoint != touchPoint ||
+        oldDelegate.staticMax != staticMax ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.textColor != textColor ||
+        oldDelegate.shadeColorTop != shadeColorTop ||
+        oldDelegate.shadeColorBottom != shadeColorBottom;
   }
 
   List<Point> convertDataToPoints(List<Point> data, Size size, num maxima) {
     if (data.isEmpty) return [];
 
     final bottomY = size.height;
-    final xDiff = size.width / (data.length - 1);
+    final safeMaxima = maxima > 0 ? maxima : 1;
+    final xDiff = data.length > 1 ? size.width / (data.length - 1) : 0.0;
 
     final List<Point> converted = [];
     data.asMap().forEach((i, e) {
-      final y = bottomY - (e.y / maxima * (bottomY));
+      final y = bottomY - (e.y / safeMaxima * bottomY);
       converted.add(Point(xDiff * i, y));
     });
     return converted;

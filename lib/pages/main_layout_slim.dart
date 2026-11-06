@@ -341,9 +341,11 @@ class MobileDashboard extends StatelessWidget {
                         aggrMem += element.maxmem ?? 0;
                       }
                       final cpuUsagePercent =
-                          ((aggrCpuUsage / aggrCpus) * 100).toStringAsFixed(2);
+                          (aggrCpus > 0 ? (aggrCpuUsage / aggrCpus) * 100 : 0.0)
+                              .toStringAsFixed(2);
                       final memUsagePercent =
-                          ((aggrMemUsage / aggrMem) * 100).toStringAsFixed(2);
+                          (aggrMem > 0 ? (aggrMemUsage / aggrMem) * 100 : 0.0)
+                              .toStringAsFixed(2);
                       return PveResourceDataCardWidget(
                         title: const Text(
                           'Analytics',

@@ -264,10 +264,12 @@ class PveGuestBackupContent extends StatelessWidget {
                     ),
                     OutlinedButton.icon(
                       onPressed: () async {
-                        final guard = (await _showConfirmDialog(
-                            context,
-                            'Attention',
-                            'Do you really want to delete this backup?'))!;
+                        final guard = await _showConfirmDialog(
+                              context,
+                              'Attention',
+                              'Do you really want to delete this backup?',
+                            ) ??
+                            false;
                         if (guard) {
                           fBloc.events.add(DeleteFile(volid));
                           if (context.mounted) Navigator.of(context).pop();
@@ -358,26 +360,41 @@ class _PveConfigurationDialogState extends State<PveConfigurationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
+    return FutureBuilder<String?>(
       future: configuration,
-      builder: (context, snapshot) => AlertDialog(
-        insetPadding: const EdgeInsets.all(4),
-        title: const Text("Configuration"),
-        content: snapshot.hasData
-            ? SingleChildScrollView(child: Text(snapshot.data as String))
-            : const Center(
-                child: CircularProgressIndicator(),
-              ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(
-              'Close',
-              style: TextStyle(fontWeight: FontWeight.bold),
+      builder: (context, snapshot) {
+        Widget content;
+        if (snapshot.hasError) {
+          content = SingleChildScrollView(
+            child: Text('Failed to load configuration: ${snapshot.error}'),
+          );
+        } else if (snapshot.connectionState != ConnectionState.done) {
+          content = const SizedBox(
+            height: 64,
+            child: Center(
+              child: CircularProgressIndicator(),
             ),
-          )
-        ],
-      ),
+          );
+        } else {
+          content = SingleChildScrollView(
+            child: Text(snapshot.data ?? 'No configuration available'),
+          );
+        }
+        return AlertDialog(
+          insetPadding: const EdgeInsets.all(4),
+          title: const Text("Configuration"),
+          content: content,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text(
+                'Close',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            )
+          ],
+        );
+      },
     );
   }
 }
@@ -470,10 +487,16 @@ class _PveBackupFormState extends State<PveBackupForm> {
                                   return;
                                 }
 
+                                final selectedStorage =
+                                    widget.sBloc.latestState.selected;
+                                if (selectedStorage == null) {
+                                  return;
+                                }
+
                                 startBackup(
                                   widget.sBloc.apiClient,
                                   widget.sBloc.latestState.nodeID,
-                                  widget.sBloc.latestState.selected!.id,
+                                  selectedStorage.id,
                                   widget.guestID,
                                   compression,
                                   mode!,

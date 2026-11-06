@@ -28,7 +28,7 @@ class PveMigrateStreamConnector extends StatelessWidget {
         final PveMigrateState mState = mBloc.latestState;
         final guest = globalResourceState
             .resourceByID('${mState.guestType}/${mBloc.guestID}');
-        if (guest.node != mState.nodeID) {
+        if (guest != null && guest.node != mState.nodeID) {
           mBloc.events.add(SourceNodeChanged(guest.node));
           nbloc.events.add(LoadNodesEvent());
           nbloc.events.add(UpdateDisallowedNodes(<String?>{guest.node}));
@@ -47,11 +47,14 @@ class PveMigrateStreamConnector extends StatelessWidget {
         child: StreamListener<PveMigrateState>(
           stream: mBloc.state.distinct(),
           onStateChange: (state) {
-            if (state.taskUPID != tBloc.latestState.upid) {
-              tBloc.events.add(SetTaskUPID(state.taskUPID));
-              Navigator.of(context).pop();
+            if (state.taskUPID != null &&
+                state.taskUPID != tBloc.latestState.upid) {
+              final taskUPID = state.taskUPID!;
+              tBloc.events.add(SetTaskUPID(taskUPID));
+              final navigator = Navigator.of(context);
+              navigator.pop();
               showTaskLogBottomSheet(
-                  context, mBloc.apiClient, state.nodeID, state.taskUPID!,
+                  navigator.context, mBloc.apiClient, state.nodeID, taskUPID,
                   icon: const Icon(Icons.save),
                   jobTitle: Text('Migration ${mBloc.guestID}'));
             }

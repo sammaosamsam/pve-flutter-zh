@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -264,8 +262,9 @@ class PveNodeOverview extends StatelessWidget {
                                 Renderers.formatSize(status!.rootfs.used),
                             totalValue:
                                 Renderers.formatSize(status.rootfs.total),
-                            usedPercent:
-                                (status.rootfs.used) / (status.rootfs.total),
+                            usedPercent: status.rootfs.total > 0
+                                ? (status.rootfs.used) / (status.rootfs.total)
+                                : 0.0,
                           ),
                         ),
                       ),
@@ -385,9 +384,10 @@ class PveNodeOverview extends StatelessWidget {
                               color: state.isDiskHealthy(d)
                                   ? Colors.grey
                                   : Colors.red),
-                          title: Text('${d.type!.toUpperCase()}: ${d.devPath}'),
+                          title: Text(
+                              '${(d.type ?? 'unknown').toUpperCase()}: ${d.devPath ?? '-'}'),
                           subtitle: Text(
-                              'Usage: ${d.used} ${Renderers.formatSize(d.size ?? 0)}'),
+                              'Usage: ${d.used ?? '-'} ${Renderers.formatSize(d.size ?? 0)}'),
                           trailing: IconButton(
                             icon: const Icon(
                               Icons.info,
@@ -400,15 +400,15 @@ class PveNodeOverview extends StatelessWidget {
                                 children: <Widget>[
                                   ListTile(
                                     title: const Text("Device"),
-                                    subtitle: Text(d.devPath!),
+                                    subtitle: Text(d.devPath ?? '-'),
                                   ),
                                   ListTile(
                                     title: const Text("Type"),
-                                    subtitle: Text(d.type!),
+                                    subtitle: Text(d.type ?? 'unknown'),
                                   ),
                                   ListTile(
                                     title: const Text("Usage"),
-                                    subtitle: Text(d.used!),
+                                    subtitle: Text(d.used ?? '-'),
                                   ),
                                   ListTile(
                                     title: const Text("GPT"),
@@ -416,15 +416,15 @@ class PveNodeOverview extends StatelessWidget {
                                   ),
                                   ListTile(
                                     title: const Text("Model"),
-                                    subtitle: Text(d.model!),
+                                    subtitle: Text(d.model ?? '-'),
                                   ),
                                   ListTile(
                                     title: const Text("Serial"),
-                                    subtitle: Text(d.serial!),
+                                    subtitle: Text(d.serial ?? '-'),
                                   ),
                                   ListTile(
                                     title: const Text("S.M.A.R.T"),
-                                    subtitle: Text(d.health!),
+                                    subtitle: Text(d.health ?? 'UNKNOWN'),
                                   ),
                                   ListTile(
                                     title: const Text("Wearout"),

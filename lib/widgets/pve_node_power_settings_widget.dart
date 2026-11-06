@@ -55,30 +55,32 @@ class PveNodePowerSettings extends StatelessWidget {
       PveNodeOverviewBloc bloc, String actionText) async {
     String capitalizedActionText =
         actionText[0].toUpperCase() + actionText.substring(1);
-    bool confirmed = await showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            contentPadding: const EdgeInsets.fromLTRB(24.0, 12.0, 24.0, 16.0),
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('$capitalizedActionText node?'),
-                const Icon(Icons.warning),
+    final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              contentPadding: const EdgeInsets.fromLTRB(24.0, 12.0, 24.0, 16.0),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text('$capitalizedActionText node?'),
+                  const Icon(Icons.warning),
+                ],
+              ),
+              content: Text(
+                  "A $actionText of '${bloc.nodeID}' might render the node and all its virtual guests unavailable for a prolonged period."),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text("Cancel")),
+                TextButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(capitalizedActionText))
               ],
-            ),
-            content: Text(
-                "A $actionText of '${bloc.nodeID}' might render the node and all its virtual guests unavailable for a prolonged period."),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text("Cancel")),
-              TextButton(
-                  onPressed: () => Navigator.of(context).pop(true),
-                  child: Text(capitalizedActionText))
-            ],
-          );
-        });
+            );
+          },
+        ) ??
+        false;
     if (confirmed) {
       bloc.events.add(PerformNodeAction(action));
       if (context.mounted) Navigator.of(context).pop();

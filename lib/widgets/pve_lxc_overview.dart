@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +49,7 @@ class PveLxcOverview extends StatelessWidget {
       stream: resourceBloc.state,
       onStateChange: (globalResourceState) {
         final guest = globalResourceState.resourceByID('lxc/$guestID');
-        if (guest.node != lxcBloc.latestState.nodeID) {
+        if (guest != null && guest.node != lxcBloc.latestState.nodeID) {
           lxcBloc.events.add(Migration(false, guest.node));
         }
       },
@@ -212,13 +210,14 @@ class PveLxcOverview extends StatelessWidget {
                             ),
                           ),
                           children: <Widget>[
-                            for (var net in config.net!)
-                              ListTile(
-                                leading:
-                                    const FaIcon(FontAwesomeIcons.ethernet),
-                                dense: true,
-                                title: Text(net),
-                              ),
+                            if (config.net != null)
+                              for (var net in config.net!)
+                                ListTile(
+                                  leading:
+                                      const FaIcon(FontAwesomeIcons.ethernet),
+                                  dense: true,
+                                  title: Text(net),
+                                ),
                           ]),
                       PveResourceDataCardWidget(
                           title: const Text(
@@ -303,7 +302,9 @@ class PveLxcOverview extends StatelessWidget {
               create: (context) => PveStorageSelectorBloc(
                 apiClient: client,
                 init: PveStorageSelectorState.init(nodeID: nodeID)
-                    .rebuild((b) => b..content = PveStorageContentType.backup),
+                    .rebuild((b) => b
+                      ..content = PveStorageContentType.backup
+                      ..filterActive = true),
               )..events.add(LoadStoragesEvent()),
               dispose: (context, PveStorageSelectorBloc bloc) => bloc.dispose(),
             ),

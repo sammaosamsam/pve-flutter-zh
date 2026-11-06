@@ -7,7 +7,7 @@ class Validators {
   );
 
   static final RegExp _dnsExp = RegExp(
-      r'^(?:(([a-zA-Z0-9]([a-zA-Z0-9\\-]*[a-zA-Z0-9])?)\\.)*([A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?))$');
+      r'^(?:(([a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?)\.)*([a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?))$');
   static const ipv4Octet = "(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])";
   static final RegExp _ipv4RegExp =
       RegExp("^(?:(?:(?:$ipv4Octet\\.){3}$ipv4Octet))\$");

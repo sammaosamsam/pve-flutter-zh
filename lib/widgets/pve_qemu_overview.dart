@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -50,7 +48,7 @@ class PveQemuOverview extends StatelessWidget {
       stream: rBloc.state,
       onStateChange: (globalResourceState) {
         final guest = globalResourceState.resourceByID('qemu/$guestID');
-        if (guest.node != bloc.latestState.nodeID) {
+        if (guest != null && guest.node != bloc.latestState.nodeID) {
           bloc.events.add(Migration(false, guest.node));
         }
       },
@@ -203,33 +201,38 @@ class PveQemuOverview extends StatelessWidget {
                           ),
                           ListTile(
                             leading: const FaIcon(FontAwesomeIcons.database),
-                            title:
-                                Text(config.scsihw?.name ?? 'Default (i440fx)'),
+                            title: Text(
+                                config.scsihw?.name ?? 'Default (LSI 53C895A)'),
                             subtitle: const Text('SCSI Controller'),
                             dense: true,
                           ),
-                          for (var ide in config.ide!)
-                            ListTile(
-                              leading:
-                                  const FaIcon(FontAwesomeIcons.compactDisc),
-                              title: Text(ide),
-                              subtitle: const Text('CD/DVD Drive'),
-                              dense: true,
-                            ),
-                          for (var scsi in config.scsi!)
-                            ListTile(
-                              leading: const FaIcon(FontAwesomeIcons.hardDrive),
-                              title: Text(scsi),
-                              subtitle: const Text('Hard Disk'),
-                              dense: true,
-                            ),
-                          for (var net in config.net!)
-                            ListTile(
-                              leading: const FaIcon(FontAwesomeIcons.ethernet),
-                              dense: true,
-                              subtitle: const Text('Network Device'),
-                              title: Text(net),
-                            )
+                          if (config.ide != null)
+                            for (var ide in config.ide!)
+                              ListTile(
+                                leading:
+                                    const FaIcon(FontAwesomeIcons.compactDisc),
+                                title: Text(ide),
+                                subtitle: const Text('CD/DVD Drive'),
+                                dense: true,
+                              ),
+                          if (config.scsi != null)
+                            for (var scsi in config.scsi!)
+                              ListTile(
+                                leading:
+                                    const FaIcon(FontAwesomeIcons.hardDrive),
+                                title: Text(scsi),
+                                subtitle: const Text('Hard Disk'),
+                                dense: true,
+                              ),
+                          if (config.net != null)
+                            for (var net in config.net!)
+                              ListTile(
+                                leading:
+                                    const FaIcon(FontAwesomeIcons.ethernet),
+                                dense: true,
+                                subtitle: const Text('Network Device'),
+                                title: Text(net),
+                              )
                         ]),
                   SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
                 ],
