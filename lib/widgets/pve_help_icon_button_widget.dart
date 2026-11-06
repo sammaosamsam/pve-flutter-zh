@@ -17,10 +17,11 @@ class PveHelpIconButton extends StatelessWidget {
     return IconButton(
       icon: const Icon(Icons.help),
       tooltip: "Documentation",
-      onPressed: () {
+      onPressed: () async {
         try {
-          tryLaunchUrl(baseUrl.replace(path: '/pve-docs/$docPath'));
+          await tryLaunchUrl(baseUrl.replace(path: '/pve-docs/$docPath'));
         } catch (e) {
+          if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
               "Could not open Docs",

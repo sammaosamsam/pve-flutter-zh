@@ -16,7 +16,16 @@ class PveSubscriptionAlertDialog extends StatelessWidget {
       actions: [
         TextButton(
             onPressed: () async {
-              await tryLaunchUrl(Links.pvePricing);
+              try {
+                await tryLaunchUrl(Links.pvePricing);
+              } catch (_) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Could not open subscription page'),
+                  ),
+                );
+              }
             },
             child: const Text('Get subscription'))
       ],

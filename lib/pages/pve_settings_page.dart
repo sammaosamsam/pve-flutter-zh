@@ -26,6 +26,7 @@ class PveSettingsPage extends StatelessWidget {
                   onTap: () => _launchUrl(
                     url: Links.privacyPolicyUrl,
                     onFailure: () {
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
@@ -48,6 +49,7 @@ class PveSettingsPage extends StatelessWidget {
                   onTap: () => _launchUrl(
                     url: Links.proxmoxForum,
                     onFailure: () {
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
@@ -65,6 +67,7 @@ class PveSettingsPage extends StatelessWidget {
                   onTap: () => _launchUrl(
                     url: Links.bugzillaUri,
                     onFailure: () {
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
@@ -83,12 +86,12 @@ class PveSettingsPage extends StatelessWidget {
     );
   }
 
-  void _launchUrl({
+  Future<void> _launchUrl({
     required Uri url,
     required VoidCallback onFailure,
-  }) {
+  }) async {
     try {
-      tryLaunchUrl(url);
+      await tryLaunchUrl(url);
     } catch (_) {
       onFailure();
     }
