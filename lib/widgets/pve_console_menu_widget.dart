@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -31,6 +32,7 @@ class PveConsoleMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
     return SingleChildScrollView(
       child: Container(
         constraints:
@@ -38,7 +40,7 @@ class PveConsoleMenu extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if ((Platform.isAndroid || Platform.isIOS) && (allowSpice ?? true))
+            if (isMobile && (allowSpice ?? true))
               ListTile(
                 title: const Text(
                   "SPICE",
@@ -57,8 +59,24 @@ class PveConsoleMenu extends StatelessWidget {
                   } else {
                     throw 'Unsupported console type "$type", must be one of "qemu", "lxc", "node"';
                   }
-                  final response = await apiClient.postRequest(apiPath);
-                  final data = json.decode(response.body)['data'];
+
+                  Map<dynamic, dynamic>? data;
+                  try {
+                    final response = await apiClient.postRequest(apiPath);
+                    final decoded = json.decode(response.body);
+                    if (decoded is Map) {
+                      data = decoded['data'] as Map?;
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      showTextDialog(
+                        context,
+                        'SPICE connection failed',
+                        e.toString(),
+                      );
+                    }
+                    return;
+                  }
                   if (data == null) {
                     if (context.mounted) {
                       showTextDialog(context, 'Empty reply from SPICE API',
@@ -98,8 +116,7 @@ class PveConsoleMenu extends StatelessWidget {
                   }
                 },
               ),
-            if (Platform.isAndroid ||
-                Platform.isIOS) // web_view is only available for mobile :(
+            if (isMobile) // web_view is only available for mobile :(
               ListTile(
                 title: const Text(
                   //type == "qemu" ? "noVNC Console" : "xterm.js Console",
@@ -192,12 +209,13 @@ class PVEWebConsole extends StatefulWidget {
 
 class PVEWebConsoleState extends State<PVEWebConsole> {
   InAppWebViewController? webViewController;
+  late final String _consoleUrl;
+  late final Future<void> _cookieFuture;
 
   @override
-  Widget build(BuildContext context) {
-    final ticket = widget.apiClient.credentials.ticket!;
+  void initState() {
+    super.initState();
     final baseUrl = widget.apiClient.credentials.apiBaseUrl;
-
     var consoleUrl =
         "$baseUrl/?novnc=1&node=${widget.node}&isFullscreen=true&resize=scale";
     if (widget.guestID != null) {
@@ -206,125 +224,156 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
     } else {
       consoleUrl += "&console=shell";
     }
-    WidgetsFlutterBinding.ensureInitialized();
+    _consoleUrl = consoleUrl;
+    _cookieFuture = _initAuthCookie();
+  }
 
-    return FutureBuilder(
-        future: CookieManager.instance().setCookie(
-          url: WebUri(consoleUrl),
-          name: 'PVEAuthCookie',
-          value: ticket,
-        ),
+  Future<void> _initAuthCookie() async {
+    final ticket = widget.apiClient.credentials.ticket;
+    if (ticket == null || ticket.isEmpty) {
+      throw StateError('Missing authentication ticket for web console');
+    }
+    await CookieManager.instance().setCookie(
+      url: WebUri(_consoleUrl),
+      name: 'PVEAuthCookie',
+      value: ticket,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      appBar: PveAppBar(),
+      body: FutureBuilder<void>(
+        future: _cookieFuture,
         builder: (context, snapshot) {
-          return Scaffold(
-            resizeToAvoidBottomInset: false,
-            appBar: PveAppBar(),
-            body: InAppWebView(
-              onReceivedServerTrustAuthRequest: (controller, challenge) async {
-                final cert = challenge.protectionSpace.sslCertificate;
-                final certBytes = cert?.x509Certificate?.encoded;
-                final sslError = challenge.protectionSpace.sslError?.message;
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  'Failed to initialize console: ${snapshot.error}',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return InAppWebView(
+            onReceivedServerTrustAuthRequest: (controller, challenge) async {
+              final cert = challenge.protectionSpace.sslCertificate;
+              final certBytes = cert?.x509Certificate?.encoded;
+              final sslError = challenge.protectionSpace.sslError?.message;
 
-                String? issuedTo = cert?.issuedTo?.CName.toString();
-                String? hash = certBytes != null
-                    ? sha256.convert(certBytes).toString()
-                    : null;
+              String? issuedTo = cert?.issuedTo?.CName.toString();
+              String? hash = certBytes != null
+                  ? sha256.convert(certBytes).toString()
+                  : null;
 
-                final settings =
-                    await ProxmoxGeneralSettingsModel.fromLocalStorage();
+              final settings =
+                  await ProxmoxGeneralSettingsModel.fromLocalStorage();
 
-                bool trust = false;
-                if (hash != null && settings.trustedFingerprints != null) {
-                  trust = settings.trustedFingerprints!.contains(hash);
-                }
+              bool trust = false;
+              if (hash != null && settings.trustedFingerprints != null) {
+                trust = settings.trustedFingerprints!.contains(hash);
+              }
 
-                if (!trust) {
-                  // format hash to '01:23:...' format
-                  String? formattedHash = hash?.toUpperCase().replaceAllMapped(
-                      RegExp(r"[a-zA-Z0-9]{2}"),
-                      (match) => "${match.group(0)}:");
-                  formattedHash = formattedHash?.substring(
+              if (!trust) {
+                // format hash to '01:23:...' format
+                String? formattedHash = hash?.toUpperCase().replaceAllMapped(
+                    RegExp(r"[a-zA-Z0-9]{2}"), (match) => "${match.group(0)}:");
+                if (formattedHash != null && formattedHash.isNotEmpty) {
+                  formattedHash = formattedHash.substring(
                       0, formattedHash.length - 1); // remove last ':'
-
-                  if (context.mounted) {
-                    trust = await showTLSWarning(
-                        context,
-                        sslError ?? 'An unknown TLS error has occurred',
-                        issuedTo ?? 'unknown',
-                        formattedHash ?? 'unknown');
-                  }
                 }
 
-                // save Fingerprint
-                if (trust && hash != null) {
-                  await settings
-                      .rebuild((b) => b..trustedFingerprints.add(hash))
-                      .toLocalStorage();
-                  print(settings.toJson());
+                if (context.mounted) {
+                  trust = await showTLSWarning(
+                      context,
+                      sslError ?? 'An unknown TLS error has occurred',
+                      issuedTo ?? 'unknown',
+                      formattedHash ?? 'unknown');
                 }
+              }
 
-                final action = trust
-                    ? ServerTrustAuthResponseAction.PROCEED
-                    : ServerTrustAuthResponseAction.CANCEL;
-                return ServerTrustAuthResponse(action: action);
-              },
-              onWebViewCreated: (controller) {
-                webViewController = controller;
-                controller.loadUrl(
-                    urlRequest: URLRequest(url: WebUri(consoleUrl)));
-              },
-            ),
+              // save Fingerprint
+              if (trust && hash != null) {
+                await settings
+                    .rebuild((b) => b..trustedFingerprints.add(hash))
+                    .toLocalStorage();
+              }
+
+              final action = trust
+                  ? ServerTrustAuthResponseAction.PROCEED
+                  : ServerTrustAuthResponseAction.CANCEL;
+              return ServerTrustAuthResponse(action: action);
+            },
+            onWebViewCreated: (controller) {
+              webViewController = controller;
+              controller.loadUrl(
+                  urlRequest: URLRequest(url: WebUri(_consoleUrl)));
+            },
           );
-        });
+        },
+      ),
+    );
   }
 
   Future<bool> showTLSWarning(BuildContext context, String sslError,
       String issuedTo, String hash) async {
-    return await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return PopScope(
-            // prevent back button from canceling this callback
-            canPop: false,
-            child: AlertDialog(
-                title: const Text('A TLS error has occurred:'),
-                content: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(
-                      title: const Text('Error Message:'),
-                      subtitle: Text(sslError),
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return PopScope(
+              // prevent back button from canceling this callback
+              canPop: false,
+              child: AlertDialog(
+                  title: const Text('A TLS error has occurred:'),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          title: const Text('Error Message:'),
+                          subtitle: Text(sslError),
+                        ),
+                        const ListTile(
+                          title: Text('Certificate Information:'),
+                        ),
+                        ListTile(
+                          title: const Text('Issued to:'),
+                          subtitle: Text(issuedTo),
+                        ),
+                        ListTile(
+                          title: const Text('Fingerprint:'),
+                          subtitle: Text(hash),
+                        ),
+                        const Text(''), // spacer
+                        const Text('Do you want to continue?'),
+                      ],
                     ),
-                    const ListTile(
-                      title: Text('Certificate Information:'),
-                    ),
-                    ListTile(
-                      title: const Text('Issued to:'),
-                      subtitle: Text(issuedTo),
-                    ),
-                    ListTile(
-                      title: const Text('Fingerprint:'),
-                      subtitle: Text(hash),
-                    ),
-                    const Text(''), // spacer
-                    const Text('Do you want to continue?'),
-                  ],
-                ),
-                actions: <Widget>[
-                  TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop(false);
-                        Navigator.of(context).pop();
-                      },
-                      child: const Text('No')),
-                  TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop(true);
-                      },
-                      child: const Text('Yes'))
-                ]),
-          );
-        });
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop(false);
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text('No')),
+                    TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop(true);
+                        },
+                        child: const Text('Yes'))
+                  ]),
+            );
+          },
+        ) ??
+        false;
   }
 }
