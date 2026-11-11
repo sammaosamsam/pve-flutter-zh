@@ -10,9 +10,21 @@ import 'package:pve_flutter_frontend/states/pve_resource_state.dart';
 /// and a view subscribes to it.
 class PveResourceBloc
     extends ProxmoxBaseBloc<PveResourceEvents, PveResourceState> {
-  ProxmoxApiClient? apiClient;
+  ProxmoxApiClient? _apiClient;
 
-  PveResourceBloc({this.apiClient, required this.init});
+  ProxmoxApiClient? get apiClient => _apiClient;
+
+  set apiClient(ProxmoxApiClient? client) {
+    _apiClient = client;
+    if (client == null) {
+      updateTimer?.cancel();
+      updateTimer = null;
+    } else if (hasListener && !isClosed) {
+      _startTimer();
+    }
+  }
+
+  PveResourceBloc({this._apiClient, required this.init});
 
   PveResourceState init;
 
@@ -28,12 +40,21 @@ class PveResourceBloc
   PveResourceState get initialState => init;
 
   Timer? updateTimer;
+  bool _isPolling = false;
+
+  void _startTimer() {
+    updateTimer?.cancel();
+    updateTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+      if (!isClosed && _apiClient != null && !_isPolling) {
+        events.add(PollResources());
+      }
+    });
+  }
 
   @override
   void doOnListen() {
-    if (apiClient != null) {
-      updateTimer = Timer.periodic(const Duration(seconds: 3),
-          (timer) => apiClient != null ? events.add(PollResources()) : null);
+    if (_apiClient != null && !isClosed) {
+      _startTimer();
     }
   }
 
@@ -41,22 +62,35 @@ class PveResourceBloc
   void doOnCancel() {
     if (!hasListener) {
       updateTimer?.cancel();
+      updateTimer = null;
     }
+  }
+
+  @override
+  void dispose() {
+    updateTimer?.cancel();
+    updateTimer = null;
+    super.dispose();
   }
 
   @override
   Stream<PveResourceState> processEvents(event) async* {
     if (event is PollResources) {
-      var resources = await apiClient?.getResources();
-      if (resources != null) {
-        resources.sort((a, b) => a.id.compareTo(b.id));
-        yield latestState.rebuild((b) => b..resources.replace(resources));
+      _isPolling = true;
+      try {
+        var resources = await _apiClient?.getResources();
+        if (resources != null) {
+          resources.sort((a, b) => a.id.compareTo(b.id));
+          yield latestState.rebuild((b) => b..resources.replace(resources));
+        }
+      } finally {
+        _isPolling = false;
       }
     }
 
     if (event is PerformActionOnResource) {
       final resource = event.resource;
-      await apiClient?.doResourceAction(
+      await _apiClient?.doResourceAction(
           resource.node!, resource.id, resource.type, event.action);
     }
 

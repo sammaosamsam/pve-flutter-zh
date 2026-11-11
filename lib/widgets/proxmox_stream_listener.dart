@@ -32,6 +32,17 @@ class _StreamListenerState<T> extends State<StreamListener<T>> {
   }
 
   @override
+  void didUpdateWidget(StreamListener<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stream != widget.stream) {
+      _subscription?.cancel();
+      _subscription = _stream.listen(
+        onStateChanged,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => widget.child!;
 
   @override

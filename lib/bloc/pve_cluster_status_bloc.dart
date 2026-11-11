@@ -11,17 +11,23 @@ class PveClusterStatusBloc
   @override
   PveClusterStatusState get initialState => init;
   Timer? updateTimer;
+  bool _isUpdating = false;
 
   @override
   void doOnListen() {
-    updateTimer = Timer.periodic(const Duration(seconds: 6),
-        (timer) => events.add(UpdateClusterStatus()));
+    updateTimer?.cancel();
+    updateTimer = Timer.periodic(const Duration(seconds: 6), (timer) {
+      if (!isClosed && !_isUpdating) {
+        events.add(UpdateClusterStatus());
+      }
+    });
   }
 
   @override
   void doOnCancel() {
     if (!hasListener) {
       updateTimer?.cancel();
+      updateTimer = null;
     }
   }
 
@@ -31,15 +37,21 @@ class PveClusterStatusBloc
   Stream<PveClusterStatusState> processEvents(
       PveClusterStatusEvent event) async* {
     if (event is UpdateClusterStatus) {
-      final status = await apiClient.getClusterStatus();
-      status.sort((a, b) => a.name.compareTo(b.name));
-      yield latestState.rebuild((b) => b..model.replace(status));
+      _isUpdating = true;
+      try {
+        final status = await apiClient.getClusterStatus();
+        status.sort((a, b) => a.name.compareTo(b.name));
+        yield latestState.rebuild((b) => b..model.replace(status));
+      } finally {
+        _isUpdating = false;
+      }
     }
   }
 
   @override
   void dispose() {
     updateTimer?.cancel();
+    updateTimer = null;
     super.dispose();
   }
 }

@@ -6,6 +6,8 @@ class PveFileSelectorBloc
     extends ProxmoxBaseBloc<PveFileSelectorEvent, PveFileSelectorState> {
   final ProxmoxApiClient apiClient;
   final PveFileSelectorState init;
+  List<PveNodesStorageContentModel>? _cachedContent;
+
   @override
   PveFileSelectorState get initialState => init;
 
@@ -15,12 +17,14 @@ class PveFileSelectorBloc
   Stream<PveFileSelectorState> processEvents(event) async* {
     if (event is LoadStorageContent) {
       if (latestState.storageID != null) {
-        final content = await loadStorageContent(latestState);
+        _cachedContent = await _fetchStorageContent(latestState);
+        final content = _applyFilter(_cachedContent!, latestState.volidFilter);
         yield latestState.rebuild((b) => b..content.replace(content));
       }
     }
 
     if (event is ChangeStorage) {
+      _cachedContent = null;
       yield latestState.rebuild((b) => b..storageID = event.storageId);
       events.add(LoadStorageContent());
     }
@@ -39,7 +43,12 @@ class PveFileSelectorBloc
 
     if (event is FilterContent) {
       yield latestState.rebuild((b) => b..volidFilter = event.searchTerm);
-      events.add(LoadStorageContent());
+      if (_cachedContent != null) {
+        final content = _applyFilter(_cachedContent!, event.searchTerm);
+        yield latestState.rebuild((b) => b..content.replace(content));
+      } else {
+        events.add(LoadStorageContent());
+      }
     }
 
     if (event is DeleteFile) {
@@ -47,26 +56,30 @@ class PveFileSelectorBloc
         await apiClient.deleteNodeStorageContent(
             latestState.nodeID, latestState.storageID!, event.volume!,
             delay: 5);
+        events.add(LoadStorageContent());
       } on ProxmoxApiException catch (e) {
-        print(e);
+        yield latestState.rebuild((b) => b..errorMessage = e.message);
+        yield latestState.rebuild((b) => b..errorMessage = '');
       }
-      events.add(LoadStorageContent());
     }
   }
 
-  Future<List<PveNodesStorageContentModel>> loadStorageContent(
+  Future<List<PveNodesStorageContentModel>> _fetchStorageContent(
       PveFileSelectorState state) async {
     final data = await apiClient.getNodeStorageContent(
         state.nodeID, state.storageID!,
         content: state.fileType, vmid: state.guestID);
+    return data.toList();
+  }
 
-    if (state.volidFilter != null && state.volidFilter!.isNotEmpty) {
+  List<PveNodesStorageContentModel> _applyFilter(
+      List<PveNodesStorageContentModel> data, String? volidFilter) {
+    if (volidFilter != null && volidFilter.isNotEmpty) {
       return data
-          .where((item) => item.volid!.contains(state.volidFilter!))
+          .where((item) => item.volid?.contains(volidFilter) ?? false)
           .toList();
-    } else {
-      return data.toList();
     }
+    return data;
   }
 }
 

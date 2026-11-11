@@ -7,9 +7,10 @@ import 'package:pve_flutter_frontend/states/pve_lxc_overview_state.dart';
 class PveLxcOverviewBloc
     extends ProxmoxBaseBloc<PveLxcOverviewEvent, PveLxcOverviewState> {
   final ProxmoxApiClient apiClient;
-  late final String guestID;
+  final String guestID;
   final PveLxcOverviewState init;
   Timer? updateTimer;
+  bool _isUpdating = false;
 
   @override
   PveLxcOverviewState get initialState => init;
@@ -22,30 +23,51 @@ class PveLxcOverviewBloc
 
   @override
   void doOnListen() {
-    updateTimer = Timer.periodic(
-        const Duration(seconds: 4), (timer) => events.add(UpdateLxcStatus()));
+    updateTimer?.cancel();
+    updateTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (!isClosed && !_isUpdating) {
+        events.add(UpdateLxcStatus());
+      }
+    });
   }
 
   @override
   void doOnCancel() {
     if (!hasListener) {
       updateTimer?.cancel();
+      updateTimer = null;
     }
+  }
+
+  @override
+  void dispose() {
+    updateTimer?.cancel();
+    updateTimer = null;
+    super.dispose();
   }
 
   @override
   Stream<PveLxcOverviewState> processEvents(PveLxcOverviewEvent event) async* {
     if (event is UpdateLxcStatus) {
-      final status =
-          await apiClient.getLxcStatusCurrent(latestState.nodeID, guestID);
-      yield latestState.rebuild((b) => b..currentStatus.replace(status!));
+      _isUpdating = true;
+      try {
+        final status =
+            await apiClient.getLxcStatusCurrent(latestState.nodeID, guestID);
+        if (status != null) {
+          yield latestState.rebuild((b) => b..currentStatus.replace(status));
+        }
 
-      final config = await apiClient.getLxcConfig(latestState.nodeID, guestID,
-          current: true);
-      yield latestState.rebuild((b) => b..config.replace(config!));
+        final config = await apiClient.getLxcConfig(latestState.nodeID, guestID,
+            current: true);
+        if (config != null) {
+          yield latestState.rebuild((b) => b..config.replace(config));
+        }
 
-      final rrdData = await _preProcessRRDdata();
-      yield latestState.rebuild((b) => b..rrdData.replace(rrdData));
+        final rrdData = await _preProcessRRDdata();
+        yield latestState.rebuild((b) => b..rrdData.replace(rrdData));
+      } finally {
+        _isUpdating = false;
+      }
     }
     if (event is PerformLxcAction) {
       var param = <String, String>{};

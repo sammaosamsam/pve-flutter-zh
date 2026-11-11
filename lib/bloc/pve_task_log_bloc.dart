@@ -14,11 +14,15 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
   PveTaskLogBloc({required this.apiClient, required this.init});
 
   Timer? updateTasks;
+  bool _isUpdating = false;
 
   @override
   void doOnListen() {
+    updateTasks?.cancel();
     updateTasks = Timer.periodic(const Duration(seconds: 4), (timer) {
-      events.add(UpdateTasks());
+      if (!isClosed && !latestState.isLoading && !_isUpdating) {
+        events.add(UpdateTasks());
+      }
     });
   }
 
@@ -26,7 +30,15 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
   void doOnCancel() {
     if (!hasListener) {
       updateTasks?.cancel();
+      updateTasks = null;
     }
+  }
+
+  @override
+  void dispose() {
+    updateTasks?.cancel();
+    updateTasks = null;
+    super.dispose();
   }
 
   @override
@@ -35,22 +47,31 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
     yield latestState.rebuild((b) => b..isBlank = false);
 
     if (event is LoadTasks) {
-      NodeTasksResponse nodeTaskResponse;
       yield latestState.rebuild((b) => b..isLoading = true);
+      try {
+        final nodeTaskResponse = await getNodeTasks(latestState);
 
-      nodeTaskResponse = await getNodeTasks(latestState);
-
-      yield latestState.rebuild((b) => b
-        ..tasks.replace(nodeTaskResponse.tasks ?? [])
-        ..total = nodeTaskResponse.total
-        ..isLoading = false);
+        yield latestState.rebuild((b) => b
+          ..tasks.replace(nodeTaskResponse.tasks ?? const [])
+          ..total = nodeTaskResponse.total
+          ..isLoading = false);
+      } catch (_) {
+        yield latestState.rebuild((b) => b..isLoading = false);
+        rethrow;
+      }
     }
 
     if (event is UpdateTasks) {
       if (latestState.limit >= latestState.tasks.length &&
           !latestState.isLoading) {
-        final taskResponse = await getNodeTasks(latestState);
-        yield latestState.rebuild((b) => b..tasks.replace(taskResponse.tasks!));
+        _isUpdating = true;
+        try {
+          final taskResponse = await getNodeTasks(latestState);
+          yield latestState
+              .rebuild((b) => b..tasks.replace(taskResponse.tasks ?? const []));
+        } finally {
+          _isUpdating = false;
+        }
       }
     }
 
@@ -58,14 +79,21 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
       if ((latestState.total > latestState.tasks.length) &&
           !latestState.isLoading) {
         yield latestState.rebuild((b) => b..isLoading = true);
-        final nodeTaskResponse =
-            await getNodeTasks(latestState, start: latestState.tasks.length);
+        try {
+          final nodeTaskResponse = await getNodeTasks(
+            latestState,
+            start: latestState.tasks.length,
+            limit: event.limit,
+          );
 
-        yield latestState.rebuild((b) => b
-          ..tasks
-              .addAll(nodeTaskResponse.tasks as Iterable<PveClusterTasksModel>)
-          ..total = nodeTaskResponse.total
-          ..isLoading = false);
+          yield latestState.rebuild((b) => b
+            ..tasks.addAll(nodeTaskResponse.tasks ?? const [])
+            ..total = nodeTaskResponse.total
+            ..isLoading = false);
+        } catch (_) {
+          yield latestState.rebuild((b) => b..isLoading = false);
+          rethrow;
+        }
       }
     }
 

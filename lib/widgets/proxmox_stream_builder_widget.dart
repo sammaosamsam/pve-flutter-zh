@@ -7,7 +7,7 @@ import 'package:pve_flutter_frontend/widgets/proxmox_stream_listener.dart';
 typedef AsyncWidgetBuilder<S> = Widget Function(BuildContext context, S state);
 
 abstract class ProxmoxBaseStreamBuilder<B extends ProxmoxBaseBloc<dynamic, S>,
-    S extends PveBaseState?> extends StatefulWidget {
+    S extends PveBaseState> extends StatefulWidget {
   final B? bloc;
   final bool? errorHandler;
   const ProxmoxBaseStreamBuilder({super.key, this.bloc, this.errorHandler});
@@ -15,12 +15,12 @@ abstract class ProxmoxBaseStreamBuilder<B extends ProxmoxBaseBloc<dynamic, S>,
   Widget build(BuildContext context, S state);
 
   @override
-  _ProxmoxBaseStreamBuilderState createState() =>
-      _ProxmoxBaseStreamBuilderState();
+  _ProxmoxBaseStreamBuilderState<B, S> createState() =>
+      _ProxmoxBaseStreamBuilderState<B, S>();
 }
 
 class _ProxmoxBaseStreamBuilderState<B extends ProxmoxBaseBloc<dynamic, S>,
-    S extends PveBaseState> extends State<ProxmoxBaseStreamBuilder<B, S?>> {
+    S extends PveBaseState> extends State<ProxmoxBaseStreamBuilder<B, S>> {
   @override
   Widget build(BuildContext context) {
     return StreamListener<S>(
@@ -40,10 +40,10 @@ class _ProxmoxBaseStreamBuilderState<B extends ProxmoxBaseBloc<dynamic, S>,
       },
       child: StreamBuilder<S>(
           stream: widget.bloc!.state,
-          initialData: widget.bloc!.initialState,
+          initialData: widget.bloc!.latestState,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-              return widget.build(context, snapshot.data);
+              return widget.build(context, snapshot.data as S);
             }
             return Container();
           }),

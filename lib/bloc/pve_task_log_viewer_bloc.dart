@@ -15,23 +15,35 @@ class PveTaskLogViewerBloc
 
   Timer? updateStatus;
   Timer? updateLog;
+  bool _isUpdatingStatus = false;
+  bool _isUpdatingLog = false;
 
   @override
   void doOnListen() {
+    updateStatus?.cancel();
     updateStatus = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (latestState.upid != null) {
+      if (isClosed) {
+        timer.cancel();
+        return;
+      }
+      if (latestState.upid != null && !_isUpdatingStatus) {
         events.add(UpdateStatus());
         if (latestState.status?.status == PveTaskLogStatusType.stopped) {
-          updateStatus!.cancel();
+          timer.cancel();
         }
       }
     });
 
+    updateLog?.cancel();
     updateLog = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (latestState.upid != null) {
+      if (isClosed) {
+        timer.cancel();
+        return;
+      }
+      if (latestState.upid != null && !_isUpdatingLog) {
         events.add(UpdateLog());
         if (latestState.status?.status == PveTaskLogStatusType.stopped) {
-          updateLog!.cancel();
+          timer.cancel();
         }
       }
     });
@@ -41,8 +53,19 @@ class PveTaskLogViewerBloc
   void doOnCancel() {
     if (!hasListener) {
       updateStatus?.cancel();
+      updateStatus = null;
       updateLog?.cancel();
+      updateLog = null;
     }
+  }
+
+  @override
+  void dispose() {
+    updateStatus?.cancel();
+    updateStatus = null;
+    updateLog?.cancel();
+    updateLog = null;
+    super.dispose();
   }
 
   @override
@@ -52,23 +75,44 @@ class PveTaskLogViewerBloc
     if (event is SetTaskUPID) {
       yield latestState.rebuild((b) => b..upid = event.upid);
     }
-    if (event is UpdateStatus) {
+    if (event is UpdateStatus && latestState.upid != null) {
+      _isUpdatingStatus = true;
       yield latestState.rebuild((b) => b..isLoading = true);
-
-      final taskStatus = await apiClient.getNodeTaskStatus(
-          latestState.nodeID, latestState.upid!);
-      yield latestState.rebuild((b) => b
-        ..status.replace(taskStatus!)
-        ..isLoading = false);
+      try {
+        final taskStatus = await apiClient.getNodeTaskStatus(
+            latestState.nodeID, latestState.upid!);
+        yield latestState.rebuild((b) {
+          if (taskStatus != null) {
+            b.status.replace(taskStatus);
+          }
+          b.isLoading = false;
+        });
+      } catch (_) {
+        yield latestState.rebuild((b) => b..isLoading = false);
+        rethrow;
+      } finally {
+        _isUpdatingStatus = false;
+      }
     }
-    if (event is UpdateLog) {
+    if (event is UpdateLog && latestState.upid != null) {
+      _isUpdatingLog = true;
       yield latestState.rebuild((b) => b..isLoading = true);
-
-      final taskLog = await apiClient
-          .getNodeTaskLog(latestState.nodeID, latestState.upid!, limit: '1000');
-      yield latestState.rebuild((b) => b
-        ..log.replace(taskLog!)
-        ..isLoading = false);
+      try {
+        final taskLog = await apiClient.getNodeTaskLog(
+            latestState.nodeID, latestState.upid!,
+            limit: '1000');
+        yield latestState.rebuild((b) {
+          if (taskLog != null) {
+            b.log.replace(taskLog);
+          }
+          b.isLoading = false;
+        });
+      } catch (_) {
+        yield latestState.rebuild((b) => b..isLoading = false);
+        rethrow;
+      } finally {
+        _isUpdatingLog = false;
+      }
     }
   }
 }
