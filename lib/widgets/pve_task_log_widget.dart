@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pve_flutter_frontend/bloc/pve_task_log_bloc.dart';
@@ -19,6 +21,8 @@ class _PveTaskLogState extends State<PveTaskLog> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late TextEditingController _userFilterController;
   late TextEditingController _typeFilterController;
+  Timer? _filterDebounce;
+
   @override
   void initState() {
     super.initState();
@@ -28,6 +32,23 @@ class _PveTaskLogState extends State<PveTaskLog> {
         TextEditingValue(text: state.userFilter ?? ''));
     _typeFilterController = TextEditingController.fromValue(
         TextEditingValue(text: state.typeFilter ?? ''));
+  }
+
+  @override
+  void dispose() {
+    _filterDebounce?.cancel();
+    _userFilterController.dispose();
+    _typeFilterController.dispose();
+    super.dispose();
+  }
+
+  void _scheduleTaskReload(PveTaskLogBloc bloc) {
+    _filterDebounce?.cancel();
+    _filterDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!bloc.isClosed) {
+        bloc.events.add(LoadTasks());
+      }
+    });
   }
 
   @override
@@ -71,7 +92,7 @@ class _PveTaskLogState extends State<PveTaskLog> {
                           prefixIcon: Icon(Icons.person)),
                       onChanged: (newValue) {
                         bloc.events.add(FilterTasksByUser(newValue));
-                        bloc.events.add(LoadTasks());
+                        _scheduleTaskReload(bloc);
                       },
                       controller: _userFilterController,
                     ),
@@ -85,7 +106,7 @@ class _PveTaskLogState extends State<PveTaskLog> {
                           prefixIcon: Icon(Icons.description)),
                       onChanged: (newValue) {
                         bloc.events.add(FilterTasksByType(newValue));
-                        bloc.events.add(LoadTasks());
+                        _scheduleTaskReload(bloc);
                       },
                       controller: _typeFilterController,
                     ),
@@ -183,6 +204,12 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
     if (mounted) {
       _scrollToBottom();
     }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override

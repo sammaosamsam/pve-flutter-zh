@@ -5,10 +5,13 @@ import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart';
 
 class PveAuthenticationBloc
     extends ProxmoxBaseBloc<PveAuthenticationEvent, PveAuthenticationState> {
-  @override
-  PveAuthenticationState get initialState => Unauthenticated();
+  final PveAuthenticationState _initialState;
 
-  PveAuthenticationBloc();
+  @override
+  PveAuthenticationState get initialState => _initialState;
+
+  PveAuthenticationBloc({PveAuthenticationState? initialState})
+      : _initialState = initialState ?? Unauthenticated();
 
   @override
   Stream<PveAuthenticationState> processEvents(

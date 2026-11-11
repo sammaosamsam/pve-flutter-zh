@@ -16,7 +16,7 @@ Future<T?> showTaskLogBottomSheet<T>(BuildContext context,
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(10))),
     context: context,
-    builder: (context) => Provider(
+    builder: (context) => Provider<PveTaskLogViewerBloc>(
       create: (context) => PveTaskLogViewerBloc(
         apiClient: apiClient,
         init: PveTaskLogViewerState.init(
@@ -24,6 +24,7 @@ Future<T?> showTaskLogBottomSheet<T>(BuildContext context,
           upid: upid,
         ),
       ),
+      dispose: (context, bloc) => bloc.dispose(),
       child: PveTaskLogScrollView(
         icon: icon,
         jobTitle: jobTitle,

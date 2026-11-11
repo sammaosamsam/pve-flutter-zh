@@ -14,7 +14,7 @@ class PveWelcome extends StatefulWidget {
   _PveWelcomeState createState() => _PveWelcomeState();
 }
 
-class _PveWelcomeState extends State<PveWelcome> with TickerProviderStateMixin {
+class _PveWelcomeState extends State<PveWelcome> {
   PageController? _controller;
   late SharedPreferences _sharedPreferences;
 
@@ -52,11 +52,23 @@ class _PveWelcomeState extends State<PveWelcome> with TickerProviderStateMixin {
     }));
 
     _controller!.addListener(() {
-      setState(() {
-        _isLast = _controller!.page!.floor() == _pages.length - 1;
-        _isFirst = _controller!.page!.floor() == 0;
-      });
+      final page = _controller?.page;
+      if (page == null) return;
+      final isLast = page.floor() == _pages.length - 1;
+      final isFirst = page.floor() == 0;
+      if (isLast != _isLast || isFirst != _isFirst) {
+        setState(() {
+          _isLast = isLast;
+          _isFirst = isFirst;
+        });
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
   }
 
   Future<void> skipDone() async {

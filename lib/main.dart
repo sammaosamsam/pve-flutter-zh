@@ -24,8 +24,6 @@ import 'package:pve_flutter_frontend/widgets/proxmox_stream_listener.dart';
 import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart'
     as proxclient;
 
-import 'package:pve_flutter_frontend/utils/proxmox_layout_builder.dart';
-
 import 'package:pve_flutter_frontend/bloc/proxmox_global_error_bloc.dart';
 import 'package:pve_flutter_frontend/widgets/pve_lxc_overview.dart';
 import 'package:pve_flutter_frontend/widgets/pve_node_overview.dart';
@@ -35,17 +33,18 @@ import 'package:pve_flutter_frontend/utils/proxmox_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final authBloc = PveAuthenticationBloc();
+  PveAuthenticationState initialAuthState = Unauthenticated();
   try {
-    final loginStorage = await (ProxmoxLoginStorage.fromLocalStorage());
+    final loginStorage = await ProxmoxLoginStorage.fromLocalStorage();
     final apiClient = await loginStorage!.recoverLatestSession();
-    authBloc.events.add(LoggedIn(apiClient));
+    initialAuthState = Authenticated(apiClient);
   } catch (e) {
     if (kDebugMode) {
-      print(e);
+      debugPrint('$e');
     }
-    authBloc.events.add(LoggedOut());
+    initialAuthState = Unauthenticated();
   }
+  final authBloc = PveAuthenticationBloc(initialState: initialAuthState);
 
   ProxmoxGlobalErrorBloc();
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -58,9 +57,18 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        Provider.value(value: authBloc),
+        Provider<PveAuthenticationBloc>(
+          create: (context) => authBloc,
+          dispose: (context, bloc) => bloc.dispose(),
+        ),
         Provider<PveResourceBloc>(
-          create: (context) => PveResourceBloc(init: PveResourceState.init()),
+          create: (context) => PveResourceBloc(
+            init: PveResourceState.init().rebuild(
+              (b) => b
+                ..typeFilter.replace({'qemu', 'lxc', 'storage'})
+                ..statusFilter.replace(proxclient.PveResourceStatusType.values),
+            ),
+          ),
           dispose: (context, bloc) => bloc.dispose(),
         ),
       ],
@@ -72,17 +80,30 @@ void main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final PveAuthenticationBloc? authbloc;
   final SharedPreferences sharedPreferences;
-  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-  MyApp({super.key, this.authbloc, required this.sharedPreferences});
+  const MyApp({
+    super.key,
+    this.authbloc,
+    required this.sharedPreferences,
+  });
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
+    final authbloc =
+        widget.authbloc ?? Provider.of<PveAuthenticationBloc>(context);
+    final sharedPreferences = widget.sharedPreferences;
     return StreamListener<PveAuthenticationState>(
-      stream: authbloc!.state,
+      stream: authbloc.state,
       onStateChange: (state) {
         if (state is Authenticated) {
           Provider.of<PveResourceBloc>(context, listen: false)
@@ -90,11 +111,13 @@ class MyApp extends StatelessWidget {
             ..events.add(PollResources());
         }
         if (state is Unauthenticated) {
-          Provider.of<PveResourceBloc>(context, listen: false).apiClient = null;
+          Provider.of<PveResourceBloc>(context, listen: false)
+            ..apiClient = null
+            ..events.add(ResetFilter());
         }
       },
       child: MaterialApp(
-        navigatorKey: navigatorKey,
+        navigatorKey: _navigatorKey,
         title: 'Proxmox',
         //themeMode: ThemeMode.dark, // comment in/out to test
         theme: ThemeData(
@@ -183,41 +206,47 @@ class MyApp extends StatelessWidget {
           return StreamListener(
             stream: ProxmoxGlobalErrorBloc().onError.distinct(),
             onStateChange: (dynamic error) async {
+              final overlayContext =
+                  _navigatorKey.currentState?.overlay?.context;
+              if (overlayContext == null) return;
               if (!ProxmoxGlobalErrorBloc().dialogVisible) {
                 ProxmoxGlobalErrorBloc().dialogVisible = true;
-
-                await showDialog<String>(
-                  context: navigatorKey.currentState!.overlay!.context,
-                  builder: (BuildContext context) {
-                    return StreamBuilder<Object>(
-                        stream: ProxmoxGlobalErrorBloc().onError,
-                        initialData: error,
-                        builder: (context, snapshot) {
-                          return AlertDialog(
-                            contentPadding: const EdgeInsets.fromLTRB(
-                                24.0, 12.0, 24.0, 16.0),
-                            title: const Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Text('Error'),
-                                Icon(Icons.warning),
-                              ],
-                            ),
-                            content: SingleChildScrollView(
-                              child: Text(snapshot.data?.toString() ?? ''),
-                            ),
-                          );
-                        });
-                  },
-                );
-                ProxmoxGlobalErrorBloc().dialogVisible = false;
+                try {
+                  await showDialog<String>(
+                    context: overlayContext,
+                    builder: (BuildContext context) {
+                      return StreamBuilder<Object>(
+                          stream: ProxmoxGlobalErrorBloc().onError,
+                          initialData: error,
+                          builder: (context, snapshot) {
+                            return AlertDialog(
+                              contentPadding: const EdgeInsets.fromLTRB(
+                                  24.0, 12.0, 24.0, 16.0),
+                              title: const Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text('Error'),
+                                  Icon(Icons.warning),
+                                ],
+                              ),
+                              content: SingleChildScrollView(
+                                child: Text(snapshot.data?.toString() ?? ''),
+                              ),
+                            );
+                          });
+                    },
+                  );
+                } finally {
+                  ProxmoxGlobalErrorBloc().dialogVisible = false;
+                }
               }
             },
             child: child,
           );
         },
         onGenerateRoute: (context) {
-          if (authbloc!.state.value is Uninitialized) {
+          if (authbloc.state.value is Uninitialized) {
             return MaterialPageRoute(
               builder: (context) => const PveSplashScreen(),
             );
@@ -235,26 +264,26 @@ class MyApp extends StatelessWidget {
             );
           }
 
-          if (authbloc!.state.value is Unauthenticated ||
+          if (authbloc.state.value is Unauthenticated ||
               context.name == '/login') {
             return MaterialPageRoute(
               builder: (context) {
                 return StreamListener<PveAuthenticationState>(
-                  stream: authbloc!.state,
+                  stream: authbloc.state,
                   onStateChange: (state) {
                     if (state is Authenticated) {
                       Navigator.of(context).pushReplacementNamed('/');
                     }
                   },
                   child: ProxmoxLoginSelector(
-                    onLogin: (client) => authbloc!.events.add(LoggedIn(client)),
+                    onLogin: (client) => authbloc.events.add(LoggedIn(client)),
                   ),
                 );
               },
             );
           }
-          if (authbloc!.state.value is Authenticated) {
-            final state = authbloc!.state.value as Authenticated;
+          if (authbloc.state.value is Authenticated) {
+            final state = authbloc.state.value as Authenticated;
             if (PveQemuOverview.routeName.hasMatch(context.name!)) {
               final match =
                   PveQemuOverview.routeName.firstMatch(context.name!)!;
@@ -381,11 +410,7 @@ class MyApp extends StatelessWidget {
                       )
                     ],
                     //TODO add a wide layout option here when it's ready
-                    child: ProxmoxLayoutBuilder(
-                      builder: (context, layout) => layout != ProxmoxLayout.slim
-                          ? const MainLayoutSlim()
-                          : const MainLayoutSlim(),
-                    ),
+                    child: const MainLayoutSlim(),
                   ),
                 );
               default:

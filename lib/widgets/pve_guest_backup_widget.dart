@@ -430,6 +430,12 @@ class _PveBackupFormState extends State<PveBackupForm> {
   }
 
   @override
+  void dispose() {
+    emailToController?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ScaffoldMessenger(
         key: _scaffoldKey,

@@ -50,17 +50,6 @@ class _MainLayoutSlimState extends State<MainLayoutSlim> {
         Provider.value(
           value: pageSelector,
         ),
-        Provider<PveResourceBloc>(
-          create: (context) => PveResourceBloc(
-            apiClient: apiClient,
-            init: PveResourceState.init().rebuild(
-              (b) => b
-                ..typeFilter.replace({'qemu', 'lxc', 'storage'})
-                ..statusFilter.replace(PveResourceStatusType.values),
-            ),
-          )..events.add(PollResources()),
-          dispose: (context, bloc) => bloc.dispose(),
-        ),
         Provider<PveAccessManagementBloc>(
           create: (context) => PveAccessManagementBloc(
               apiClient: apiClient,
@@ -114,7 +103,6 @@ Widget getMainContent(
       case 1:
         return const MobileResourceOverview();
       case 2:
-        Provider.of<PveAccessManagementBloc>(context).events.add(LoadUsers());
         return const MobileAccessManagement();
       default:
     }
@@ -157,6 +145,11 @@ class PveMobileBottomNavigationbar extends StatelessWidget {
                 .add(LoggedOut());
             Navigator.of(context).pushReplacementNamed('/login');
           } else {
+            if (index == 2) {
+              Provider.of<PveAccessManagementBloc>(context, listen: false)
+                  .events
+                  .add(LoadUsers());
+            }
             pageSelector.add(index);
           }
         });
@@ -589,7 +582,11 @@ class PveNodeListTile extends StatelessWidget {
 
   String getNodeTileSubtitle(bool online, String? level, String? ip) {
     if (online) {
-      return '$ip - ${Renderers.renderSupportLevel(level)}';
+      final supportLevel = Renderers.renderSupportLevel(level);
+      if (ip != null && ip.isNotEmpty) {
+        return '$ip - $supportLevel';
+      }
+      return supportLevel;
     }
     return 'offline';
   }
@@ -827,7 +824,8 @@ class _AppbarSearchTextFieldState extends State<AppbarSearchTextField> {
                 ),
                 onPressed: () {
                   _controller.clear();
-                  widget.onChanged!('');
+                  setState(() {});
+                  widget.onChanged?.call('');
                   FocusScope.of(context).unfocus();
                 },
               )
@@ -845,7 +843,10 @@ class _AppbarSearchTextFieldState extends State<AppbarSearchTextField> {
             borderSide: BorderSide(color: Colors.white)),
       ),
       style: const TextStyle(fontSize: 20),
-      onChanged: (value) => widget.onChanged!(value),
+      onChanged: (value) {
+        setState(() {});
+        widget.onChanged?.call(value);
+      },
       controller: _controller,
     );
   }
@@ -1032,7 +1033,9 @@ class MobileAccessManagement extends StatelessWidget {
                     itemCount: aState.roles.length,
                     itemBuilder: (context, index) {
                       final role = aState.roles[index];
-                      final perms = role.privs.split(',');
+                      final perms = role.privs.isNotEmpty
+                          ? role.privs.split(',')
+                          : <String>[];
                       return ListTile(
                         title: Text(role.roleid),
                         subtitle: Text((role.special ?? false)
