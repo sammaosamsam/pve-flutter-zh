@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pve_flutter_frontend/widgets/firstWelcomeScreen/pve_welcome_common.dart';
@@ -47,15 +48,15 @@ class PveWelcomePageFAQ extends StatelessWidget {
           Center(
             child: OutlinedButton(
               onPressed: () {
-                final link =
-                    Platform.isIOS ? Links.aSpiceClient : Links.opaqueApp;
+                final isIOS = !kIsWeb && Platform.isIOS;
+                final link = isIOS ? Links.aSpiceClient : Links.opaqueApp;
                 launchUrl(link);
               },
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: ProxmoxColors.supportGrey),
                 foregroundColor: Colors.white,
               ),
-              child: Text(Platform.isIOS ? "aSPICE Pro" : "Opaque"),
+              child: Text(!kIsWeb && Platform.isIOS ? "aSPICE Pro" : "Opaque"),
             ),
           ),
         ],

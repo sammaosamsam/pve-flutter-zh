@@ -441,11 +441,15 @@ class _PveBackupFormState extends State<PveBackupForm> {
         key: _scaffoldKey,
         child: Scaffold(
           appBar: PveAppBar(
-            iconTheme: const IconThemeData(color: Colors.black),
+            iconTheme: IconThemeData(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             backgroundColor: Colors.transparent,
-            title: const Text(
+            title: Text(
               "Schedule backup",
-              style: TextStyle(color: Colors.black),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
           body: SingleChildScrollView(

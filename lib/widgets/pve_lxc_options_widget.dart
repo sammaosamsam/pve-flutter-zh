@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pve_flutter_frontend/bloc/pve_lxc_overview_bloc.dart';
 import 'package:pve_flutter_frontend/states/pve_lxc_overview_state.dart';
@@ -21,7 +22,7 @@ class PveLxcOptions extends StatelessWidget {
             return Scaffold(
               appBar: AppBar(),
               body: SafeArea(
-                bottom: !Platform.isIOS,
+                bottom: kIsWeb || !Platform.isIOS,
                 child: SingleChildScrollView(
                   child: Column(
                     children: <Widget>[

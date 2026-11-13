@@ -255,7 +255,10 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
                         child: Container(
                           width: 40,
                           height: 3,
-                          color: Colors.black,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.4),
                         ),
                       ),
                     ),
@@ -298,7 +301,7 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
                               return Card(
                                 color: isLast || errorLine
                                     ? indicatorColor
-                                    : Colors.white,
+                                    : Theme.of(context).colorScheme.surface,
                                 child: Padding(
                                   padding: const EdgeInsets.all(5.0),
                                   child: Text(
@@ -308,7 +311,9 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
                                           ? Colors.white
                                           : warningLine
                                               ? Colors.orange.shade800
-                                              : Colors.black,
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
                                     ),
                                   ),
                                 ),

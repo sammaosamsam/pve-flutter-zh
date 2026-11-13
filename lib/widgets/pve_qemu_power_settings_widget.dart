@@ -62,8 +62,11 @@ class PveQemuPowerSettings extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text("Shutdown QEMU virtual machine"),
-                        onTap: () => action(
-                            context, PveClusterResourceAction.shutdown, bloc),
+                        onTap: () => confirmedAction(
+                            context,
+                            PveClusterResourceAction.shutdown,
+                            bloc,
+                            "shutdown"),
                       ),
                       ListTile(
                         leading: const Icon(Icons.autorenew),
@@ -72,8 +75,8 @@ class PveQemuPowerSettings extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text("Reboot QEMU virtual machine"),
-                        onTap: () => action(
-                            context, PveClusterResourceAction.reboot, bloc),
+                        onTap: () => confirmedAction(context,
+                            PveClusterResourceAction.reboot, bloc, "reboot"),
                       ),
                       ListTile(
                         leading: const Icon(Icons.pause),
@@ -92,8 +95,11 @@ class PveQemuPowerSettings extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text("Hibernate QEMU virtual machine"),
-                        onTap: () => action(
-                            context, PveClusterResourceAction.hibernate, bloc),
+                        onTap: () => confirmedAction(
+                            context,
+                            PveClusterResourceAction.hibernate,
+                            bloc,
+                            "hibernate"),
                       ),
                       ListTile(
                         leading: const Icon(Icons.stop),
@@ -102,8 +108,8 @@ class PveQemuPowerSettings extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text("Stop QEMU virtual machine"),
-                        onTap: () => action(
-                            context, PveClusterResourceAction.stop, bloc),
+                        onTap: () => confirmedAction(context,
+                            PveClusterResourceAction.stop, bloc, "stop"),
                       ),
                       ListTile(
                         leading: const FaIcon(FontAwesomeIcons.bolt),
@@ -112,8 +118,8 @@ class PveQemuPowerSettings extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text("Reset QEMU virtual machine"),
-                        onTap: () => action(
-                            context, PveClusterResourceAction.reset, bloc),
+                        onTap: () => confirmedAction(context,
+                            PveClusterResourceAction.reset, bloc, "reset"),
                       ),
                     ],
                   ],
@@ -128,5 +134,43 @@ class PveQemuPowerSettings extends StatelessWidget {
       PveQemuOverviewBloc bloc) {
     bloc.events.add(PerformQemuAction(action));
     Navigator.of(context).pop();
+  }
+
+  Future<void> confirmedAction(
+    BuildContext context,
+    PveClusterResourceAction actionType,
+    PveQemuOverviewBloc bloc,
+    String actionText,
+  ) async {
+    final capitalized = actionText[0].toUpperCase() + actionText.substring(1);
+    final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text('$capitalized VM ${bloc.guestID}?'),
+                const Icon(Icons.warning),
+              ],
+            ),
+            content: Text(
+              "Do you really want to $actionText VM '${bloc.guestID}'?",
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(capitalized),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (confirmed && context.mounted) {
+      action(context, actionType, bloc);
+    }
   }
 }

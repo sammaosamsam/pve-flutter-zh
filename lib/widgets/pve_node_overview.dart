@@ -240,8 +240,7 @@ class PveNodeOverview extends StatelessWidget {
                       CheckboxListTile(
                         dense: true,
                         value: status?.ksm.shared ?? false,
-                        title: const Text('Kernel same-page merging (KSM)',
-                            style: TextStyle(color: Colors.black)),
+                        title: const Text('Kernel same-page merging (KSM)'),
                         onChanged: null,
                       ),
                     if (status?.rootfs != null) ...[

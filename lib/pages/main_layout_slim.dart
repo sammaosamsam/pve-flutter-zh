@@ -1001,7 +1001,10 @@ class MobileAccessManagement extends StatelessWidget {
                                         child: Container(
                                           width: 40,
                                           height: 3,
-                                          color: Colors.black,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface
+                                              .withValues(alpha: 0.4),
                                         ),
                                       ),
                                     ),
@@ -1061,7 +1064,10 @@ class MobileAccessManagement extends StatelessWidget {
                                       child: Container(
                                         width: 40,
                                         height: 3,
-                                        color: Colors.black,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withValues(alpha: 0.4),
                                       ),
                                     ),
                                   ),
