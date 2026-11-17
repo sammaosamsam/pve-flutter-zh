@@ -2,24 +2,16 @@ package com.proxmox.app.pve_flutter_frontend
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Bundle
+import android.util.Log
 import androidx.annotation.NonNull
-import androidx.core.view.WindowCompat;
-import androidx.core.splashscreen.SplashScreen;
+import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.splashscreen.SplashScreenViewProvider
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import androidx.core.content.FileProvider
-import android.util.Log
-import android.os.Environment;
-import android.os.Bundle;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.File
 
 class MainActivity: FlutterFragmentActivity() {
 
@@ -32,40 +24,43 @@ class MainActivity: FlutterFragmentActivity() {
                 // Note: this method is invoked on the main thread.
                 Log.d("METHODCHANNEL", call.method)
                 if (call.method == "shareFile") {
-                    val serializedShortcuts: Map<String, String> = call.arguments()!!
-                    val path: String = serializedShortcuts.get("path")!!;
-                    val type: String = serializedShortcuts.get("type")!!;
+                    val args = call.arguments as? Map<*, *>
+                    val path = args?.get("path") as? String
+                    val type = args?.get("type") as? String
+                    if (path == null || type == null) {
+                        result.error("InvalidArguments", "Missing path or type", null)
+                        return@setMethodCallHandler
+                    }
                     try {
-                        shareFile(path, type);
-                        result.success(null);
+                        shareFile(path, type)
+                        result.success(null)
                     } catch (e: ActivityNotFoundException) {
-                        result.error("ActivityNotFoundException", "", null);
+                        result.error("ActivityNotFoundException", e.message ?: "", null)
                     } catch (e: Exception) {
-                        result.error("PlatformException", "", null);
+                        result.error("PlatformException", e.message ?: e.toString(), null)
                     }
                 } else {
                     result.notImplemented()
                 }
-            }
         }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState);
-
         val splashScreen = installSplashScreen()
+        super.onCreate(savedInstanceState)
 
         // Aligns the Flutter view vertically with the window.
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         splashScreen.setOnExitAnimationListener { splashScreenView -> splashScreenView.remove() }
     }
 
-    fun shareFile(path:String, type:String){
-        var file = File(path);
-        val uri = FileProvider.getUriForFile(this, "com.proxmox.app.pve_flutter_frontend.provider", file);
-        val viewFileIntent = Intent(Intent.ACTION_VIEW);
-        viewFileIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        viewFileIntent.setDataAndType(uri, type);
-        startActivity(viewFileIntent);
+    fun shareFile(path: String, type: String) {
+        val file = File(path)
+        val uri = FileProvider.getUriForFile(this, "com.proxmox.app.pve_flutter_frontend.provider", file)
+        val viewFileIntent = Intent(Intent.ACTION_VIEW)
+        viewFileIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        viewFileIntent.setDataAndType(uri, type)
+        startActivity(viewFileIntent)
     }
 }
