@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:proxmox_login_manager/proxmox_general_settings_form.dart';
 import 'package:pve_flutter_frontend/utils/links.dart';
 import 'package:pve_flutter_frontend/widgets/pve_app_bar.dart';

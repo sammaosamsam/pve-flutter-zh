@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart';
 
 class StatusChip extends StatelessWidget {

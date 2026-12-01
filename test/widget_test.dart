@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:proxmox_login_manager/proxmox_login_manager.dart';
 import 'package:pve_flutter_frontend/bloc/pve_authentication_bloc.dart';
 import 'package:pve_flutter_frontend/bloc/pve_resource_bloc.dart';
 import 'package:pve_flutter_frontend/main.dart';
+import 'package:pve_flutter_frontend/pages/pve_settings_page.dart';
 import 'package:pve_flutter_frontend/states/pve_resource_state.dart';
 import 'package:pve_flutter_frontend/widgets/proxmox_gauge_chart.dart';
 import 'package:pve_flutter_frontend/widgets/proxmox_line_chart.dart';
@@ -162,5 +164,49 @@ void main() {
 
     expect(firstBuiltFilter, 'vm-100');
     expect(find.text('vm-100'), findsOneWidget);
+  });
+
+  testWidgets('MyApp renders ProxmoxLoginSelector when welcome is dismissed',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'showWelcomeScreen': false});
+    final prefs = await SharedPreferences.getInstance();
+    final authBloc = PveAuthenticationBloc(initialState: Unauthenticated());
+    final resourceBloc = PveResourceBloc(init: PveResourceState.init());
+    addTearDown(() {
+      authBloc.dispose();
+      resourceBloc.dispose();
+    });
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<PveAuthenticationBloc>.value(value: authBloc),
+          Provider<PveResourceBloc>.value(value: resourceBloc),
+        ],
+        child: MyApp(
+          authbloc: authBloc,
+          sharedPreferences: prefs,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProxmoxLoginSelector), findsOneWidget);
+    expect(find.text('Add an account'), findsOneWidget);
+  });
+
+  testWidgets('PveSettingsPage renders ProxmoxGeneralSettingsForm',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PveSettingsPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Validate SSL connections'), findsOneWidget);
+    expect(find.text('Privacy Policy'), findsOneWidget);
   });
 }

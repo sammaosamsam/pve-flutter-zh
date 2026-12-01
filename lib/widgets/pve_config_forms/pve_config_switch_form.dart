@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pve_flutter_frontend/widgets/pve_config_list_tile.dart';
 
 class PveConfigSwitchForm extends StatefulWidget {
