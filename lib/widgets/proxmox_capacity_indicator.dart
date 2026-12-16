@@ -10,16 +10,17 @@ class ProxmoxCapacityIndicator extends StatelessWidget {
   final Animation<Color>? valueColor;
   final bool selected;
 
-  const ProxmoxCapacityIndicator(
-      {super.key,
-      this.icon,
-      required this.totalValue,
-      required this.usedValue,
-      required this.usedPercent,
-      this.selected = false,
-      this.indicatorBackgroundColor,
-      this.textColor,
-      this.valueColor});
+  const ProxmoxCapacityIndicator({
+    super.key,
+    this.icon,
+    required this.totalValue,
+    required this.usedValue,
+    required this.usedPercent,
+    this.selected = false,
+    this.indicatorBackgroundColor,
+    this.textColor,
+    this.valueColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -38,45 +39,53 @@ class ProxmoxCapacityIndicator extends StatelessWidget {
                 children: <Widget>[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0, 0, 10.0, 8.0),
-                    child: icon ??
-                        Icon(Icons.storage,
-                            color: (selected
-                                ? Theme.of(context).colorScheme.onPrimary
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant
-                                    .withValues(alpha: 0.75))),
+                    child:
+                        icon ??
+                        Icon(
+                          Icons.storage,
+                          color: (selected
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurfaceVariant
+                                    .withValues(alpha: 0.75)),
+                        ),
                   ),
-                  Text(usedValue,
-                      style: TextStyle(
-                          color: textColor ??
-                              (selected
-                                      ? Theme.of(context).colorScheme.onPrimary
-                                      : Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant)
-                                  .withValues(alpha: 0.66),
-                          fontWeight: FontWeight.bold)),
-                ],
-              ),
-              Text("Total: $totalValue",
-                  style: TextStyle(
-                      color: textColor ??
+                  Text(
+                    usedValue,
+                    style: TextStyle(
+                      color:
+                          textColor ??
                           (selected
                                   ? Theme.of(context).colorScheme.onPrimary
                                   : Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant)
+                                        .colorScheme
+                                        .onSurfaceVariant)
                               .withValues(alpha: 0.66),
-                      fontWeight: FontWeight.bold))
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                "Total: $totalValue",
+                style: TextStyle(
+                  color:
+                      textColor ??
+                      (selected
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurfaceVariant)
+                          .withValues(alpha: 0.66),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           LinearProgressIndicator(
-            backgroundColor: indicatorBackgroundColor ??
+            backgroundColor:
+                indicatorBackgroundColor ??
                 Theme.of(context).colorScheme.onPrimary,
             valueColor: valueColor ?? getUsageAwareColor(usedPercent),
             value: usedPercent,
-          )
+          ),
         ],
       ),
     );

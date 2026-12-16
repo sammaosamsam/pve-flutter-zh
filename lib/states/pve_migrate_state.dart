@@ -49,19 +49,21 @@ abstract class PveMigrateState
       _$PveMigrateState;
 
   factory PveMigrateState.init(String nodeID, String guestType) =>
-      PveMigrateState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..nodeID = nodeID
-        ..guestType = guestType
-        ..hasLocalResources = false
-        ..withLocalDisks = false
-        ..overwriteLocalResourceCheck = false
-        ..inProgress = false);
+      PveMigrateState(
+        (b) => b
+          //base
+          ..errorMessage = ''
+          ..isBlank = true
+          ..isLoading = false
+          ..isSuccess = false
+          //class
+          ..nodeID = nodeID
+          ..guestType = guestType
+          ..hasLocalResources = false
+          ..withLocalDisks = false
+          ..overwriteLocalResourceCheck = false
+          ..inProgress = false,
+      );
 }
 
 class PveMigrationMode extends EnumClass {
@@ -81,9 +83,9 @@ abstract class PveMigrateCondition
   String get message;
 
   PveMigrateCondition._();
-  factory PveMigrateCondition(
-          [void Function(PveMigrateConditionBuilder) updates]) =
-      _$PveMigrateCondition;
+  factory PveMigrateCondition([
+    void Function(PveMigrateConditionBuilder) updates,
+  ]) = _$PveMigrateCondition;
 }
 
 class PveMigrateSeverity extends EnumClass {

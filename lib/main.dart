@@ -72,10 +72,7 @@ void main() async {
           dispose: (context, bloc) => bloc.dispose(),
         ),
       ],
-      child: MyApp(
-        authbloc: authBloc,
-        sharedPreferences: sharedPreferences,
-      ),
+      child: MyApp(authbloc: authBloc, sharedPreferences: sharedPreferences),
     ),
   );
 }
@@ -84,11 +81,7 @@ class MyApp extends StatefulWidget {
   final PveAuthenticationBloc? authbloc;
   final SharedPreferences sharedPreferences;
 
-  const MyApp({
-    super.key,
-    this.authbloc,
-    required this.sharedPreferences,
-  });
+  const MyApp({super.key, this.authbloc, required this.sharedPreferences});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -139,14 +132,14 @@ class _MyAppState extends State<MyApp> {
             style: TextButton.styleFrom(foregroundColor: ProxmoxColors.grey),
           ),
           outlinedButtonTheme: OutlinedButtonThemeData(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.black,
-            ),
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.black),
           ),
           fontFamily: "Open Sans",
           primaryTextTheme: const TextTheme(
-            titleLarge:
-                TextStyle(fontFamily: "Open Sans", fontWeight: FontWeight.w700),
+            titleLarge: TextStyle(
+              fontFamily: "Open Sans",
+              fontWeight: FontWeight.w700,
+            ),
           ),
           appBarTheme: const AppBarTheme(
             backgroundColor: ProxmoxColors.supportBlue, // primary
@@ -181,18 +174,19 @@ class _MyAppState extends State<MyApp> {
             foregroundColor: Colors.white, // onPrimary
           ),
           textButtonTheme: TextButtonThemeData(
-            style:
-                TextButton.styleFrom(foregroundColor: ProxmoxColors.greyTint80),
+            style: TextButton.styleFrom(
+              foregroundColor: ProxmoxColors.greyTint80,
+            ),
           ),
           outlinedButtonTheme: OutlinedButtonThemeData(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-            ),
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.white),
           ),
           fontFamily: "Open Sans",
           primaryTextTheme: const TextTheme(
-            titleLarge:
-                TextStyle(fontFamily: "Open Sans", fontWeight: FontWeight.w700),
+            titleLarge: TextStyle(
+              fontFamily: "Open Sans",
+              fontWeight: FontWeight.w700,
+            ),
           ),
           scaffoldBackgroundColor: ProxmoxColors.grey,
           textSelectionTheme: TextSelectionThemeData(
@@ -216,25 +210,29 @@ class _MyAppState extends State<MyApp> {
                     context: overlayContext,
                     builder: (BuildContext context) {
                       return StreamBuilder<Object>(
-                          stream: ProxmoxGlobalErrorBloc().onError,
-                          initialData: error,
-                          builder: (context, snapshot) {
-                            return AlertDialog(
-                              contentPadding: const EdgeInsets.fromLTRB(
-                                  24.0, 12.0, 24.0, 16.0),
-                              title: const Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  Text('Error'),
-                                  Icon(Icons.warning),
-                                ],
-                              ),
-                              content: SingleChildScrollView(
-                                child: Text(snapshot.data?.toString() ?? ''),
-                              ),
-                            );
-                          });
+                        stream: ProxmoxGlobalErrorBloc().onError,
+                        initialData: error,
+                        builder: (context, snapshot) {
+                          return AlertDialog(
+                            contentPadding: const EdgeInsets.fromLTRB(
+                              24.0,
+                              12.0,
+                              24.0,
+                              16.0,
+                            ),
+                            title: const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text('Error'),
+                                Icon(Icons.warning),
+                              ],
+                            ),
+                            content: SingleChildScrollView(
+                              child: Text(snapshot.data?.toString() ?? ''),
+                            ),
+                          );
+                        },
+                      );
                     },
                   );
                 } finally {
@@ -252,9 +250,7 @@ class _MyAppState extends State<MyApp> {
             );
           }
           if (sharedPreferences.getBool('showWelcomeScreen') ?? true) {
-            return MaterialPageRoute(
-              builder: (context) => const PveWelcome(),
-            );
+            return MaterialPageRoute(builder: (context) => const PveWelcome());
           }
 
           if (context.name == PveSettingsPage.routePath) {
@@ -285,8 +281,9 @@ class _MyAppState extends State<MyApp> {
           if (authbloc.state.value is Authenticated) {
             final state = authbloc.state.value as Authenticated;
             if (PveQemuOverview.routeName.hasMatch(context.name!)) {
-              final match =
-                  PveQemuOverview.routeName.firstMatch(context.name!)!;
+              final match = PveQemuOverview.routeName.firstMatch(
+                context.name!,
+              )!;
               final String nodeID = match.group(1)!;
               final String guestID = match.group(2)!;
 
@@ -305,17 +302,19 @@ class _MyAppState extends State<MyApp> {
                         dispose: (context, bloc) => bloc.dispose(),
                       ),
                       Provider<PveTaskLogBloc>(
-                        create: (context) => PveTaskLogBloc(
-                            apiClient: state.apiClient,
-                            init: PveTaskLogState.init(nodeID))
-                          ..events.add(FilterTasksByGuestID(guestID: guestID))
-                          ..events.add(LoadTasks()),
+                        create: (context) =>
+                            PveTaskLogBloc(
+                                apiClient: state.apiClient,
+                                init: PveTaskLogState.init(nodeID),
+                              )
+                              ..events.add(
+                                FilterTasksByGuestID(guestID: guestID),
+                              )
+                              ..events.add(LoadTasks()),
                         dispose: (context, bloc) => bloc.dispose(),
-                      )
+                      ),
                     ],
-                    child: PveQemuOverview(
-                      guestID: guestID,
-                    ),
+                    child: PveQemuOverview(guestID: guestID),
                   );
                 },
               );
@@ -340,25 +339,28 @@ class _MyAppState extends State<MyApp> {
                         dispose: (context, bloc) => bloc.dispose(),
                       ),
                       Provider<PveTaskLogBloc>(
-                        create: (context) => PveTaskLogBloc(
-                            apiClient: state.apiClient,
-                            init: PveTaskLogState.init(nodeID))
-                          ..events.add(FilterTasksByGuestID(guestID: guestID))
-                          ..events.add(LoadTasks()),
+                        create: (context) =>
+                            PveTaskLogBloc(
+                                apiClient: state.apiClient,
+                                init: PveTaskLogState.init(nodeID),
+                              )
+                              ..events.add(
+                                FilterTasksByGuestID(guestID: guestID),
+                              )
+                              ..events.add(LoadTasks()),
                         dispose: (context, bloc) => bloc.dispose(),
-                      )
+                      ),
                     ],
-                    child: PveLxcOverview(
-                      guestID: guestID,
-                    ),
+                    child: PveLxcOverview(guestID: guestID),
                   );
                 },
               );
             }
 
             if (PveNodeOverview.routeName.hasMatch(context.name!)) {
-              final match =
-                  PveNodeOverview.routeName.firstMatch(context.name!)!;
+              final match = PveNodeOverview.routeName.firstMatch(
+                context.name!,
+              )!;
               final String nodeID = match.group(1)!;
               return MaterialPageRoute(
                 fullscreenDialog: false,
@@ -372,21 +374,20 @@ class _MyAppState extends State<MyApp> {
                           apiClient: state.apiClient,
                           nodeID: nodeID,
                           init: PveNodeOverviewState.init(
-                              rbloc.latestState.isStandalone),
+                            rbloc.latestState.isStandalone,
+                          ),
                         )..events.add(UpdateNodeStatus()),
                         dispose: (context, bloc) => bloc.dispose(),
                       ),
                       Provider<PveTaskLogBloc>(
                         create: (context) => PveTaskLogBloc(
-                            apiClient: state.apiClient,
-                            init: PveTaskLogState.init(nodeID))
-                          ..events.add(LoadTasks()),
+                          apiClient: state.apiClient,
+                          init: PveTaskLogState.init(nodeID),
+                        )..events.add(LoadTasks()),
                         dispose: (context, bloc) => bloc.dispose(),
-                      )
+                      ),
                     ],
-                    child: PveNodeOverview(
-                      nodeID: nodeID,
-                    ),
+                    child: PveNodeOverview(nodeID: nodeID),
                   );
                 },
               );
@@ -403,11 +404,11 @@ class _MyAppState extends State<MyApp> {
                       ),
                       Provider<PveClusterStatusBloc>(
                         create: (context) => PveClusterStatusBloc(
-                            apiClient: state.apiClient,
-                            init: PveClusterStatusState.init())
-                          ..events.add(UpdateClusterStatus()),
+                          apiClient: state.apiClient,
+                          init: PveClusterStatusState.init(),
+                        )..events.add(UpdateClusterStatus()),
                         dispose: (context, bloc) => bloc.dispose(),
-                      )
+                      ),
                     ],
                     //TODO add a wide layout option here when it's ready
                     child: const MainLayoutSlim(),

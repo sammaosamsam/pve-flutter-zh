@@ -29,9 +29,7 @@ class PveSettingsPage extends StatelessWidget {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
-                            'Could not launch privacy policy',
-                          ),
+                          content: Text('Could not launch privacy policy'),
                         ),
                       );
                     },
@@ -51,11 +49,7 @@ class PveSettingsPage extends StatelessWidget {
                     onFailure: () {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Could not open forum',
-                          ),
-                        ),
+                        const SnackBar(content: Text('Could not open forum')),
                       );
                     },
                   ),
@@ -70,16 +64,14 @@ class PveSettingsPage extends StatelessWidget {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
-                            'Could not open bugzilla',
-                          ),
+                          content: Text('Could not open bugzilla'),
                         ),
                       );
                     },
                   ),
-                )
+                ),
               ],
-            )
+            ),
           ],
         ),
       ),
@@ -99,10 +91,7 @@ class PveSettingsPage extends StatelessWidget {
 }
 
 class _PveSettingsSection extends StatelessWidget {
-  const _PveSettingsSection({
-    required this.sectionTitle,
-    required this.items,
-  });
+  const _PveSettingsSection({required this.sectionTitle, required this.items});
 
   final String sectionTitle;
   final List<Widget> items;
@@ -114,9 +103,7 @@ class _PveSettingsSection extends StatelessWidget {
         ListTile(
           title: Text(
             sectionTitle,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
         ...items,

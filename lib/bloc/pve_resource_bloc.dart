@@ -91,27 +91,35 @@ class PveResourceBloc
     if (event is PerformActionOnResource) {
       final resource = event.resource;
       await _apiClient?.doResourceAction(
-          resource.node!, resource.id, resource.type, event.action);
+        resource.node!,
+        resource.id,
+        resource.type,
+        event.action,
+      );
     }
 
     if (event is FilterResources) {
-      yield latestState.rebuild((b) => b
-        ..typeFilter.replace(event.typeFilter ?? latestState.typeFilter)
-        ..subFilter.replace(event.subscriptionfilter ?? latestState.subFilter)
-        ..nodeFilter.replace(event.nodeFilter ?? latestState.nodeFilter)
-        ..poolFilter.replace(event.poolFilter ?? latestState.poolFilter)
-        ..statusFilter.replace(event.statusFilter ?? latestState.statusFilter)
-        ..nameFilter = event.nameFilter ?? latestState.nameFilter);
+      yield latestState.rebuild(
+        (b) => b
+          ..typeFilter.replace(event.typeFilter ?? latestState.typeFilter)
+          ..subFilter.replace(event.subscriptionfilter ?? latestState.subFilter)
+          ..nodeFilter.replace(event.nodeFilter ?? latestState.nodeFilter)
+          ..poolFilter.replace(event.poolFilter ?? latestState.poolFilter)
+          ..statusFilter.replace(event.statusFilter ?? latestState.statusFilter)
+          ..nameFilter = event.nameFilter ?? latestState.nameFilter,
+      );
     }
 
     if (event is ResetFilter) {
-      yield latestState.rebuild((b) => b
-        ..typeFilter.replace(init.typeFilter)
-        ..subFilter.replace(init.subFilter)
-        ..nodeFilter.replace(init.nodeFilter)
-        ..poolFilter.replace(init.poolFilter)
-        ..statusFilter.replace(init.statusFilter)
-        ..nameFilter = init.nameFilter);
+      yield latestState.rebuild(
+        (b) => b
+          ..typeFilter.replace(init.typeFilter)
+          ..subFilter.replace(init.subFilter)
+          ..nodeFilter.replace(init.nodeFilter)
+          ..poolFilter.replace(init.poolFilter)
+          ..statusFilter.replace(init.statusFilter)
+          ..nameFilter = init.nameFilter,
+      );
     }
   }
 }

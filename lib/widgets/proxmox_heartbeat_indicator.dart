@@ -17,26 +17,27 @@ class ProxmoxHeartbeatIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-        painter: ProxmoxLineChart(
-      data: [
-        const Point(0.0, 2.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 1.0),
-        const Point(0.0, 3.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 1.0),
-        const Point(0.0, 8.0),
-        const Point(0.0, 0.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 3.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 2.0),
-        const Point(0.0, 2.0),
-      ],
-      lineColor: isHealthy ? healthyColor : warningColor,
-    ));
+      painter: ProxmoxLineChart(
+        data: [
+          const Point(0.0, 2.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 1.0),
+          const Point(0.0, 3.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 1.0),
+          const Point(0.0, 8.0),
+          const Point(0.0, 0.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 3.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 2.0),
+          const Point(0.0, 2.0),
+        ],
+        lineColor: isHealthy ? healthyColor : warningColor,
+      ),
+    );
   }
 }

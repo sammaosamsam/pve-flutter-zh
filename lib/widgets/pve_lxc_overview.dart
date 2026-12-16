@@ -54,203 +54,213 @@ class PveLxcOverview extends StatelessWidget {
         }
       },
       child: ProxmoxStreamBuilder<PveLxcOverviewBloc, PveLxcOverviewState>(
-          bloc: lxcBloc,
-          builder: (context, state) {
-            final status = state.currentStatus;
-            final config = state.config;
-            return Scaffold(
-              appBar: PveAppBar(
-                title: Text(config?.hostname ?? 'CT $guestID'),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              body: SingleChildScrollView(
-                child: Column(
-                  children: <Widget>[
-                    PveGuestOverviewHeader(
-                      background: !(status?.template ?? false)
-                          ? PveGuestHeaderRRDPageView(
-                              rrdData: state.rrdData,
-                            )
-                          : Center(
-                              child: Text(
-                                "TEMPLATE",
-                                style: TextStyle(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+        bloc: lxcBloc,
+        builder: (context, state) {
+          final status = state.currentStatus;
+          final config = state.config;
+          return Scaffold(
+            appBar: PveAppBar(title: Text(config?.hostname ?? 'CT $guestID')),
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+            body: SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  PveGuestOverviewHeader(
+                    background: !(status?.template ?? false)
+                        ? PveGuestHeaderRRDPageView(rrdData: state.rrdData)
+                        : Center(
+                            child: Text(
+                              "TEMPLATE",
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                    width: width,
+                    guestID: guestID,
+                    guestStatus: status?.getLxcStatus(),
+                    guestName: config?.hostname ?? 'CT $guestID',
+                    guestNodeID: state.nodeID,
+                    guestType: 'lxc',
+                    ha: status?.ha,
+                    template: status?.template ?? false,
+                  ),
+                  ProxmoxStreamBuilder<PveTaskLogBloc, PveTaskLogState>(
+                    bloc: taskBloc,
+                    builder: (context, taskState) {
+                      if (taskState.tasks.isNotEmpty) {
+                        return PveTaskExpansionTile(
+                          task: taskState.tasks.first,
+                          showMorePage: Provider<PveTaskLogBloc>(
+                            create: (context) =>
+                                PveTaskLogBloc(
+                                    apiClient: taskBloc.apiClient,
+                                    init: PveTaskLogState.init(state.nodeID),
+                                  )
+                                  ..events.add(
+                                    FilterTasksByGuestID(guestID: guestID),
+                                  )
+                                  ..events.add(LoadTasks()),
+                            dispose: (context, bloc) => bloc.dispose(),
+                            child: const PveTaskLog(),
+                          ),
+                        );
+                      }
+                      return Container();
+                    },
+                  ),
+                  SizedBox(
+                    height: 130,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: <Widget>[
+                          if (!(status?.template ?? false))
+                            ActionCard.withIcon(
+                              'Power Settings',
+                              Icons.power_settings_new,
+                              () => showPowerMenuBottomSheet(context, lxcBloc),
+                            ),
+                          if (!(status?.template ?? false))
+                            ActionCard.withIcon(
+                              'Console',
+                              Icons.queue_play_next,
+                              () => showConsoleMenuBottomSheet(
+                                context,
+                                lxcBloc.apiClient,
+                                guestID,
+                                state.nodeID,
+                                'lxc',
+                              ),
+                            ),
+                          ActionCard.withIcon(
+                            'Options',
+                            Icons.settings,
+                            () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    PveLxcOptions(lxcBloc: lxcBloc),
+                                fullscreenDialog: true,
+                              ),
+                            ),
+                          ),
+                          if (!resourceBloc.latestState.isStandalone)
+                            ActionCard.withFaIcon(
+                              'Migrate',
+                              FontAwesomeIcons.paperPlane,
+                              () => Navigator.of(context).push(
+                                _createMigrationRoute(
+                                  guestID,
+                                  state.nodeID,
+                                  resourceBloc.apiClient!,
                                 ),
                               ),
                             ),
-                      width: width,
-                      guestID: guestID,
-                      guestStatus: status?.getLxcStatus(),
-                      guestName: config?.hostname ?? 'CT $guestID',
-                      guestNodeID: state.nodeID,
-                      guestType: 'lxc',
-                      ha: status?.ha,
-                      template: status?.template ?? false,
-                    ),
-                    ProxmoxStreamBuilder<PveTaskLogBloc, PveTaskLogState>(
-                      bloc: taskBloc,
-                      builder: (context, taskState) {
-                        if (taskState.tasks.isNotEmpty) {
-                          return PveTaskExpansionTile(
-                            task: taskState.tasks.first,
-                            showMorePage: Provider<PveTaskLogBloc>(
-                              create: (context) => PveTaskLogBloc(
-                                apiClient: taskBloc.apiClient,
-                                init: PveTaskLogState.init(state.nodeID),
-                              )
-                                ..events.add(
-                                  FilterTasksByGuestID(
-                                    guestID: guestID,
-                                  ),
-                                )
-                                ..events.add(LoadTasks()),
-                              dispose: (context, bloc) => bloc.dispose(),
-                              child: const PveTaskLog(),
+                          ActionCard.withFaIcon(
+                            'Backup',
+                            FontAwesomeIcons.floppyDisk,
+                            () => Navigator.of(context).push(
+                              _createBackupRoute(
+                                guestID,
+                                state.nodeID,
+                                resourceBloc.apiClient!,
+                              ),
                             ),
-                          );
-                        }
-                        return Container();
-                      },
-                    ),
-                    SizedBox(
-                      height: 130,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: <Widget>[
-                            if (!(status?.template ?? false))
-                              ActionCard.withIcon(
-                                  'Power Settings',
-                                  Icons.power_settings_new,
-                                  () => showPowerMenuBottomSheet(
-                                      context, lxcBloc)),
-                            if (!(status?.template ?? false))
-                              ActionCard.withIcon(
-                                  'Console',
-                                  Icons.queue_play_next,
-                                  () => showConsoleMenuBottomSheet(
-                                      context,
-                                      lxcBloc.apiClient,
-                                      guestID,
-                                      state.nodeID,
-                                      'lxc')),
-                            ActionCard.withIcon(
-                                'Options',
-                                Icons.settings,
-                                () => Navigator.of(context)
-                                    .push(MaterialPageRoute(
-                                        builder: (context) => PveLxcOptions(
-                                              lxcBloc: lxcBloc,
-                                            ),
-                                        fullscreenDialog: true))),
-                            if (!resourceBloc.latestState.isStandalone)
-                              ActionCard.withFaIcon(
-                                  'Migrate',
-                                  FontAwesomeIcons.paperPlane,
-                                  () => Navigator.of(context).push(
-                                      _createMigrationRoute(
-                                          guestID,
-                                          state.nodeID,
-                                          resourceBloc.apiClient!))),
-                            ActionCard.withFaIcon(
-                                'Backup',
-                                FontAwesomeIcons.floppyDisk,
-                                () => Navigator.of(context).push(
-                                    _createBackupRoute(guestID, state.nodeID,
-                                        resourceBloc.apiClient!))),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (config != null) ...[
-                      PveResourceDataCardWidget(
-                        title: const Text(
-                          'Resources',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
-                          ),
-                        ),
-                        children: <Widget>[
-                          ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.memory),
-                            title: Text('${config.memory}'),
-                            subtitle: const Text('Memory'),
-                            dense: true,
-                          ),
-                          ListTile(
-                            leading: const Icon(Icons.cached),
-                            title: Text('${config.swap}'),
-                            subtitle: const Text('Swap'),
-                            dense: true,
-                          ),
-                          ListTile(
-                            leading: const Icon(Icons.memory),
-                            title: Text('${config.cores ?? 'unlimited'}'),
-                            subtitle: const Text('Cores'),
-                            dense: true,
-                          ),
-                          ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.hardDrive),
-                            dense: true,
-                            title: Text('${config.rootfs}'),
                           ),
                         ],
                       ),
-                      PveResourceDataCardWidget(
-                          title: const Text(
-                            'Network',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                            ),
-                          ),
-                          children: <Widget>[
-                            if (config.net != null)
-                              for (var net in config.net!)
-                                ListTile(
-                                  leading:
-                                      const FaIcon(FontAwesomeIcons.ethernet),
-                                  dense: true,
-                                  title: Text(net),
-                                ),
-                          ]),
-                      PveResourceDataCardWidget(
-                          title: const Text(
-                            'DNS',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                            ),
-                          ),
-                          children: <Widget>[
+                    ),
+                  ),
+                  if (config != null) ...[
+                    PveResourceDataCardWidget(
+                      title: const Text(
+                        'Resources',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      ),
+                      children: <Widget>[
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.memory),
+                          title: Text('${config.memory}'),
+                          subtitle: const Text('Memory'),
+                          dense: true,
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.cached),
+                          title: Text('${config.swap}'),
+                          subtitle: const Text('Swap'),
+                          dense: true,
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.memory),
+                          title: Text('${config.cores ?? 'unlimited'}'),
+                          subtitle: const Text('Cores'),
+                          dense: true,
+                        ),
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.hardDrive),
+                          dense: true,
+                          title: Text('${config.rootfs}'),
+                        ),
+                      ],
+                    ),
+                    PveResourceDataCardWidget(
+                      title: const Text(
+                        'Network',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      ),
+                      children: <Widget>[
+                        if (config.net != null)
+                          for (var net in config.net!)
                             ListTile(
-                              leading: const FaIcon(FontAwesomeIcons.globe),
+                              leading: const FaIcon(FontAwesomeIcons.ethernet),
                               dense: true,
-                              title: Text(
-                                  config.searchdomain ?? 'Use host settings'),
-                              subtitle: const Text('DNS Domain'),
+                              title: Text(net),
                             ),
-                            ListTile(
-                              leading: const FaIcon(
-                                  FontAwesomeIcons.magnifyingGlass),
-                              dense: true,
-                              title: Text(
-                                  config.nameserver ?? 'Use host settings'),
-                              subtitle: const Text('DNS Server'),
-                            ),
-                          ]),
-                    ],
-                    SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
+                      ],
+                    ),
+                    PveResourceDataCardWidget(
+                      title: const Text(
+                        'DNS',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      ),
+                      children: <Widget>[
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.globe),
+                          dense: true,
+                          title: Text(
+                            config.searchdomain ?? 'Use host settings',
+                          ),
+                          subtitle: const Text('DNS Domain'),
+                        ),
+                        ListTile(
+                          leading: const FaIcon(
+                            FontAwesomeIcons.magnifyingGlass,
+                          ),
+                          dense: true,
+                          title: Text(config.nameserver ?? 'Use host settings'),
+                          subtitle: const Text('DNS Server'),
+                        ),
+                      ],
+                    ),
                   ],
-                ),
+                  SizedBox(height: MediaQuery.of(context).viewPadding.bottom),
+                ],
               ),
-            );
-          }),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -260,33 +270,34 @@ class PveLxcOverview extends StatelessWidget {
     ProxmoxApiClient client,
   ) {
     return MaterialPageRoute(
-      builder: (context) => MultiProvider(providers: [
-        Provider<PveMigrateBloc>(
-          create: (context) => PveMigrateBloc(
+      builder: (context) => MultiProvider(
+        providers: [
+          Provider<PveMigrateBloc>(
+            create: (context) => PveMigrateBloc(
               guestID: guestID,
               apiClient: client,
-              init: PveMigrateState.init(nodeID, 'lxc'))
-            ..events.add(CheckMigratePreconditions()),
-          dispose: (context, bloc) => bloc.dispose(),
-        ),
-        Provider(
-          create: (context) => PveNodeSelectorBloc(
-            apiClient: client,
-            init: PveNodeSelectorState.init(onlineValidator: true)
-                .rebuild((b) => b..disallowedNodes.replace([nodeID])),
-          )..events.add(LoadNodesEvent()),
-          dispose: (context, PveNodeSelectorBloc bloc) => bloc.dispose(),
-        ),
-        Provider(
-          create: (context) => PveTaskLogViewerBloc(
-            apiClient: client,
-            init: PveTaskLogViewerState.init(
-              nodeID,
-            ),
+              init: PveMigrateState.init(nodeID, 'lxc'),
+            )..events.add(CheckMigratePreconditions()),
+            dispose: (context, bloc) => bloc.dispose(),
           ),
-          dispose: (context, PveTaskLogViewerBloc bloc) => bloc.dispose(),
-        )
-      ], child: const PveGuestMigrate()),
+          Provider(
+            create: (context) => PveNodeSelectorBloc(
+              apiClient: client,
+              init: PveNodeSelectorState.init(onlineValidator: true)
+                  .rebuild((b) => b..disallowedNodes.replace([nodeID])),
+            )..events.add(LoadNodesEvent()),
+            dispose: (context, PveNodeSelectorBloc bloc) => bloc.dispose(),
+          ),
+          Provider(
+            create: (context) => PveTaskLogViewerBloc(
+              apiClient: client,
+              init: PveTaskLogViewerState.init(nodeID),
+            ),
+            dispose: (context, PveTaskLogViewerBloc bloc) => bloc.dispose(),
+          ),
+        ],
+        child: const PveGuestMigrate(),
+      ),
     );
   }
 
@@ -297,42 +308,45 @@ class PveLxcOverview extends StatelessWidget {
   ) {
     return MaterialPageRoute(
       builder: (context) => MultiProvider(
-          providers: [
-            Provider(
-              create: (context) => PveStorageSelectorBloc(
-                apiClient: client,
-                init: PveStorageSelectorState.init(nodeID: nodeID)
-                    .rebuild((b) => b
-                      ..content = PveStorageContentType.backup
-                      ..filterActive = true),
-              )..events.add(LoadStoragesEvent()),
-              dispose: (context, PveStorageSelectorBloc bloc) => bloc.dispose(),
-            ),
-            Provider(
-              create: (context) => PveFileSelectorBloc(
-                apiClient: client,
-                init: PveFileSelectorState.init(nodeID: nodeID).rebuild((b) => b
+        providers: [
+          Provider(
+            create: (context) => PveStorageSelectorBloc(
+              apiClient: client,
+              init: PveStorageSelectorState.init(nodeID: nodeID).rebuild(
+                (b) => b
+                  ..content = PveStorageContentType.backup
+                  ..filterActive = true,
+              ),
+            )..events.add(LoadStoragesEvent()),
+            dispose: (context, PveStorageSelectorBloc bloc) => bloc.dispose(),
+          ),
+          Provider(
+            create: (context) => PveFileSelectorBloc(
+              apiClient: client,
+              init: PveFileSelectorState.init(nodeID: nodeID).rebuild(
+                (b) => b
                   ..guestID = int.parse(guestID)
-                  ..fileType = PveStorageContentType.backup),
-              )..events.add(LoadStorageContent()),
-              dispose: (context, PveFileSelectorBloc bloc) => bloc.dispose(),
-            )
-          ],
-          child: PveGuestBackupWidget(
-            guestID: guestID,
-          )),
+                  ..fileType = PveStorageContentType.backup,
+              ),
+            )..events.add(LoadStorageContent()),
+            dispose: (context, PveFileSelectorBloc bloc) => bloc.dispose(),
+          ),
+        ],
+        child: PveGuestBackupWidget(guestID: guestID),
+      ),
     );
   }
 
   Future<T?> showPowerMenuBottomSheet<T>(
-      BuildContext context, PveLxcOverviewBloc lxcBloc) async {
+    BuildContext context,
+    PveLxcOverviewBloc lxcBloc,
+  ) async {
     return showModalBottomSheet(
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(10))),
-      context: context,
-      builder: (context) => PveLxcPowerSettings(
-        lxcBloc: lxcBloc,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
+      context: context,
+      builder: (context) => PveLxcPowerSettings(lxcBloc: lxcBloc),
     );
   }
 }

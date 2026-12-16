@@ -9,9 +9,7 @@ import 'package:pve_flutter_frontend/utils/links.dart';
 
 // FAQ
 class PveWelcomePageFAQ extends StatelessWidget {
-  const PveWelcomePageFAQ({
-    super.key,
-  });
+  const PveWelcomePageFAQ({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,30 +19,31 @@ class PveWelcomePageFAQ extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const PveQuestion(
-              text:
-                  "How do I connect if I am not using the default port 8006?"),
+            text: "How do I connect if I am not using the default port 8006?",
+          ),
           const PveAnswer(
-              text:
-                  "Add the port at the end, separated by a colon. For the default https port add 443."),
+            text: "Add the port at the end, separated by a colon. For the default https port add 443.",
+          ),
           const PveAnswer(
             text: "For example: 192.168.1.10",
             spans: [
               TextSpan(
-                  text: ":443",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, fontStyle: FontStyle.italic))
+                text: ":443",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ],
           ),
-          const PveQuestion(
-            text: "What about remote consoles?",
-          ),
+          const PveQuestion(text: "What about remote consoles?"),
           const PveAnswer(
-              text:
-                  "Spice is currently supported, and we also support VNC through noVNC."),
+            text: "Spice is currently supported, and we also support VNC through noVNC.",
+          ),
           const PveQuestion(text: "Which Spice client works?"),
           const PveAnswer(
-              text:
-                  'Currently only the following 3rd party Spice client works:'),
+            text: 'Currently only the following 3rd party Spice client works:',
+          ),
           Center(
             child: OutlinedButton(
               onPressed: () {

@@ -6,11 +6,7 @@ class PveHelpIconButton extends StatelessWidget {
 
   final Uri baseUrl;
 
-  const PveHelpIconButton({
-    super.key,
-    required this.baseUrl,
-    this.docPath,
-  });
+  const PveHelpIconButton({super.key, required this.baseUrl, this.docPath});
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +18,16 @@ class PveHelpIconButton extends StatelessWidget {
           await tryLaunchUrl(baseUrl.replace(path: '/pve-docs/$docPath'));
         } catch (e) {
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(
-              "Could not open Docs",
-              style: ThemeData.dark().textTheme.labelLarge,
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Could not open Docs",
+                style: ThemeData.dark().textTheme.labelLarge,
+              ),
+              backgroundColor: ThemeData.dark().colorScheme.error,
+              behavior: SnackBarBehavior.floating,
             ),
-            backgroundColor: ThemeData.dark().colorScheme.error,
-            behavior: SnackBarBehavior.floating,
-          ));
+          );
         }
       },
     );

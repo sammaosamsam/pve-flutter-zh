@@ -50,13 +50,14 @@ class _PveRRDChartState extends State<PveRRDChart> {
   Widget build(BuildContext context) {
     final data = widget.data!.isNotEmpty ? widget.data! : [const Point(0, 0)];
     final globalMaxima = data.map((e) => e.y).reduce((a, b) => max(a, b));
-    final globalMaximaLabel =
-        globalMaxima.toStringAsFixed(globalMaxima < 0.01 ? 3 : 2);
+    final globalMaximaLabel = globalMaxima.toStringAsFixed(
+      globalMaxima < 0.01 ? 3 : 2,
+    );
     final timeWindow = DateTime.fromMillisecondsSinceEpoch(data.last.x as int)
         .difference(DateTime.fromMillisecondsSinceEpoch(data.first.x as int));
 
-    final fgColor =
-        Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.85);
+    final fgColor = Theme.of(context).colorScheme.onPrimary
+        .withValues(alpha: 0.85);
     return Column(
       crossAxisAlignment: widget.titleAlignment,
       children: <Widget>[
@@ -71,12 +72,18 @@ class _PveRRDChartState extends State<PveRRDChart> {
               title: Text(
                 widget.title!,
                 style: TextStyle(
-                    fontSize: 12, color: fgColor, fontWeight: FontWeight.bold),
+                  fontSize: 12,
+                  color: fgColor,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               subtitle: Text(
                 '${widget.subtitle}',
                 style: TextStyle(
-                    fontSize: 20, color: fgColor, fontWeight: FontWeight.bold),
+                  fontSize: 20,
+                  color: fgColor,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -106,18 +113,23 @@ class _PveRRDChartState extends State<PveRRDChart> {
               },
               child: CustomPaint(
                 painter: ProxmoxLineChart(
-                    data: data.toList(),
-                    textColor: widget.lineColor ??
-                        Theme.of(context).colorScheme.onPrimary,
-                    lineColor: widget.lineColor ??
-                        Theme.of(context).colorScheme.onPrimary,
-                    staticMax: widget.staticMaximum,
-                    shadeColorBottom: widget.shadeColorBottom ??
-                        Theme.of(context).colorScheme.primary,
-                    shadeColorTop: widget.shadeColorTop ??
-                        Theme.of(context).colorScheme.onPrimary,
-                    touchPoint: touchpoint,
-                    ordinateRenderer: widget.dataRenderer),
+                  data: data.toList(),
+                  textColor:
+                      widget.lineColor ??
+                      Theme.of(context).colorScheme.onPrimary,
+                  lineColor:
+                      widget.lineColor ??
+                      Theme.of(context).colorScheme.onPrimary,
+                  staticMax: widget.staticMaximum,
+                  shadeColorBottom:
+                      widget.shadeColorBottom ??
+                      Theme.of(context).colorScheme.primary,
+                  shadeColorTop:
+                      widget.shadeColorTop ??
+                      Theme.of(context).colorScheme.onPrimary,
+                  touchPoint: touchpoint,
+                  ordinateRenderer: widget.dataRenderer,
+                ),
               ),
             ),
           ),
@@ -125,8 +137,10 @@ class _PveRRDChartState extends State<PveRRDChart> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('past ${Renderers.renderDuration(timeWindow)}',
-                style: TextStyle(color: fgColor, fontSize: 11)),
+            Text(
+              'past ${Renderers.renderDuration(timeWindow)}',
+              style: TextStyle(color: fgColor, fontSize: 11),
+            ),
             if (widget.bottomRight != null) widget.bottomRight!,
           ],
         ),

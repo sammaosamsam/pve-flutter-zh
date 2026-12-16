@@ -22,9 +22,7 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8.0, 20.0, 8.0, 0),
                 child: ListTile(
-                  title: const Text(
-                    'Filter Results',
-                  ),
+                  title: const Text('Filter Results'),
                   trailing: rBloc.isFiltered
                       ? TextButton(
                           onPressed: () => rBloc.events.add(ResetFilter()),
@@ -74,8 +72,11 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                     value: state.typeFilter.contains('storage'),
                     onChanged: (v) => rBloc.events.add(
                       FilterResources(
-                        typeFilter:
-                            _addOrRemove(v!, 'storage', state.typeFilter),
+                        typeFilter: _addOrRemove(
+                          v!,
+                          'storage',
+                          state.typeFilter,
+                        ),
                       ),
                     ),
                   ),
@@ -87,7 +88,7 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                   for (var filterItem in [
                     (title: 'Online', type: PveResourceStatusType.running),
                     (title: 'Offline', type: PveResourceStatusType.stopped),
-                    (title: 'Paused', type: PveResourceStatusType.paused)
+                    (title: 'Paused', type: PveResourceStatusType.paused),
                   ])
                     _ProxmoxResourceFilterListTile(
                       title: filterItem.title,
@@ -103,7 +104,7 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                       ),
                     ),
                 ],
-              )
+              ),
             ],
           ),
         ),
@@ -166,9 +167,8 @@ class _ProxmoxResourceFilterListTile extends StatelessWidget {
       title: Text(
         title,
         style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface.withValues(
-                alpha: 0.75,
-              ),
+          color: Theme.of(context).colorScheme.onSurface
+              .withValues(alpha: 0.75),
         ),
       ),
       value: value,

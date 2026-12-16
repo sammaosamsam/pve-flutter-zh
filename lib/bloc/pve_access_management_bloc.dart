@@ -5,8 +5,9 @@ import 'package:pve_flutter_frontend/states/pve_access_management_state.dart';
 
 abstract class PveAccessManagementEvent {}
 
-class PveAccessManagementBloc extends ProxmoxBaseBloc<PveAccessManagementEvent,
-    PveAccessManagementState> {
+class PveAccessManagementBloc
+    extends
+        ProxmoxBaseBloc<PveAccessManagementEvent, PveAccessManagementState> {
   late final ProxmoxApiClient apiClient;
   late final PveAccessManagementState init;
 
@@ -16,13 +17,16 @@ class PveAccessManagementBloc extends ProxmoxBaseBloc<PveAccessManagementEvent,
 
   @override
   Stream<PveAccessManagementState> processEvents(
-      PveAccessManagementEvent event) async* {
+    PveAccessManagementEvent event,
+  ) async* {
     if (event is LoadUsers) {
       final users = await apiClient.getAccessUsersList(full: true);
       final apiTokens = getTokensFromUserList(users);
-      yield latestState.rebuild((b) => b
-        ..users.replace(users)
-        ..tokens.replace(apiTokens));
+      yield latestState.rebuild(
+        (b) => b
+          ..users.replace(users)
+          ..tokens.replace(apiTokens),
+      );
       final groups = await apiClient.getAccessGroupsList();
       yield latestState.rebuild((b) => b..groups.replace(groups));
       final roles = await apiClient.getAccessRolesList();
@@ -33,7 +37,8 @@ class PveAccessManagementBloc extends ProxmoxBaseBloc<PveAccessManagementEvent,
   }
 
   BuiltList<PveAccessUserTokenModel> getTokensFromUserList(
-      List<PveAccessUserModel> users) {
+    List<PveAccessUserModel> users,
+  ) {
     final tokens = [];
     for (var user in users) {
       if (user.tokens?.isNotEmpty ?? false) {

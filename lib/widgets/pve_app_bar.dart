@@ -13,8 +13,10 @@ class PveAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.toolbarHeight,
     this.backgroundColor,
     this.iconTheme,
-  }) : preferredSize = Size.fromHeight((toolbarHeight ?? kToolbarHeight) +
-            (bottom?.preferredSize.height ?? 0));
+  }) : preferredSize = Size.fromHeight(
+         (toolbarHeight ?? kToolbarHeight) +
+             (bottom?.preferredSize.height ?? 0),
+       );
 
   final Widget? title;
   final double? elevation;

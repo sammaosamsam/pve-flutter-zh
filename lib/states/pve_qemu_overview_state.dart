@@ -14,17 +14,18 @@ abstract class PveQemuOverviewState
 
   PveQemuOverviewState._();
 
-  factory PveQemuOverviewState(
-          [void Function(PveQemuOverviewStateBuilder) updates]) =
-      _$PveQemuOverviewState;
+  factory PveQemuOverviewState([
+    void Function(PveQemuOverviewStateBuilder) updates,
+  ]) = _$PveQemuOverviewState;
 
-  factory PveQemuOverviewState.init(String nodeID) =>
-      PveQemuOverviewState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..nodeID = nodeID);
+  factory PveQemuOverviewState.init(String nodeID) => PveQemuOverviewState(
+    (b) => b
+      //base
+      ..errorMessage = ''
+      ..isBlank = true
+      ..isLoading = false
+      ..isSuccess = false
+      //class
+      ..nodeID = nodeID,
+  );
 }

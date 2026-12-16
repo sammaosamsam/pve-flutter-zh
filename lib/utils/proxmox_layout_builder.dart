@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 enum ProxmoxLayout { slim, wide, ultrawide }
 
 typedef ProxmoxLayoutLayoutWidgetBuilder = Widget Function(
-    BuildContext context, ProxmoxLayout layout);
+  BuildContext context,
+  ProxmoxLayout layout,
+);
 
 /// layout.
 const double ultraWideLayoutThreshold = 1920;
@@ -12,10 +14,7 @@ const double wideLayoutThreshold = 1200;
 
 /// Builds a widget tree that can depend on the parent widget's width
 class ProxmoxLayoutBuilder extends StatelessWidget {
-  const ProxmoxLayoutBuilder({
-    required this.builder,
-    super.key,
-  });
+  const ProxmoxLayoutBuilder({required this.builder, super.key});
 
   /// Builds the widgets below this widget given this widget's layout width.
   final ProxmoxLayoutLayoutWidgetBuilder builder;
@@ -25,8 +24,8 @@ class ProxmoxLayoutBuilder extends StatelessWidget {
     final ProxmoxLayout layout = mediaWidth >= ultraWideLayoutThreshold
         ? ProxmoxLayout.ultrawide
         : mediaWidth > wideLayoutThreshold
-            ? ProxmoxLayout.wide
-            : ProxmoxLayout.slim;
+        ? ProxmoxLayout.wide
+        : ProxmoxLayout.slim;
     return builder(context, layout);
   }
 

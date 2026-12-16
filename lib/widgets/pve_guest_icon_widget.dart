@@ -33,11 +33,7 @@ class PveGuestIcon extends StatelessWidget {
             ),
             Align(
               alignment: Alignment.bottomRight,
-              child: Icon(
-                Icons.content_paste,
-                color: templateColor,
-                size: 14,
-              ),
+              child: Icon(Icons.content_paste, color: templateColor, size: 14),
             ),
           ],
         ),

@@ -11,11 +11,12 @@ class PveAuthenticationBloc
   PveAuthenticationState get initialState => _initialState;
 
   PveAuthenticationBloc({PveAuthenticationState? initialState})
-      : _initialState = initialState ?? Unauthenticated();
+    : _initialState = initialState ?? Unauthenticated();
 
   @override
   Stream<PveAuthenticationState> processEvents(
-      PveAuthenticationEvent event) async* {
+    PveAuthenticationEvent event,
+  ) async* {
     if (event is AppStarted) {
       yield Uninitialized();
     }

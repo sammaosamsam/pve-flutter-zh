@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -26,37 +27,38 @@ class PveGuestBackupWidget extends StatelessWidget {
     final sBloc = Provider.of<PveStorageSelectorBloc>(context);
     final fBloc = Provider.of<PveFileSelectorBloc>(context);
     return Scaffold(
-      appBar: PveAppBar(
-        title: Text("Backup $guestID"),
-      ),
+      appBar: PveAppBar(title: Text("Backup $guestID")),
       body: Column(
         children: [
           StreamListener<PveStorageSelectorState>(
             stream: sBloc.state,
             onStateChange: (storageSelectorState) {
-              fBloc.events
-                  .add(ChangeStorage(storageSelectorState.selected?.id));
+              fBloc.events.add(
+                ChangeStorage(storageSelectorState.selected?.id),
+              );
             },
             child: SizedBox(
               height: 170,
-              child: ProxmoxStreamBuilder<PveStorageSelectorBloc,
-                      PveStorageSelectorState>(
-                  bloc: sBloc,
-                  builder: (context, state) {
-                    if (state.isLoading) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
-                      );
-                    }
-                    if (state.storages.length > 1) {
-                      return ListView.builder(
+              child:
+                  ProxmoxStreamBuilder<
+                    PveStorageSelectorBloc,
+                    PveStorageSelectorState
+                  >(
+                    bloc: sBloc,
+                    builder: (context, state) {
+                      if (state.isLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (state.storages.length > 1) {
+                        return ListView.builder(
                           scrollDirection: Axis.horizontal,
                           itemCount: state.storages.length,
                           itemBuilder: (context, index) {
                             var storage = state.storages[index];
                             var isSelected = storage.id == state.selected?.id;
-                            var storageIcon =
-                                Renderers.getStorageIcon(storage.type);
+                            var storageIcon = Renderers.getStorageIcon(
+                              storage.type,
+                            );
                             return PveStorageCard(
                               isSelected: isSelected,
                               sBloc: sBloc,
@@ -66,86 +68,87 @@ class PveGuestBackupWidget extends StatelessWidget {
                                 selected: isSelected,
                               ),
                             );
-                          });
-                    }
-                    if (state.storages.length == 1) {
-                      var storage = state.storages[0];
-                      var isSelected = storage.id == state.selected?.id;
-                      var storageIcon = Renderers.getStorageIcon(storage.type);
-                      return PveStorageCard(
-                        isSelected: isSelected,
-                        sBloc: sBloc,
-                        storage: storage,
-                        storageIcon: PveStorageCardIcon(
-                          icon: storageIcon,
-                          selected: isSelected,
-                        ),
-                        width: MediaQuery.of(context).size.width * 0.9,
-                      );
-                    }
-                    return const Center(
-                      child: Text('No storage available'),
-                    );
-                  }),
+                          },
+                        );
+                      }
+                      if (state.storages.length == 1) {
+                        var storage = state.storages[0];
+                        var isSelected = storage.id == state.selected?.id;
+                        var storageIcon = Renderers.getStorageIcon(
+                          storage.type,
+                        );
+                        return PveStorageCard(
+                          isSelected: isSelected,
+                          sBloc: sBloc,
+                          storage: storage,
+                          storageIcon: PveStorageCardIcon(
+                            icon: storageIcon,
+                            selected: isSelected,
+                          ),
+                          width: MediaQuery.of(context).size.width * 0.9,
+                        );
+                      }
+                      return const Center(child: Text('No storage available'));
+                    },
+                  ),
             ),
           ),
           Expanded(
             child: StreamBuilder<PveFileSelectorState>(
-                stream: fBloc.state,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    final state = snapshot.data!;
-                    return Column(
-                      children: <Widget>[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                "Recent backups",
-                                style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.onSurface,
-                                    fontWeight: FontWeight.bold),
+              stream: fBloc.state,
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  final state = snapshot.data!;
+                  return Column(
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              "Recent backups",
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            Row(
-                              children: <Widget>[
-                                IconButton(
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
-                                  icon: const Icon(Icons.search),
-                                  onPressed: () =>
-                                      fBloc.events.add(ToggleSearch()),
-                                ),
-                              ],
-                            )
-                          ],
+                          ),
+                          Row(
+                            children: <Widget>[
+                              IconButton(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                icon: const Icon(Icons.search),
+                                onPressed: () =>
+                                    fBloc.events.add(ToggleSearch()),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      if (state.search)
+                        TextField(
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: 'Search',
+                          ),
+                          autofocus: true,
+                          onChanged: (searchTerm) => fBloc.events.add(
+                            FilterContent(searchTerm: searchTerm),
+                          ),
                         ),
-                        if (state.search)
-                          TextField(
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              labelText: 'Search',
-                            ),
-                            autofocus: true,
-                            onChanged: (searchTerm) => fBloc.events
-                                .add(FilterContent(searchTerm: searchTerm)),
-                          ),
-                        Expanded(
-                          child: PveGuestBackupContent(
-                            content: state.content.toList(),
-                            storageSelected: state.storageID != null,
-                          ),
-                        )
-                      ],
-                    );
-                  }
-                  return const Center(
-                    child: CircularProgressIndicator(),
+                      Expanded(
+                        child: PveGuestBackupContent(
+                          content: state.content.toList(),
+                          storageSelected: state.storageID != null,
+                        ),
+                      ),
+                    ],
                   );
-                }),
+                }
+                return const Center(child: CircularProgressIndicator());
+              },
+            ),
           ),
         ],
       ),
@@ -163,10 +166,8 @@ class PveGuestBackupWidget extends StatelessWidget {
 
   Route _createBackupNowRoute(PveStorageSelectorBloc sBloc, String guestID) {
     return MaterialPageRoute(
-        builder: (context) => PveBackupForm(
-              sBloc: sBloc,
-              guestID: guestID,
-            ));
+      builder: (context) => PveBackupForm(sBloc: sBloc, guestID: guestID),
+    );
   }
 }
 
@@ -174,19 +175,13 @@ class PveGuestBackupContent extends StatelessWidget {
   final List<PveNodesStorageContentModel>? content;
   final bool? storageSelected;
 
-  const PveGuestBackupContent({
-    super.key,
-    this.content,
-    this.storageSelected,
-  });
+  const PveGuestBackupContent({super.key, this.content, this.storageSelected});
   @override
   Widget build(BuildContext context) {
     final fBloc = Provider.of<PveFileSelectorBloc>(context);
 
     if (content == null) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (content!.isEmpty && storageSelected!) {
@@ -196,9 +191,7 @@ class PveGuestBackupContent extends StatelessWidget {
     }
 
     if (content!.isEmpty && !storageSelected!) {
-      return const Center(
-        child: Text("Please select a target storage"),
-      );
+      return const Center(child: Text("Please select a target storage"));
     }
 
     return ListView.builder(
@@ -219,17 +212,26 @@ class PveGuestBackupContent extends StatelessWidget {
           ),
           trailing: const Icon(Icons.more_vert),
           onTap: () => _createBackupOptionsSheet(
-              context, content![index].volid, content![index].size, fBloc),
+            context,
+            content![index].volid,
+            content![index].size,
+            fBloc,
+          ),
         ),
       ),
     );
   }
 
-  Future<T?> _createBackupOptionsSheet<T>(BuildContext context, String? volid,
-      int? filesize, PveFileSelectorBloc fBloc) async {
+  Future<T?> _createBackupOptionsSheet<T>(
+    BuildContext context,
+    String? volid,
+    int? filesize,
+    PveFileSelectorBloc fBloc,
+  ) async {
     return await showModalBottomSheet(
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(10))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+      ),
       context: context,
       builder: (context) {
         return SizedBox(
@@ -256,37 +258,40 @@ class PveGuestBackupContent extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: ListView(children: [
-                    OutlinedButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.restore),
-                      label: const Text("Restore"),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        final guard = await _showConfirmDialog(
-                              context,
-                              'Attention',
-                              'Do you really want to delete this backup?',
-                            ) ??
-                            false;
-                        if (guard) {
-                          fBloc.events.add(DeleteFile(volid));
-                          if (context.mounted) Navigator.of(context).pop();
-                        }
-                      },
-                      icon: const Icon(Icons.delete),
-                      label: const Text("Remove"),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          _showConfigurationDialog(context, fBloc, volid),
-                      icon: const Icon(Icons.featured_play_list),
-                      label: const Text("Show Configuration"),
-                    ),
-                  ]),
+                  child: ListView(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: null,
+                        icon: const Icon(Icons.restore),
+                        label: const Text("Restore"),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final guard =
+                              await _showConfirmDialog(
+                                context,
+                                'Attention',
+                                'Do you really want to delete this backup?',
+                              ) ??
+                              false;
+                          if (guard) {
+                            fBloc.events.add(DeleteFile(volid));
+                            if (context.mounted) Navigator.of(context).pop();
+                          }
+                        },
+                        icon: const Icon(Icons.delete),
+                        label: const Text("Remove"),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            _showConfigurationDialog(context, fBloc, volid),
+                        icon: const Icon(Icons.featured_play_list),
+                        label: const Text("Show Configuration"),
+                      ),
+                    ],
+                  ),
                 ),
-              )
+              ),
             ],
           ),
         );
@@ -295,7 +300,10 @@ class PveGuestBackupContent extends StatelessWidget {
   }
 
   Future<bool?> _showConfirmDialog(
-      BuildContext context, String title, String body) async {
+    BuildContext context,
+    String title,
+    String body,
+  ) async {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -315,14 +323,17 @@ class PveGuestBackupContent extends StatelessWidget {
               'Confirm',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-          )
+          ),
         ],
       ),
     );
   }
 
   Future<void> _showConfigurationDialog(
-      BuildContext context, PveFileSelectorBloc fBloc, String? volume) async {
+    BuildContext context,
+    PveFileSelectorBloc fBloc,
+    String? volume,
+  ) async {
     return await showDialog(
       context: context,
       builder: (context) => PveConfigurationDialog(
@@ -354,8 +365,10 @@ class _PveConfigurationDialogState extends State<PveConfigurationDialog> {
   @override
   void initState() {
     super.initState();
-    configuration = widget.apiClient
-        .getNodesVZDumpExtractConfig(widget.targetNode, widget.volume!);
+    configuration = widget.apiClient.getNodesVZDumpExtractConfig(
+      widget.targetNode,
+      widget.volume!,
+    );
   }
 
   @override
@@ -371,9 +384,7 @@ class _PveConfigurationDialogState extends State<PveConfigurationDialog> {
         } else if (snapshot.connectionState != ConnectionState.done) {
           content = const SizedBox(
             height: 64,
-            child: Center(
-              child: CircularProgressIndicator(),
-            ),
+            child: Center(child: CircularProgressIndicator()),
           );
         } else {
           content = SingleChildScrollView(
@@ -391,7 +402,7 @@ class _PveConfigurationDialogState extends State<PveConfigurationDialog> {
                 'Close',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-            )
+            ),
           ],
         );
       },
@@ -416,7 +427,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
     {'type': PveVZDumpCompressionType.none, 'name': 'none'},
     {'type': PveVZDumpCompressionType.gzip, 'name': 'GZIP (good)'},
     {'type': PveVZDumpCompressionType.lzo, 'name': 'LZO (fast)'},
-    {'type': PveVZDumpCompressionType.zstd, 'name': 'ZSTD (fast & good)'}
+    {'type': PveVZDumpCompressionType.zstd, 'name': 'ZSTD (fast & good)'},
   ];
   TextEditingController? emailToController;
   bool enableSubmitButton = true;
@@ -438,88 +449,88 @@ class _PveBackupFormState extends State<PveBackupForm> {
   @override
   Widget build(BuildContext context) {
     return ScaffoldMessenger(
-        key: _scaffoldKey,
-        child: Scaffold(
-          appBar: PveAppBar(
-            iconTheme: IconThemeData(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            backgroundColor: Colors.transparent,
-            title: Text(
-              "Schedule backup",
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+      key: _scaffoldKey,
+      child: Scaffold(
+        appBar: PveAppBar(
+          iconTheme: IconThemeData(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+          backgroundColor: Colors.transparent,
+          title: Text(
+            "Schedule backup",
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(8),
+          child: Form(
+            key: _formKey,
+            onChanged: () {
+              final isValid = _formKey.currentState!.validate();
+              setState(() {
+                enableSubmitButton = isValid;
+              });
+            },
+            child: Column(
+              children: [
+                PveStorageSelectorDropdown(
+                  labelText: 'Storage',
+                  sBloc: widget.sBloc,
+                  allowBlank: false,
+                ),
+                _createModeDropdown(),
+                _createCompressionDropdown(),
+                TextFormField(
+                  decoration: const InputDecoration(
+                    labelText: 'Email to',
+                    helperText: ' ',
+                  ),
+                  controller: emailToController,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (value) {
+                    if (value!.isNotEmpty && !Validators.isValidEmail(value)) {
+                      return 'Please enter valid email address';
+                    }
+                    return null;
+                  },
+                ),
+                OutlinedButton.icon(
+                  onPressed: enableSubmitButton
+                      ? () {
+                          //TODO remove when async validation is implemented
+                          if (!_formKey.currentState!.validate()) {
+                            setState(() {
+                              enableSubmitButton = false;
+                            });
+                            return;
+                          }
+
+                          final selectedStorage =
+                              widget.sBloc.latestState.selected;
+                          if (selectedStorage == null) {
+                            return;
+                          }
+
+                          startBackup(
+                            widget.sBloc.apiClient,
+                            widget.sBloc.latestState.nodeID,
+                            selectedStorage.id,
+                            widget.guestID,
+                            compression,
+                            mode!,
+                            mailTo: emailToController!.text,
+                          );
+                        }
+                      : null,
+                  icon: const Icon(Icons.save),
+                  label: const Text('Start backup now'),
+                ),
+              ],
             ),
           ),
-          body: SingleChildScrollView(
-              padding: const EdgeInsets.all(8),
-              child: Form(
-                key: _formKey,
-                onChanged: () {
-                  final isValid = _formKey.currentState!.validate();
-                  setState(() {
-                    enableSubmitButton = isValid;
-                  });
-                },
-                child: Column(
-                  children: [
-                    PveStorageSelectorDropdown(
-                      labelText: 'Storage',
-                      sBloc: widget.sBloc,
-                      allowBlank: false,
-                    ),
-                    _createModeDropdown(),
-                    _createCompressionDropdown(),
-                    TextFormField(
-                      decoration: const InputDecoration(
-                        labelText: 'Email to',
-                        helperText: ' ',
-                      ),
-                      controller: emailToController,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      validator: (value) {
-                        if (value!.isNotEmpty &&
-                            !Validators.isValidEmail(value)) {
-                          return 'Please enter valid email address';
-                        }
-                        return null;
-                      },
-                    ),
-                    OutlinedButton.icon(
-                        onPressed: enableSubmitButton
-                            ? () {
-                                //TODO remove when async validation is implemented
-                                if (!_formKey.currentState!.validate()) {
-                                  setState(() {
-                                    enableSubmitButton = false;
-                                  });
-                                  return;
-                                }
-
-                                final selectedStorage =
-                                    widget.sBloc.latestState.selected;
-                                if (selectedStorage == null) {
-                                  return;
-                                }
-
-                                startBackup(
-                                  widget.sBloc.apiClient,
-                                  widget.sBloc.latestState.nodeID,
-                                  selectedStorage.id,
-                                  widget.guestID,
-                                  compression,
-                                  mode!,
-                                  mailTo: emailToController!.text,
-                                );
-                              }
-                            : null,
-                        icon: const Icon(Icons.save),
-                        label: const Text('Start backup now'))
-                  ],
-                ),
-              )),
-        ));
+        ),
+      ),
+    );
   }
 
   Future<void> startBackup(
@@ -533,22 +544,35 @@ class _PveBackupFormState extends State<PveBackupForm> {
   }) async {
     try {
       final jobId = (await apiClient.nodesVZDumpCreateBackup(
-          node, storage, guestId,
-          compressionType: compression, mode: mode, mailTo: mailTo))!;
+        node,
+        storage,
+        guestId,
+        compressionType: compression,
+        mode: mode,
+        mailTo: mailTo,
+      ))!;
 
       if (mounted) {
-        await showTaskLogBottomSheet(context, apiClient, node, jobId,
-            icon: const Icon(Icons.save), jobTitle: Text('Backup $guestId'));
+        await showTaskLogBottomSheet(
+          context,
+          apiClient,
+          node,
+          jobId,
+          icon: const Icon(Icons.save),
+          jobTitle: Text('Backup $guestId'),
+        );
         if (mounted) Navigator.of(context).pop();
       }
     } on ProxmoxApiException catch (e) {
-      _scaffoldKey.currentState!.showSnackBar(SnackBar(
-        content: Text(
-          e.message,
-          style: ThemeData.dark().textTheme.labelLarge,
+      _scaffoldKey.currentState!.showSnackBar(
+        SnackBar(
+          content: Text(
+            e.message,
+            style: ThemeData.dark().textTheme.labelLarge,
+          ),
+          backgroundColor: ThemeData.dark().colorScheme.error,
         ),
-        backgroundColor: ThemeData.dark().colorScheme.error,
-      ));
+      );
     } catch (e) {
       _scaffoldKey.currentState!.showSnackBar(
         SnackBar(
@@ -564,16 +588,10 @@ class _PveBackupFormState extends State<PveBackupForm> {
 
   Widget _createModeDropdown() {
     return DropdownButtonFormField(
-      decoration: const InputDecoration(
-        labelText: 'Mode',
-        helperText: ' ',
-      ),
+      decoration: const InputDecoration(labelText: 'Mode', helperText: ' '),
       items: <DropdownMenuItem<PveVZDumpModeType>>[
         for (var mode in PveVZDumpModeType.values)
-          DropdownMenuItem(
-            value: mode,
-            child: Text(mode.name.toUpperCase()),
-          )
+          DropdownMenuItem(value: mode, child: Text(mode.name.toUpperCase())),
       ],
       onChanged: (PveVZDumpModeType? selection) => setState(() {
         mode = selection;
@@ -594,7 +612,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
           DropdownMenuItem(
             value: comp['type'] as PveVZDumpCompressionType?,
             child: Text(comp['name'] as String),
-          )
+          ),
       ],
       onChanged: (PveVZDumpCompressionType? selection) => setState(() {
         compression = selection;

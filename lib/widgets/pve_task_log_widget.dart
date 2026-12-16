@@ -29,9 +29,11 @@ class _PveTaskLogState extends State<PveTaskLog> {
     final bloc = Provider.of<PveTaskLogBloc>(context, listen: false);
     final PveTaskLogState state = bloc.latestState;
     _userFilterController = TextEditingController.fromValue(
-        TextEditingValue(text: state.userFilter ?? ''));
+      TextEditingValue(text: state.userFilter ?? ''),
+    );
     _typeFilterController = TextEditingController.fromValue(
-        TextEditingValue(text: state.typeFilter ?? ''));
+      TextEditingValue(text: state.typeFilter ?? ''),
+    );
   }
 
   @override
@@ -55,24 +57,24 @@ class _PveTaskLogState extends State<PveTaskLog> {
   Widget build(BuildContext context) {
     final bloc = Provider.of<PveTaskLogBloc>(context);
     return ProxmoxStreamBuilder<PveTaskLogBloc, PveTaskLogState>(
-        bloc: bloc,
-        builder: (context, state) {
-          return Scaffold(
-            key: _scaffoldKey,
-            appBar: AppBar(
-              leading: IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              actions: <Widget>[
-                IconButton(
-                  icon: const Icon(Icons.more_vert),
-                  onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
-                )
-              ],
+      bloc: bloc,
+      builder: (context, state) {
+        return Scaffold(
+          key: _scaffoldKey,
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.of(context).pop(),
             ),
-            endDrawer: Drawer(
-                child: SafeArea(
+            actions: <Widget>[
+              IconButton(
+                icon: const Icon(Icons.more_vert),
+                onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+              ),
+            ],
+          ),
+          endDrawer: Drawer(
+            child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16.0, 20.0, 16.0, 0),
                 child: Column(
@@ -82,37 +84,33 @@ class _PveTaskLogState extends State<PveTaskLog> {
                       'Filters',
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                     TextFormField(
                       decoration: const InputDecoration(
-                          labelText: 'by user',
-                          filled: true,
-                          prefixIcon: Icon(Icons.person)),
+                        labelText: 'by user',
+                        filled: true,
+                        prefixIcon: Icon(Icons.person),
+                      ),
                       onChanged: (newValue) {
                         bloc.events.add(FilterTasksByUser(newValue));
                         _scheduleTaskReload(bloc);
                       },
                       controller: _userFilterController,
                     ),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                     TextFormField(
                       decoration: const InputDecoration(
-                          labelText: 'by type',
-                          filled: true,
-                          prefixIcon: Icon(Icons.description)),
+                        labelText: 'by type',
+                        filled: true,
+                        prefixIcon: Icon(Icons.description),
+                      ),
                       onChanged: (newValue) {
                         bloc.events.add(FilterTasksByType(newValue));
                         _scheduleTaskReload(bloc);
                       },
                       controller: _typeFilterController,
                     ),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                     DropdownButtonFormField<String>(
                       decoration: const InputDecoration(labelText: 'Source'),
                       initialValue: state.source,
@@ -123,20 +121,16 @@ class _PveTaskLogState extends State<PveTaskLog> {
                         bloc.events.add(FilterTasksBySource(newValue));
                         bloc.events.add(LoadTasks());
                       },
-                      items: <String>[
-                        'all',
-                        'active',
-                        'archive',
-                      ].map<DropdownMenuItem<String>>((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        );
-                      }).toList(),
+                      items: <String>['all', 'active', 'archive']
+                          .map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          })
+                          .toList(),
                     ),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                     FormField(
                       builder: (FormFieldState<bool> formFieldState) => Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -152,34 +146,33 @@ class _PveTaskLogState extends State<PveTaskLog> {
                           ),
                         ],
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
-            )),
-            body: NotificationListener<ScrollNotification>(
-              onNotification: (ScrollNotification scrollInfo) {
-                if (scrollInfo.metrics.pixels >=
-                    (0.8 * scrollInfo.metrics.maxScrollExtent)) {
-                  if (!state.isLoading) {
-                    bloc.events.add(LoadMoreTasks());
-                  }
-                }
-                return false;
-              },
-              child: state.tasks.isNotEmpty
-                  ? ListView.builder(
-                      itemCount: state.tasks.length,
-                      itemBuilder: (context, index) => PveTaskExpansionTile(
-                        task: state.tasks[index],
-                      ),
-                    )
-                  : const Center(
-                      child: Text("No tasks found"),
-                    ),
             ),
-          );
-        });
+          ),
+          body: NotificationListener<ScrollNotification>(
+            onNotification: (ScrollNotification scrollInfo) {
+              if (scrollInfo.metrics.pixels >=
+                  (0.8 * scrollInfo.metrics.maxScrollExtent)) {
+                if (!state.isLoading) {
+                  bloc.events.add(LoadMoreTasks());
+                }
+              }
+              return false;
+            },
+            child: state.tasks.isNotEmpty
+                ? ListView.builder(
+                    itemCount: state.tasks.length,
+                    itemBuilder: (context, index) =>
+                        PveTaskExpansionTile(task: state.tasks[index]),
+                  )
+                : const Center(child: Text("No tasks found")),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -222,118 +215,116 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
         }
       },
       child: ProxmoxStreamBuilder<PveTaskLogViewerBloc, PveTaskLogViewerState>(
-          bloc: Provider.of<PveTaskLogViewerBloc>(context),
-          builder: (context, state) {
-            var indicatorColor = Colors.teal.shade500;
-            var statusChipColor = Colors.teal.shade100;
-            if (state.status?.failed ?? false) {
-              indicatorColor = Colors.red;
-              statusChipColor = Colors.red.shade100;
-            } else if ((state.status?.exitStatus ?? '')
-                .startsWith('WARNINGS:')) {
-              indicatorColor = Colors.orange;
-              statusChipColor = Colors.orange.shade100;
-            }
-            return SizedBox(
-              height: MediaQuery.of(context).size.height * 0.5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  if (state.isBlank)
-                    const Align(
-                      alignment: Alignment.center,
+        bloc: Provider.of<PveTaskLogViewerBloc>(context),
+        builder: (context, state) {
+          var indicatorColor = Colors.teal.shade500;
+          var statusChipColor = Colors.teal.shade100;
+          if (state.status?.failed ?? false) {
+            indicatorColor = Colors.red;
+            statusChipColor = Colors.red.shade100;
+          } else if ((state.status?.exitStatus ?? '').startsWith('WARNINGS:')) {
+            indicatorColor = Colors.orange;
+            statusChipColor = Colors.orange.shade100;
+          }
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.5,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (state.isBlank)
+                  const Align(
+                    alignment: Alignment.center,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                      child: Text("Loading log data.."),
+                    ),
+                  ),
+                if (!state.isBlank) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 5, 0, 5),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        width: 40,
+                        height: 3,
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+                  if (state.status != null)
+                    ListTile(
+                      leading: widget.icon,
+                      title: AnimatedDefaultTextStyle(
+                        style: Theme.of(context).textTheme.titleMedium!
+                            .copyWith(fontWeight: FontWeight.bold),
+                        duration: kThemeChangeDuration,
+                        child: widget.jobTitle,
+                      ),
+                      trailing: Chip(
+                        label: Text(
+                          state.status!.status.name,
+                          style: TextStyle(color: indicatorColor),
+                        ),
+                        backgroundColor: statusChipColor,
+                      ),
+                    ),
+                  const Divider(),
+                  if (state.log != null)
+                    Expanded(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8.0),
-                        child: Text("Loading log data.."),
-                      ),
-                    ),
-                  if (!state.isBlank) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 5, 0, 5),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: Container(
-                          width: 40,
-                          height: 3,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ),
-                    if (state.status != null)
-                      ListTile(
-                        leading: widget.icon,
-                        title: AnimatedDefaultTextStyle(
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium!
-                              .copyWith(fontWeight: FontWeight.bold),
-                          duration: kThemeChangeDuration,
-                          child: widget.jobTitle,
-                        ),
-                        trailing: Chip(
-                          label: Text(
-                            state.status!.status.name,
-                            style: TextStyle(color: indicatorColor),
-                          ),
-                          backgroundColor: statusChipColor,
-                        ),
-                      ),
-                    const Divider(),
-                    if (state.log != null)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14.0),
-                          child: ListView.builder(
-                            controller: _scrollController,
-                            itemCount: state.log!.lines!.length,
-                            itemBuilder: (context, index) {
-                              final log = state.log!.lines!;
-                              final isLast = index == log.length - 1;
-                              final errorLine =
-                                  log[index].lineText?.contains('ERROR') ??
-                                      false;
-                              final warningLine =
-                                  log[index].lineText?.contains('WARNING') ??
-                                      false;
-                              return Card(
-                                color: isLast || errorLine
-                                    ? indicatorColor
-                                    : Theme.of(context).colorScheme.surface,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(5.0),
-                                  child: Text(
-                                    log[index].lineText ?? '<unknown>',
-                                    style: TextStyle(
-                                      color: isLast || errorLine
-                                          ? Colors.white
-                                          : warningLine
-                                              ? Colors.orange.shade800
-                                              : Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface,
-                                    ),
+                        padding: const EdgeInsets.all(14.0),
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          itemCount: state.log!.lines!.length,
+                          itemBuilder: (context, index) {
+                            final log = state.log!.lines!;
+                            final isLast = index == log.length - 1;
+                            final errorLine =
+                                log[index].lineText?.contains('ERROR') ?? false;
+                            final warningLine =
+                                log[index].lineText?.contains('WARNING') ??
+                                false;
+                            return Card(
+                              color: isLast || errorLine
+                                  ? indicatorColor
+                                  : Theme.of(context).colorScheme.surface,
+                              child: Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Text(
+                                  log[index].lineText ?? '<unknown>',
+                                  style: TextStyle(
+                                    color: isLast || errorLine
+                                        ? Colors.white
+                                        : warningLine
+                                        ? Colors.orange.shade800
+                                        : Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
                                   ),
                                 ),
-                              );
-                            },
-                          ),
+                              ),
+                            );
+                          },
                         ),
                       ),
-                  ]
+                    ),
                 ],
-              ),
-            );
-          }),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
   void _scrollToBottom() {
     if (_scrollController.hasClients) {
-      _scrollController.animateTo(_scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 500), curve: Curves.easeOut);
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOut,
+      );
     }
   }
 }

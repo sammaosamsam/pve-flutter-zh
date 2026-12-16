@@ -47,9 +47,13 @@ class _PveWelcomeState extends State<PveWelcome> {
     _controller = PageController();
 
     // add last page here so we can define the callback for the start button
-    _pages.add(PveWelcomePageLast(onDone: () {
-      skipDone();
-    }));
+    _pages.add(
+      PveWelcomePageLast(
+        onDone: () {
+          skipDone();
+        },
+      ),
+    );
 
     _controller!.addListener(() {
       final page = _controller?.page;
@@ -83,9 +87,7 @@ class _PveWelcomeState extends State<PveWelcome> {
           foregroundColor: _buttonTextColor,
           disabledForegroundColor: _buttonDisabledTextColor,
         ),
-        child: const Text(
-          "Done",
-        ),
+        child: const Text("Done"),
         onPressed: () {
           skipDone();
         },
@@ -97,8 +99,10 @@ class _PveWelcomeState extends State<PveWelcome> {
           disabledForegroundColor: _buttonDisabledTextColor,
         ),
         onPressed: () {
-          _controller!
-              .nextPage(duration: _pageChangeDuration, curve: _pageChangeCurve);
+          _controller!.nextPage(
+            duration: _pageChangeDuration,
+            curve: _pageChangeCurve,
+          );
         },
         child: const Text("Next"),
       );
@@ -115,9 +119,7 @@ class _PveWelcomeState extends State<PveWelcome> {
         onPressed: () {
           skipDone();
         },
-        child: const Text(
-          'Skip',
-        ),
+        child: const Text('Skip'),
       );
     } else {
       return TextButton(
@@ -125,12 +127,12 @@ class _PveWelcomeState extends State<PveWelcome> {
           foregroundColor: _buttonTextColor,
           disabledForegroundColor: _buttonDisabledTextColor,
         ),
-        child: const Text(
-          "Prev",
-        ),
+        child: const Text("Prev"),
         onPressed: () {
           _controller!.previousPage(
-              duration: _pageChangeDuration, curve: _pageChangeCurve);
+            duration: _pageChangeDuration,
+            curve: _pageChangeCurve,
+          );
         },
       );
     }
@@ -166,9 +168,11 @@ class _PveWelcomeState extends State<PveWelcome> {
                           controller: _controller!,
                           itemCount: _pages.length,
                           onPageSelected: (int? page) {
-                            _controller!.animateToPage(page ?? 0,
-                                duration: _pageChangeDuration,
-                                curve: _pageChangeCurve);
+                            _controller!.animateToPage(
+                              page ?? 0,
+                              duration: _pageChangeDuration,
+                              curve: _pageChangeCurve,
+                            );
                           },
                         ),
                         nextDoneButton(),

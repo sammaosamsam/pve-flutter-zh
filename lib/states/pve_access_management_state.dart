@@ -20,16 +20,18 @@ abstract class PveAccessManagementState
 
   PveAccessManagementState._();
 
-  factory PveAccessManagementState(
-          [void Function(PveAccessManagementStateBuilder) updates]) =
-      _$PveAccessManagementState;
+  factory PveAccessManagementState([
+    void Function(PveAccessManagementStateBuilder) updates,
+  ]) = _$PveAccessManagementState;
   factory PveAccessManagementState.init(String apiUser) =>
-      PveAccessManagementState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..apiUser = apiUser);
+      PveAccessManagementState(
+        (b) => b
+          //base
+          ..errorMessage = ''
+          ..isBlank = true
+          ..isLoading = false
+          ..isSuccess = false
+          //class
+          ..apiUser = apiUser,
+      );
 }

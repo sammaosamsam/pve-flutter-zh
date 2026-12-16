@@ -31,9 +31,10 @@ class ProxmoxGaugeChartPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke;
     final circleRect = Rect.fromCenter(
-        center: size.center(Offset(0, size.height / 2)),
-        height: size.width,
-        width: size.width);
+      center: size.center(Offset(0, size.height / 2)),
+      height: size.width,
+      width: size.width,
+    );
     final maxVal = maxValue ?? 0;
     final ratio = maxVal > 0 ? (value / maxVal).clamp(0.0, 1.0) : 0.0;
     canvas.drawArc(circleRect, -pi, pi * ratio, false, foregroundPaint);
@@ -123,12 +124,13 @@ class _ProxmoxGaugeChartState extends State<ProxmoxGaugeChart>
         padding: widget.padding,
         child: CustomPaint(
           painter: ProxmoxGaugeChartPainter(
-              value: animation.value,
-              maxValue: widget.maxValue,
-              padding: widget.padding,
-              strokeWidth: widget.strokeWidth,
-              foreGroundColor: widget.foreGroundColor,
-              backgroundGroundColor: widget.backgroundGroundColor),
+            value: animation.value,
+            maxValue: widget.maxValue,
+            padding: widget.padding,
+            strokeWidth: widget.strokeWidth,
+            foreGroundColor: widget.foreGroundColor,
+            backgroundGroundColor: widget.backgroundGroundColor,
+          ),
           child: Align(
             alignment: Alignment.bottomCenter,
             child: AnimatedDefaultTextStyle(
@@ -200,7 +202,7 @@ class ProxmoxGaugeChartListTile extends StatelessWidget {
               maxValue: maxValue?.toDouble() ?? 100.0,
               info: legend ?? const SizedBox(),
             ),
-          )
+          ),
         ],
       ),
     );

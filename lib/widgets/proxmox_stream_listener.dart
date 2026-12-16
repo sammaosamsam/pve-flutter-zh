@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 typedef StreamStateChange<T> = void Function(T newState);
@@ -26,9 +27,7 @@ class _StreamListenerState<T> extends State<StreamListener<T>> {
   @override
   void initState() {
     super.initState();
-    _subscription = _stream.listen(
-      onStateChanged,
-    );
+    _subscription = _stream.listen(onStateChanged);
   }
 
   @override
@@ -36,9 +35,7 @@ class _StreamListenerState<T> extends State<StreamListener<T>> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.stream != widget.stream) {
       _subscription?.cancel();
-      _subscription = _stream.listen(
-        onStateChanged,
-      );
+      _subscription = _stream.listen(onStateChanged);
     }
   }
 

@@ -47,17 +47,14 @@ class _MainLayoutSlimState extends State<MainLayoutSlim> {
     final apiClient = Provider.of<ProxmoxApiClient>(context);
     return MultiProvider(
       providers: [
-        Provider.value(
-          value: pageSelector,
-        ),
+        Provider.value(value: pageSelector),
         Provider<PveAccessManagementBloc>(
           create: (context) => PveAccessManagementBloc(
-              apiClient: apiClient,
-              init:
-                  PveAccessManagementState.init(apiClient.credentials.username))
-            ..events.add(LoadUsers()),
+            apiClient: apiClient,
+            init: PveAccessManagementState.init(apiClient.credentials.username),
+          )..events.add(LoadUsers()),
           dispose: (context, bloc) => bloc.dispose(),
-        )
+        ),
       ],
       child: PopScope(
         canPop: false,
@@ -92,10 +89,7 @@ class _MainLayoutSlimState extends State<MainLayoutSlim> {
   }
 }
 
-Widget getMainContent(
-  AsyncSnapshot<int> snapshot,
-  BuildContext context,
-) {
+Widget getMainContent(AsyncSnapshot<int> snapshot, BuildContext context) {
   if (snapshot.hasData) {
     switch (snapshot.data) {
       case 0:
@@ -118,41 +112,38 @@ class PveMobileBottomNavigationbar extends StatelessWidget {
     final pageSelector = Provider.of<BehaviorSubject<int>>(context);
     final light = Theme.of(context).colorScheme.brightness == Brightness.light;
     return NavigationBar(
-        backgroundColor: light ? Colors.white : ProxmoxColors.greyShade40,
-        destinations: const <Widget>[
-          NavigationDestination(
-            icon: Icon(Icons.dashboard),
-            label: "Dashboard",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.developer_board),
-            label: "Resources",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.supervised_user_circle),
-            label: "Access",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.logout),
-            label: "Sites",
-          ),
-        ],
-        selectedIndex: pageSelector.value,
-        onDestinationSelected: (int index) {
-          if (index == 3) {
-            Provider.of<PveAuthenticationBloc>(context, listen: false)
-                .events
-                .add(LoggedOut());
-            Navigator.of(context).pushReplacementNamed('/login');
-          } else {
-            if (index == 2) {
-              Provider.of<PveAccessManagementBloc>(context, listen: false)
-                  .events
-                  .add(LoadUsers());
-            }
-            pageSelector.add(index);
+      backgroundColor: light ? Colors.white : ProxmoxColors.greyShade40,
+      destinations: const <Widget>[
+        NavigationDestination(icon: Icon(Icons.dashboard), label: "Dashboard"),
+        NavigationDestination(
+          icon: Icon(Icons.developer_board),
+          label: "Resources",
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.supervised_user_circle),
+          label: "Access",
+        ),
+        NavigationDestination(icon: Icon(Icons.logout), label: "Sites"),
+      ],
+      selectedIndex: pageSelector.value,
+      onDestinationSelected: (int index) {
+        if (index == 3) {
+          Provider.of<PveAuthenticationBloc>(
+            context,
+            listen: false,
+          ).events.add(LoggedOut());
+          Navigator.of(context).pushReplacementNamed('/login');
+        } else {
+          if (index == 2) {
+            Provider.of<PveAccessManagementBloc>(
+              context,
+              listen: false,
+            ).events.add(LoadUsers());
           }
-        });
+          pageSelector.add(index);
+        }
+      },
+    );
   }
 }
 
@@ -168,157 +159,162 @@ class MobileDashboard extends StatelessWidget {
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Proxmox',
-              style: TextStyle(
-                fontSize: 14,
-              ),
-            ),
-            Text(
-              'Virtual Environment',
-              style: TextStyle(
-                fontSize: 14,
-              ),
-            )
+            Text('Proxmox', style: TextStyle(fontSize: 14)),
+            Text('Virtual Environment', style: TextStyle(fontSize: 14)),
           ],
         ),
-        leading: const Icon(
-          ProxmoxIcons.proxmox,
-          size: 36,
-        ),
+        leading: const Icon(ProxmoxIcons.proxmox, size: 36),
         automaticallyImplyLeading: false,
         actions: <Widget>[
           PveHelpIconButton(
-              baseUrl: (Provider.of<PveResourceBloc>(context)
-                      .apiClient
-                      ?.credentials
-                      .apiBaseUrl) ??
-                  Uri.parse('https://pve.proxmox.com'),
-              docPath: 'index.html'),
+            baseUrl:
+                (Provider.of<PveResourceBloc>(context)
+                    .apiClient
+                    ?.credentials
+                    .apiBaseUrl) ??
+                Uri.parse('https://pve.proxmox.com'),
+            docPath: 'index.html',
+          ),
         ],
       ),
-      body: Stack(children: [
-        Container(
-          height: 350,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        ProxmoxStreamBuilder<PveClusterStatusBloc, PveClusterStatusState>(
+      body: Stack(
+        children: [
+          Container(height: 350, color: Theme.of(context).colorScheme.primary),
+          ProxmoxStreamBuilder<PveClusterStatusBloc, PveClusterStatusState>(
             bloc: cBloc,
             builder: (context, cState) {
-              return ListView(children: <Widget>[
-                if (cState.cluster != null) ...[
-                  ListTile(
-                    title: const Text(
-                      "Status",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    subtitle: Text(
-                      cState.cluster?.name ?? "Datacenter",
-                      style: const TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-                    trailing: SizedBox(
-                      width: 96,
-                      height: 48,
-                      child: ProxmoxHeartbeatIndicator(
-                        isHealthy: cState.healthy,
-                        healthyColor: Colors.greenAccent,
-                        warningColor: Colors.orangeAccent,
-                      ),
-                    ),
-                  ),
-                ],
-                SizedBox(
-                  height: 80,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    shrinkWrap: true,
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      if (cState.missingSubscription)
-                        ActionChip(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.primaryContainer,
-                          avatar: const Icon(Icons.report, color: Colors.red),
-                          label: const Text(
-                            'Subscription',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white),
-                          ),
-                          onPressed: () => showDialog(
-                            context: context,
-                            builder: (c) => const PveSubscriptionAlertDialog(),
-                          ),
+              return ListView(
+                children: <Widget>[
+                  if (cState.cluster != null) ...[
+                    ListTile(
+                      title: const Text(
+                        "Status",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: ActionChip(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          backgroundColor:
-                              Theme.of(context).colorScheme.primaryContainer,
-                          avatar: Icon(
-                            Renderers.getDefaultResourceIcon('qemu'),
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            size: 20,
-                          ),
-                          label: const Text(
-                            'Virtual Machines',
-                            style: TextStyle(
+                      ),
+                      subtitle: Text(
+                        cState.cluster?.name ?? "Datacenter",
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      trailing: SizedBox(
+                        width: 96,
+                        height: 48,
+                        child: ProxmoxHeartbeatIndicator(
+                          isHealthy: cState.healthy,
+                          healthyColor: Colors.greenAccent,
+                          warningColor: Colors.orangeAccent,
+                        ),
+                      ),
+                    ),
+                  ],
+                  SizedBox(
+                    height: 80,
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      shrinkWrap: true,
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        if (cState.missingSubscription)
+                          ActionChip(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            avatar: const Icon(Icons.report, color: Colors.red),
+                            label: const Text(
+                              'Subscription',
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white),
+                                color: Colors.white,
+                              ),
+                            ),
+                            onPressed: () => showDialog(
+                              context: context,
+                              builder: (c) =>
+                                  const PveSubscriptionAlertDialog(),
+                            ),
                           ),
-                          onPressed: () {
-                            Provider.of<BehaviorSubject<int>>(context,
-                                    listen: false)
-                                .add(1);
-                            Provider.of<PveResourceBloc>(context, listen: false)
-                                .events
-                                .add(FilterResources(
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: ActionChip(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 4.0,
+                              horizontal: 8.0,
+                            ),
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            avatar: Icon(
+                              Renderers.getDefaultResourceIcon('qemu'),
+                              color: Theme.of(context).colorScheme.onPrimary,
+                              size: 20,
+                            ),
+                            label: const Text(
+                              'Virtual Machines',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            onPressed: () {
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
                                   typeFilter: BuiltSet.from(['qemu']),
-                                ));
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: ActionChip(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 4.0, horizontal: 8.0),
-                          backgroundColor:
-                              Theme.of(context).colorScheme.primaryContainer,
-                          avatar: Icon(
-                            Renderers.getDefaultResourceIcon('lxc'),
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            size: 20,
+                                ),
+                              );
+                            },
                           ),
-                          label: const Text(
-                            'Containers',
-                            style: TextStyle(
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: ActionChip(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 4.0,
+                              horizontal: 8.0,
+                            ),
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            avatar: Icon(
+                              Renderers.getDefaultResourceIcon('lxc'),
+                              color: Theme.of(context).colorScheme.onPrimary,
+                              size: 20,
+                            ),
+                            label: const Text(
+                              'Containers',
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white),
-                          ),
-                          onPressed: () {
-                            Provider.of<BehaviorSubject<int>>(context,
-                                    listen: false)
-                                .add(1);
-                            Provider.of<PveResourceBloc>(context, listen: false)
-                                .events
-                                .add(FilterResources(
+                                color: Colors.white,
+                              ),
+                            ),
+                            onPressed: () {
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
                                   typeFilter: BuiltSet.from(['lxc']),
-                                ));
-                          },
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                ProxmoxStreamBuilder<PveResourceBloc, PveResourceState>(
+                  ProxmoxStreamBuilder<PveResourceBloc, PveResourceState>(
                     bloc: rBloc,
                     builder: (context, rState) {
                       final nodes = rState.nodes;
@@ -353,8 +349,9 @@ class MobileDashboard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: ProxmoxGaugeChartListTile(
                               title: const Text('CPU'),
-                              subtitle:
-                                  Text('$aggrCpus Cores ${nodes.length} Nodes'),
+                              subtitle: Text(
+                                '$aggrCpus Cores ${nodes.length} Nodes',
+                              ),
                               legend: Text('$cpuUsagePercent %'),
                               value: aggrCpuUsage,
                               maxValue: aggrCpus,
@@ -365,7 +362,8 @@ class MobileDashboard extends StatelessWidget {
                             child: ProxmoxGaugeChartListTile(
                               title: const Text('Memory'),
                               subtitle: Text(
-                                  '${Renderers.formatSize(aggrMemUsage)} of ${Renderers.formatSize(aggrMem)}'),
+                                '${Renderers.formatSize(aggrMemUsage)} of ${Renderers.formatSize(aggrMem)}',
+                              ),
                               legend: Text('$memUsagePercent %'),
                               value: aggrMemUsage,
                               maxValue: aggrMem,
@@ -373,34 +371,37 @@ class MobileDashboard extends StatelessWidget {
                           ),
                         ],
                       );
-                    }),
-                PveResourceDataCardWidget(
-                  title: const Text(
-                    'Nodes',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
+                    },
                   ),
-                  children: [
-                    ...cState.nodes.map((node) {
-                      return PveNodeListTile(
-                        name: node.name,
-                        online: node.online ?? false,
-                        type: node.type,
-                        level: node.level,
-                        ip: node.ip,
-                      );
-                    }),
-                  ],
-                ),
-                ProxmoxStreamBuilder<PveResourceBloc, PveResourceState>(
+                  PveResourceDataCardWidget(
+                    title: const Text(
+                      'Nodes',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
+                    ),
+                    children: [
+                      ...cState.nodes.map((node) {
+                        return PveNodeListTile(
+                          name: node.name,
+                          online: node.online ?? false,
+                          type: node.type,
+                          level: node.level,
+                          ip: node.ip,
+                        );
+                      }),
+                    ],
+                  ),
+                  ProxmoxStreamBuilder<PveResourceBloc, PveResourceState>(
                     bloc: rBloc,
                     builder: (context, rState) {
-                      final onlineVMs = rState.vms.where((e) =>
-                          e.getStatus() == PveResourceStatusType.running);
-                      final onlineCTs = rState.container.where((e) =>
-                          e.getStatus() == PveResourceStatusType.running);
+                      final onlineVMs = rState.vms.where(
+                        (e) => e.getStatus() == PveResourceStatusType.running,
+                      );
+                      final onlineCTs = rState.container.where(
+                        (e) => e.getStatus() == PveResourceStatusType.running,
+                      );
                       final totalVMs = rState.vms.length;
                       final offVMs = totalVMs - onlineVMs.length;
                       final totalCTs = rState.container.length;
@@ -417,84 +418,22 @@ class MobileDashboard extends StatelessWidget {
                           ListTile(
                             title: const Text("Virtual Machines"),
                             trailing: Text(totalVMs.toString()),
-                            leading:
-                                Icon(Renderers.getDefaultResourceIcon('qemu')),
-                            onTap: () {
-                              Provider.of<BehaviorSubject<int>>(context,
-                                      listen: false)
-                                  .add(1);
-                              Provider.of<PveResourceBloc>(context,
-                                      listen: false)
-                                  .events
-                                  .add(FilterResources(
-                                    typeFilter: BuiltSet.from(['qemu']),
-                                  ));
-                            },
-                          ),
-                          ListTile(
-                              dense: true,
-                              title: const Text(
-                                "Online",
-                                style: TextStyle(fontSize: 14),
-                              ),
-                              leading: const Icon(Icons.play_circle_outline,
-                                  color: Colors.green),
-                              trailing: Text(onlineVMs.length.toString()),
-                              onTap: () {
-                                Provider.of<BehaviorSubject<int>>(context,
-                                        listen: false)
-                                    .add(1);
-                                Provider.of<PveResourceBloc>(context,
-                                        listen: false)
-                                    .events
-                                    .add(FilterResources(
-                                      typeFilter: BuiltSet.from(['qemu']),
-                                      statusFilter: BuiltSet.from(
-                                          [PveResourceStatusType.running]),
-                                    ));
-                              }),
-                          ListTile(
-                            dense: true,
-                            title: const Text(
-                              "Offline",
-                              style: TextStyle(
-                                fontSize: 14,
-                              ),
+                            leading: Icon(
+                              Renderers.getDefaultResourceIcon('qemu'),
                             ),
-                            leading: const Icon(Icons.stop),
-                            trailing: Text(offVMs.toString()),
                             onTap: () {
-                              Provider.of<BehaviorSubject<int>>(context,
-                                      listen: false)
-                                  .add(1);
-                              Provider.of<PveResourceBloc>(context,
-                                      listen: false)
-                                  .events
-                                  .add(FilterResources(
-                                    typeFilter: BuiltSet.from(['qemu']),
-                                    statusFilter: BuiltSet.from(
-                                        [PveResourceStatusType.stopped]),
-                                  ));
-                            },
-                          ),
-                          const Divider(
-                            indent: 10,
-                          ),
-                          ListTile(
-                            title: const Text("Containers"),
-                            trailing: Text(totalCTs.toString()),
-                            leading:
-                                Icon(Renderers.getDefaultResourceIcon('lxc')),
-                            onTap: () {
-                              Provider.of<BehaviorSubject<int>>(context,
-                                      listen: false)
-                                  .add(1);
-                              Provider.of<PveResourceBloc>(context,
-                                      listen: false)
-                                  .events
-                                  .add(FilterResources(
-                                    typeFilter: BuiltSet.from(['lxc']),
-                                  ));
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
+                                  typeFilter: BuiltSet.from(['qemu']),
+                                ),
+                              );
                             },
                           ),
                           ListTile(
@@ -503,53 +442,142 @@ class MobileDashboard extends StatelessWidget {
                               "Online",
                               style: TextStyle(fontSize: 14),
                             ),
-                            leading: const Icon(Icons.play_circle_outline,
-                                color: Colors.green),
-                            trailing: Text(onlineCTs.length.toString()),
+                            leading: const Icon(
+                              Icons.play_circle_outline,
+                              color: Colors.green,
+                            ),
+                            trailing: Text(onlineVMs.length.toString()),
                             onTap: () {
-                              Provider.of<BehaviorSubject<int>>(context,
-                                      listen: false)
-                                  .add(1);
-                              Provider.of<PveResourceBloc>(context,
-                                      listen: false)
-                                  .events
-                                  .add(FilterResources(
-                                    typeFilter: BuiltSet.from(['lxc']),
-                                    statusFilter: BuiltSet.from(
-                                        [PveResourceStatusType.running]),
-                                  ));
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
+                                  typeFilter: BuiltSet.from(['qemu']),
+                                  statusFilter: BuiltSet.from([
+                                    PveResourceStatusType.running,
+                                  ]),
+                                ),
+                              );
                             },
                           ),
                           ListTile(
                             dense: true,
                             title: const Text(
                               "Offline",
-                              style: TextStyle(
-                                fontSize: 14,
-                              ),
+                              style: TextStyle(fontSize: 14),
+                            ),
+                            leading: const Icon(Icons.stop),
+                            trailing: Text(offVMs.toString()),
+                            onTap: () {
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
+                                  typeFilter: BuiltSet.from(['qemu']),
+                                  statusFilter: BuiltSet.from([
+                                    PveResourceStatusType.stopped,
+                                  ]),
+                                ),
+                              );
+                            },
+                          ),
+                          const Divider(indent: 10),
+                          ListTile(
+                            title: const Text("Containers"),
+                            trailing: Text(totalCTs.toString()),
+                            leading: Icon(
+                              Renderers.getDefaultResourceIcon('lxc'),
+                            ),
+                            onTap: () {
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
+                                  typeFilter: BuiltSet.from(['lxc']),
+                                ),
+                              );
+                            },
+                          ),
+                          ListTile(
+                            dense: true,
+                            title: const Text(
+                              "Online",
+                              style: TextStyle(fontSize: 14),
+                            ),
+                            leading: const Icon(
+                              Icons.play_circle_outline,
+                              color: Colors.green,
+                            ),
+                            trailing: Text(onlineCTs.length.toString()),
+                            onTap: () {
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
+                                  typeFilter: BuiltSet.from(['lxc']),
+                                  statusFilter: BuiltSet.from([
+                                    PveResourceStatusType.running,
+                                  ]),
+                                ),
+                              );
+                            },
+                          ),
+                          ListTile(
+                            dense: true,
+                            title: const Text(
+                              "Offline",
+                              style: TextStyle(fontSize: 14),
                             ),
                             leading: const Icon(Icons.stop),
                             trailing: Text(offCTs.toString()),
                             onTap: () {
-                              Provider.of<BehaviorSubject<int>>(context,
-                                      listen: false)
-                                  .add(1);
-                              Provider.of<PveResourceBloc>(context,
-                                      listen: false)
-                                  .events
-                                  .add(FilterResources(
-                                    typeFilter: BuiltSet.from(['lxc']),
-                                    statusFilter: BuiltSet.from(
-                                        [PveResourceStatusType.stopped]),
-                                  ));
+                              Provider.of<BehaviorSubject<int>>(
+                                context,
+                                listen: false,
+                              ).add(1);
+                              Provider.of<PveResourceBloc>(
+                                context,
+                                listen: false,
+                              ).events.add(
+                                FilterResources(
+                                  typeFilter: BuiltSet.from(['lxc']),
+                                  statusFilter: BuiltSet.from([
+                                    PveResourceStatusType.stopped,
+                                  ]),
+                                ),
+                              );
                             },
                           ),
                         ],
                       );
-                    }),
-              ]);
-            }),
-      ]),
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -560,19 +588,18 @@ class PveNodeListTile extends StatelessWidget {
   final String type;
   final String? level;
   final String? ip;
-  const PveNodeListTile(
-      {super.key,
-      required this.name,
-      required this.online,
-      required this.type,
-      this.level,
-      this.ip = ''});
+  const PveNodeListTile({
+    super.key,
+    required this.name,
+    required this.online,
+    required this.type,
+    this.level,
+    this.ip = '',
+  });
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(
-        Renderers.getDefaultResourceIcon(type),
-      ),
+      leading: Icon(Renderers.getDefaultResourceIcon(type)),
       title: Text(name),
       subtitle: Text(getNodeTileSubtitle(online, level, ip)),
       trailing: Icon(Icons.power, color: online ? Colors.green : Colors.grey),
@@ -608,9 +635,7 @@ class MobileResourceOverview extends StatelessWidget {
           },
           child: Scaffold(
             endDrawer: Drawer(
-              child: SafeArea(
-                child: PveMobileResourceFilterSheet(),
-              ),
+              child: SafeArea(child: PveMobileResourceFilterSheet()),
             ),
             appBar: PveAppBar(
               automaticallyImplyLeading: false,
@@ -641,9 +666,7 @@ class MobileResourceOverview extends StatelessWidget {
                   );
                 }
                 if (resource.type == 'storage') {
-                  listWidget = PveStorageListeTile(
-                    resource: resource,
-                  );
+                  listWidget = PveStorageListeTile(resource: resource);
                 }
                 if (otherCategory(fResources, index)) {
                   return Column(
@@ -684,10 +707,7 @@ class MobileResourceOverview extends StatelessWidget {
 }
 
 class PveGuestListTile extends StatelessWidget {
-  const PveGuestListTile({
-    super.key,
-    required this.resource,
-  });
+  const PveGuestListTile({super.key, required this.resource});
 
   final PveClusterResourcesModel resource;
 
@@ -706,16 +726,15 @@ class PveGuestListTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(resource.node!),
-          StatusChip(
-            status: status,
-            fontzsize: 12,
-          ),
+          StatusChip(status: status, fontzsize: 12),
         ],
       ),
       onTap: () {
         if (['qemu', 'lxc'].contains(resource.type)) {
           Navigator.pushNamed(
-              context, '/nodes/${resource.node}/${resource.id}');
+            context,
+            '/nodes/${resource.node}/${resource.id}',
+          );
         }
       },
     );
@@ -723,10 +742,7 @@ class PveGuestListTile extends StatelessWidget {
 }
 
 class PveStorageListeTile extends StatelessWidget {
-  const PveStorageListeTile({
-    super.key,
-    required this.resource,
-  });
+  const PveStorageListeTile({super.key, required this.resource});
 
   final PveClusterResourcesModel resource;
 
@@ -743,10 +759,7 @@ class PveStorageListeTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(resource.node!),
-              StatusChip(
-                status: resource.getStatus(),
-                fontzsize: 12,
-              ),
+              StatusChip(status: resource.getStatus(), fontzsize: 12),
             ],
           ),
           if (resource.getStatus() == PveResourceStatusType.running &&
@@ -754,29 +767,35 @@ class PveStorageListeTile extends StatelessWidget {
             ProxmoxCapacityIndicator(
               usedValue: Renderers.formatSize(resource.disk ?? 0),
               totalValue: Renderers.formatSize(resource.maxdisk ?? 0),
-              usedPercent:
-                  usedPercent.isNaN || usedPercent.isInfinite ? 0 : usedPercent,
+              usedPercent: usedPercent.isNaN || usedPercent.isInfinite
+                  ? 0
+                  : usedPercent,
               icon: Icon(
-                Renderers.getDefaultResourceIcon(resource.type,
-                    shared: resource.shared),
+                Renderers.getDefaultResourceIcon(
+                  resource.type,
+                  shared: resource.shared,
+                ),
               ),
             ),
         ],
       ),
       onTap: resource.getStatus() == PveResourceStatusType.running
-          ? () => Navigator.of(context).push(MaterialPageRoute(
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute(
                 builder: (context) => PveFileSelector(
                   fBloc: PveFileSelectorBloc(
-                      apiClient: apiClient,
-                      init: PveFileSelectorState.init(nodeID: resource.node)
-                          .rebuild((b) => b..storageID = resource.storage)),
+                    apiClient: apiClient,
+                    init: PveFileSelectorState.init(nodeID: resource.node)
+                        .rebuild((b) => b..storageID = resource.storage),
+                  ),
                   sBloc: PveStorageSelectorBloc(
                     apiClient: apiClient,
                     init: PveStorageSelectorState.init(nodeID: resource.node)
                         .rebuild((b) => b..storage = resource.storage),
                   )..events.add(LoadStoragesEvent()),
                 ),
-              ))
+              ),
+            )
           : null,
     );
   }
@@ -831,16 +850,21 @@ class _AppbarSearchTextFieldState extends State<AppbarSearchTextField> {
               )
             : null,
         contentPadding: const EdgeInsets.fromLTRB(20, 5, 8, 5),
-        prefixIconConstraints:
-            const BoxConstraints(minHeight: 32, minWidth: 32),
-        suffixIconConstraints:
-            const BoxConstraints(maxHeight: 32, maxWidth: 32),
+        prefixIconConstraints: const BoxConstraints(
+          minHeight: 32,
+          minWidth: 32,
+        ),
+        suffixIconConstraints: const BoxConstraints(
+          maxHeight: 32,
+          maxWidth: 32,
+        ),
         //fillColor: Color(0xFFF1F2F4),
         fillColor: Theme.of(context).colorScheme.surface,
         filled: true,
         isDense: true,
         enabledBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.white)),
+          borderSide: BorderSide(color: Colors.white),
+        ),
       ),
       style: const TextStyle(fontSize: 20),
       onChanged: (value) {
@@ -860,21 +884,16 @@ class AppBarFilterIconButton extends StatelessWidget {
     final rBloc = Provider.of<PveResourceBloc>(context);
 
     return ProxmoxStreamBuilder<PveResourceBloc, PveResourceState>(
-        bloc: rBloc,
-        builder: (context, state) {
-          return IconButton(
-            icon: rBloc.isFiltered
-                ? const FaIcon(
-                    FontAwesomeIcons.filter,
-                    color: Colors.black,
-                  )
-                : const FaIcon(
-                    FontAwesomeIcons.filter,
-                    color: Colors.grey,
-                  ),
-            onPressed: () => Scaffold.of(context).openEndDrawer(),
-          );
-        });
+      bloc: rBloc,
+      builder: (context, state) {
+        return IconButton(
+          icon: rBloc.isFiltered
+              ? const FaIcon(FontAwesomeIcons.filter, color: Colors.black)
+              : const FaIcon(FontAwesomeIcons.filter, color: Colors.grey),
+          onPressed: () => Scaffold.of(context).openEndDrawer(),
+        );
+      },
+    );
   }
 }
 
@@ -893,98 +912,169 @@ class MobileAccessManagement extends StatelessWidget {
           elevation: 0.0,
           automaticallyImplyLeading: false,
           bottom: TabBar(
-              isScrollable: true,
-              unselectedLabelStyle:
-                  TextStyle(color: Theme.of(context).colorScheme.onPrimary),
-              labelStyle:
-                  TextStyle(color: Theme.of(context).colorScheme.secondary),
-              indicatorColor: Theme.of(context).colorScheme.secondary,
-              tabs: const [
-                Tab(
-                  text: 'Users',
-                  icon: Icon(Icons.person),
-                ),
-                Tab(
-                  text: 'API Tokens',
-                  icon: Icon(Icons.person_outline),
-                ),
-                Tab(
-                  text: 'Groups',
-                  icon: Icon(Icons.group),
-                ),
-                Tab(
-                  text: 'Roles',
-                  icon: Icon(Icons.lock_open),
-                ),
-                Tab(
-                  text: 'Domains',
-                  icon: Icon(Icons.domain),
-                )
-              ]),
+            isScrollable: true,
+            unselectedLabelStyle: TextStyle(
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+            labelStyle: TextStyle(
+              color: Theme.of(context).colorScheme.secondary,
+            ),
+            indicatorColor: Theme.of(context).colorScheme.secondary,
+            tabs: const [
+              Tab(text: 'Users', icon: Icon(Icons.person)),
+              Tab(text: 'API Tokens', icon: Icon(Icons.person_outline)),
+              Tab(text: 'Groups', icon: Icon(Icons.group)),
+              Tab(text: 'Roles', icon: Icon(Icons.lock_open)),
+              Tab(text: 'Domains', icon: Icon(Icons.domain)),
+            ],
+          ),
         ),
-        body: ProxmoxStreamBuilder<PveAccessManagementBloc,
-                PveAccessManagementState>(
-            bloc: aBloc,
-            builder: (context, aState) {
-              return TabBarView(children: [
-                ListView.builder(
-                    itemCount: aState.users.length,
-                    itemBuilder: (context, index) {
-                      final user = aState.users[index];
-                      return ListTile(
-                        title: Text(user.userid),
-                        subtitle: Text(user.email ?? ''),
-                        trailing: aState.apiUser == user.userid
-                            ? const Icon(Icons.person_pin_circle)
-                            : null,
-                      );
-                    }),
-                if (aState.tokens.isEmpty)
-                  Align(
-                    child: Text(
-                      "No Tokens",
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  )
-                else
-                  ListView.builder(
-                      itemCount: aState.tokens.length,
+        body:
+            ProxmoxStreamBuilder<
+              PveAccessManagementBloc,
+              PveAccessManagementState
+            >(
+              bloc: aBloc,
+              builder: (context, aState) {
+                return TabBarView(
+                  children: [
+                    ListView.builder(
+                      itemCount: aState.users.length,
                       itemBuilder: (context, index) {
-                        final token = aState.tokens[index];
-                        var expireDate = 'never';
-                        if (token.expire != null &&
-                            token.expire?.millisecondsSinceEpoch != 0) {
-                          expireDate = DateFormat.yMd().format(token.expire!);
-                        }
-
+                        final user = aState.users[index];
                         return ListTile(
-                          title: Text('${token.userid} ${token.tokenid}'),
-                          subtitle: Text('Expires: $expireDate'),
+                          title: Text(user.userid),
+                          subtitle: Text(user.email ?? ''),
+                          trailing: aState.apiUser == user.userid
+                              ? const Icon(Icons.person_pin_circle)
+                              : null,
                         );
-                      }),
-                if (aState.groups.isEmpty)
-                  Align(
-                    child: Text(
-                      "No Groups",
-                      style: Theme.of(context).textTheme.bodyLarge,
+                      },
                     ),
-                  )
-                else
-                  ListView.builder(
-                      itemCount: aState.groups.length,
+                    if (aState.tokens.isEmpty)
+                      Align(
+                        child: Text(
+                          "No Tokens",
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      )
+                    else
+                      ListView.builder(
+                        itemCount: aState.tokens.length,
+                        itemBuilder: (context, index) {
+                          final token = aState.tokens[index];
+                          var expireDate = 'never';
+                          if (token.expire != null &&
+                              token.expire?.millisecondsSinceEpoch != 0) {
+                            expireDate = DateFormat.yMd().format(token.expire!);
+                          }
+
+                          return ListTile(
+                            title: Text('${token.userid} ${token.tokenid}'),
+                            subtitle: Text('Expires: $expireDate'),
+                          );
+                        },
+                      ),
+                    if (aState.groups.isEmpty)
+                      Align(
+                        child: Text(
+                          "No Groups",
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      )
+                    else
+                      ListView.builder(
+                        itemCount: aState.groups.length,
+                        itemBuilder: (context, index) {
+                          final group = aState.groups[index];
+                          final users = (group.users?.isNotEmpty ?? false)
+                              ? group.users!.split(',')
+                              : [];
+                          return ListTile(
+                            title: Text(group.groupid),
+                            subtitle: Text(group.comment ?? ''),
+                            trailing: const Icon(Icons.arrow_right),
+                            onTap: () => showModalBottomSheet(
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(10),
+                                ),
+                              ),
+                              context: context,
+                              builder: (context) {
+                                return SizedBox(
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.5,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          0,
+                                          5,
+                                          0,
+                                          5,
+                                        ),
+                                        child: Align(
+                                          alignment: Alignment.topCenter,
+                                          child: Container(
+                                            width: 40,
+                                            height: 3,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface
+                                                .withValues(alpha: 0.4),
+                                          ),
+                                        ),
+                                      ),
+                                      ListTile(
+                                        title: Text(
+                                          'Group members (${users.length})',
+                                        ),
+                                      ),
+                                      const Divider(),
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14.0),
+                                          child: ListView.builder(
+                                            itemCount: users.length,
+                                            itemBuilder: (context, index) =>
+                                                ListTile(
+                                                  title: Text(users[index]),
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ListView.builder(
+                      itemCount: aState.roles.length,
                       itemBuilder: (context, index) {
-                        final group = aState.groups[index];
-                        final users = (group.users?.isNotEmpty ?? false)
-                            ? group.users!.split(',')
-                            : [];
+                        final role = aState.roles[index];
+                        final perms = role.privs.isNotEmpty
+                            ? role.privs.split(',')
+                            : <String>[];
                         return ListTile(
-                          title: Text(group.groupid),
-                          subtitle: Text(group.comment ?? ''),
+                          title: Text(role.roleid),
+                          subtitle: Text(
+                            (role.special ?? false)
+                                ? 'Built in Role'
+                                : 'Custom',
+                          ),
                           trailing: const Icon(Icons.arrow_right),
                           onTap: () => showModalBottomSheet(
                             shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(10))),
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(10),
+                              ),
+                            ),
                             context: context,
                             builder: (context) {
                               return SizedBox(
@@ -994,8 +1084,12 @@ class MobileAccessManagement extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Padding(
-                                      padding:
-                                          const EdgeInsets.fromLTRB(0, 5, 0, 5),
+                                      padding: const EdgeInsets.fromLTRB(
+                                        0,
+                                        5,
+                                        0,
+                                        5,
+                                      ),
                                       child: Align(
                                         alignment: Alignment.topCenter,
                                         child: Container(
@@ -1010,104 +1104,47 @@ class MobileAccessManagement extends StatelessWidget {
                                     ),
                                     ListTile(
                                       title: Text(
-                                          'Group members (${users.length})'),
+                                        'Privileges (${perms.length})',
+                                      ),
                                     ),
                                     const Divider(),
                                     Expanded(
                                       child: Padding(
                                         padding: const EdgeInsets.all(14.0),
                                         child: ListView.builder(
-                                          itemCount: users.length,
+                                          itemCount: perms.length,
                                           itemBuilder: (context, index) =>
                                               ListTile(
-                                            title: Text(users[index]),
-                                          ),
+                                                title: Text(perms[index]),
+                                              ),
                                         ),
                                       ),
-                                    )
+                                    ),
                                   ],
                                 ),
                               );
                             },
                           ),
                         );
-                      }),
-                ListView.builder(
-                    itemCount: aState.roles.length,
-                    itemBuilder: (context, index) {
-                      final role = aState.roles[index];
-                      final perms = role.privs.isNotEmpty
-                          ? role.privs.split(',')
-                          : <String>[];
-                      return ListTile(
-                        title: Text(role.roleid),
-                        subtitle: Text((role.special ?? false)
-                            ? 'Built in Role'
-                            : 'Custom'),
-                        trailing: const Icon(Icons.arrow_right),
-                        onTap: () => showModalBottomSheet(
-                          shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(10))),
-                          context: context,
-                          builder: (context) {
-                            return SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.5,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(0, 5, 0, 5),
-                                    child: Align(
-                                      alignment: Alignment.topCenter,
-                                      child: Container(
-                                        width: 40,
-                                        height: 3,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withValues(alpha: 0.4),
-                                      ),
-                                    ),
-                                  ),
-                                  ListTile(
-                                    title: Text('Privileges (${perms.length})'),
-                                  ),
-                                  const Divider(),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(14.0),
-                                      child: ListView.builder(
-                                        itemCount: perms.length,
-                                        itemBuilder: (context, index) =>
-                                            ListTile(
-                                          title: Text(perms[index]),
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }),
-                ListView.builder(
-                    itemCount: aState.domains.length,
-                    itemBuilder: (context, index) {
-                      final domain = aState.domains[index];
-                      return ListTile(
-                        title: Text(domain.realm),
-                        subtitle: Text(domain.comment ?? ''),
-                        trailing: domain.tfa?.isNotEmpty ?? false
-                            ? const Icon(Icons.looks_two)
-                            : null,
-                      );
-                    }),
-              ]);
-            }),
+                      },
+                    ),
+                    ListView.builder(
+                      itemCount: aState.domains.length,
+                      itemBuilder: (context, index) {
+                        final domain = aState.domains[index];
+                        return ListTile(
+                          title: Text(domain.realm),
+                          subtitle: Text(domain.comment ?? ''),
+                          trailing: domain.tfa?.isNotEmpty ?? false
+                              ? const Icon(Icons.looks_two)
+                              : null,
+                        );
+                      },
+                    ),
+                  ],
+                );
+              },
+            ),
       ),
     );
   }

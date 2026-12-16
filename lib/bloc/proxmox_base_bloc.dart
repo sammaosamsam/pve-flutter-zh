@@ -45,15 +45,16 @@ abstract class ProxmoxBaseBloc<E, S> {
   }
 
   void _initEventPipe() {
-    _eventSubscription = eventPipe(_eventSubject, (event) {
-      // can happen if request returns after user navigated somewhere else
-      if (_eventSubject.isClosed) return const Stream.empty();
-      return processEvents(event).handleError(_errorHandler);
-    }).listen((S state) {
-      penultimate = latestState;
-      if (_stateSubject.isClosed) return;
-      _stateSubject.add(state);
-    });
+    _eventSubscription =
+        eventPipe(_eventSubject, (event) {
+          // can happen if request returns after user navigated somewhere else
+          if (_eventSubject.isClosed) return const Stream.empty();
+          return processEvents(event).handleError(_errorHandler);
+        }).listen((S state) {
+          penultimate = latestState;
+          if (_stateSubject.isClosed) return;
+          _stateSubject.add(state);
+        });
   }
 
   void _errorHandler(Object error, [StackTrace? stacktrace]) {

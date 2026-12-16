@@ -106,9 +106,9 @@ class _PveConfigEditorFormState<T> extends State<_PveConfigEditorForm<T>> {
 
   late final PveConfigEditorController<T> _controller =
       PveConfigEditorController<T>(
-    onDirtyChanged: _handleDirtyChanged,
-    onValueChanged: _handleValueChanged,
-  );
+        onDirtyChanged: _handleDirtyChanged,
+        onValueChanged: _handleValueChanged,
+      );
 
   void _handleDirtyChanged(bool value) {
     if (_isDirty != value) {

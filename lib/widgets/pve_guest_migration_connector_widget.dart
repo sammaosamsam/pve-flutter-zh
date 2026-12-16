@@ -26,8 +26,9 @@ class PveMigrateStreamConnector extends StatelessWidget {
       stream: gBloc.state,
       onStateChange: (globalResourceState) {
         final PveMigrateState mState = mBloc.latestState;
-        final guest = globalResourceState
-            .resourceByID('${mState.guestType}/${mBloc.guestID}');
+        final guest = globalResourceState.resourceByID(
+          '${mState.guestType}/${mBloc.guestID}',
+        );
         if (guest != null && guest.node != mState.nodeID) {
           mBloc.events.add(SourceNodeChanged(guest.node));
           nbloc.events.add(LoadNodesEvent());
@@ -40,8 +41,11 @@ class PveMigrateStreamConnector extends StatelessWidget {
         onStateChange: (state) {
           if ((state.status?.status == PveTaskLogStatusType.running) !=
               mBloc.latestState.inProgress) {
-            mBloc.events.add(UpdateMigrationStatus(
-                state.status?.status == PveTaskLogStatusType.running));
+            mBloc.events.add(
+              UpdateMigrationStatus(
+                state.status?.status == PveTaskLogStatusType.running,
+              ),
+            );
           }
         },
         child: StreamListener<PveMigrateState>(
@@ -54,16 +58,23 @@ class PveMigrateStreamConnector extends StatelessWidget {
               final navigator = Navigator.of(context);
               navigator.pop();
               showTaskLogBottomSheet(
-                  navigator.context, mBloc.apiClient, state.nodeID, taskUPID,
-                  icon: const Icon(Icons.save),
-                  jobTitle: Text('Migration ${mBloc.guestID}'));
+                navigator.context,
+                mBloc.apiClient,
+                state.nodeID,
+                taskUPID,
+                icon: const Icon(Icons.save),
+                jobTitle: Text('Migration ${mBloc.guestID}'),
+              );
             }
 
             if (state.qemuPreconditions != null &&
                 state.qemuPreconditions?.allowedNodes !=
                     mBloc.penultimate?.qemuPreconditions?.allowedNodes) {
-              nbloc.events.add(UpdateAllowedNodes(
-                  Set.from(state.qemuPreconditions!.allowedNodes!)));
+              nbloc.events.add(
+                UpdateAllowedNodes(
+                  Set.from(state.qemuPreconditions!.allowedNodes!),
+                ),
+              );
             }
           },
           child: child,

@@ -20,7 +20,8 @@ class PveLxcPowerSettings extends StatelessWidget {
           child: SingleChildScrollView(
             child: Container(
               constraints: BoxConstraints(
-                  minHeight: MediaQuery.of(context).size.height / 3),
+                minHeight: MediaQuery.of(context).size.height / 3,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -33,7 +34,10 @@ class PveLxcPowerSettings extends StatelessWidget {
                       ),
                       subtitle: const Text("Turn on LXC container"),
                       onTap: () => action(
-                          context, PveClusterResourceAction.start, lxcBloc!),
+                        context,
+                        PveClusterResourceAction.start,
+                        lxcBloc!,
+                      ),
                     ),
                   if (!disableShutdown) ...[
                     ListTile(
@@ -44,10 +48,11 @@ class PveLxcPowerSettings extends StatelessWidget {
                       ),
                       subtitle: const Text("Turn off LXC container"),
                       onTap: () => confirmedAction(
-                          context,
-                          PveClusterResourceAction.shutdown,
-                          lxcBloc!,
-                          "shutdown"),
+                        context,
+                        PveClusterResourceAction.shutdown,
+                        lxcBloc!,
+                        "shutdown",
+                      ),
                     ),
                     ListTile(
                       leading: const Icon(Icons.loop),
@@ -56,8 +61,12 @@ class PveLxcPowerSettings extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: const Text("Reboot LXC container"),
-                      onTap: () => confirmedAction(context,
-                          PveClusterResourceAction.reboot, lxcBloc!, "reboot"),
+                      onTap: () => confirmedAction(
+                        context,
+                        PveClusterResourceAction.reboot,
+                        lxcBloc!,
+                        "reboot",
+                      ),
                     ),
                     ListTile(
                       leading: const Icon(Icons.stop),
@@ -66,10 +75,14 @@ class PveLxcPowerSettings extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: const Text("Stop LXC container"),
-                      onTap: () => confirmedAction(context,
-                          PveClusterResourceAction.stop, lxcBloc!, "stop"),
+                      onTap: () => confirmedAction(
+                        context,
+                        PveClusterResourceAction.stop,
+                        lxcBloc!,
+                        "stop",
+                      ),
                     ),
-                  ]
+                  ],
                 ],
               ),
             ),
@@ -79,8 +92,11 @@ class PveLxcPowerSettings extends StatelessWidget {
     );
   }
 
-  void action(BuildContext context, PveClusterResourceAction action,
-      PveLxcOverviewBloc bloc) {
+  void action(
+    BuildContext context,
+    PveClusterResourceAction action,
+    PveLxcOverviewBloc bloc,
+  ) {
     bloc.events.add(PerformLxcAction(action));
     Navigator.of(context).pop();
   }
@@ -92,7 +108,8 @@ class PveLxcPowerSettings extends StatelessWidget {
     String actionText,
   ) async {
     final capitalized = actionText[0].toUpperCase() + actionText.substring(1);
-    final confirmed = await showDialog<bool>(
+    final confirmed =
+        await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Row(

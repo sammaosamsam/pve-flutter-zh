@@ -70,7 +70,8 @@ class PveTaskLogViewerBloc
 
   @override
   Stream<PveTaskLogViewerState> processEvents(
-      PveTaskLogViewerEvent event) async* {
+    PveTaskLogViewerEvent event,
+  ) async* {
     yield latestState.rebuild((b) => b..isBlank = false);
     if (event is SetTaskUPID) {
       yield latestState.rebuild((b) => b..upid = event.upid);
@@ -80,7 +81,9 @@ class PveTaskLogViewerBloc
       yield latestState.rebuild((b) => b..isLoading = true);
       try {
         final taskStatus = await apiClient.getNodeTaskStatus(
-            latestState.nodeID, latestState.upid!);
+          latestState.nodeID,
+          latestState.upid!,
+        );
         yield latestState.rebuild((b) {
           if (taskStatus != null) {
             b.status.replace(taskStatus);
@@ -99,8 +102,10 @@ class PveTaskLogViewerBloc
       yield latestState.rebuild((b) => b..isLoading = true);
       try {
         final taskLog = await apiClient.getNodeTaskLog(
-            latestState.nodeID, latestState.upid!,
-            limit: '1000');
+          latestState.nodeID,
+          latestState.upid!,
+          limit: '1000',
+        );
         yield latestState.rebuild((b) {
           if (taskLog != null) {
             b.log.replace(taskLog);

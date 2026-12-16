@@ -33,9 +33,7 @@ class _PveFileSelectorState extends State<PveFileSelector> {
   Widget build(BuildContext context) {
     return ProxmoxLayoutBuilder(
       builder: (context, layout) => Scaffold(
-        appBar: PveAppBar(
-          title: const Text("Storage"),
-        ),
+        appBar: PveAppBar(title: const Text("Storage")),
         body: PveFileSelectorWidget(
           isSelector: widget.isSelector,
           fBloc: widget.fBloc,
@@ -78,24 +76,26 @@ class PveFileSelectorWidget extends StatelessWidget {
           children: <Widget>[
             SizedBox(
               height: 170,
-              child: ProxmoxStreamBuilder<PveStorageSelectorBloc,
-                      PveStorageSelectorState>(
-                  bloc: sBloc,
-                  builder: (context, state) {
-                    if (state.isLoading) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
-                      );
-                    }
-                    if (state.storages.length > 1) {
-                      return ListView.builder(
+              child:
+                  ProxmoxStreamBuilder<
+                    PveStorageSelectorBloc,
+                    PveStorageSelectorState
+                  >(
+                    bloc: sBloc,
+                    builder: (context, state) {
+                      if (state.isLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (state.storages.length > 1) {
+                        return ListView.builder(
                           scrollDirection: Axis.horizontal,
                           itemCount: state.storages.length,
                           itemBuilder: (context, index) {
                             var storage = state.storages[index];
                             var isSelected = storage.id == state.selected?.id;
-                            var storageIcon =
-                                Renderers.getStorageIcon(storage.type);
+                            var storageIcon = Renderers.getStorageIcon(
+                              storage.type,
+                            );
                             return PveStorageCard(
                               isSelected: isSelected,
                               sBloc: sBloc,
@@ -105,96 +105,99 @@ class PveFileSelectorWidget extends StatelessWidget {
                                 selected: isSelected,
                               ),
                             );
-                          });
-                    }
-                    if (state.storages.length == 1) {
-                      var storage = state.storages[0];
-                      var isSelected = storage.id == state.selected?.id;
-                      var storageIcon = Renderers.getStorageIcon(storage.type);
-                      return PveStorageCard(
-                        isSelected: isSelected,
-                        sBloc: sBloc,
-                        storage: storage,
-                        storageIcon: PveStorageCardIcon(
-                          icon: storageIcon,
-                          selected: isSelected,
-                        ),
-                        width: MediaQuery.of(context).size.width * 0.9,
-                      );
-                    }
-                    return const Center(
-                      child: Text('No storage available'),
-                    );
-                  }),
+                          },
+                        );
+                      }
+                      if (state.storages.length == 1) {
+                        var storage = state.storages[0];
+                        var isSelected = storage.id == state.selected?.id;
+                        var storageIcon = Renderers.getStorageIcon(
+                          storage.type,
+                        );
+                        return PveStorageCard(
+                          isSelected: isSelected,
+                          sBloc: sBloc,
+                          storage: storage,
+                          storageIcon: PveStorageCardIcon(
+                            icon: storageIcon,
+                            selected: isSelected,
+                          ),
+                          width: MediaQuery.of(context).size.width * 0.9,
+                        );
+                      }
+                      return const Center(child: Text('No storage available'));
+                    },
+                  ),
             ),
             Expanded(
               child: StreamBuilder<PveFileSelectorState>(
-                  stream: fBloc!.state,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasData) {
-                      final state = snapshot.data!;
-                      return Column(
-                        children: <Widget>[
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Text(
-                                "Content",
-                                style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.onSurface,
-                                    fontWeight: FontWeight.bold),
+                stream: fBloc!.state,
+                builder: (context, snapshot) {
+                  if (snapshot.hasData) {
+                    final state = snapshot.data!;
+                    return Column(
+                      children: <Widget>[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Text(
+                              "Content",
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
                               ),
-                              Row(
-                                children: <Widget>[
-                                  IconButton(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () =>
-                                        fBloc!.events.add(ToggleSearch()),
-                                  ),
-                                  IconButton(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                    icon: Icon(
-                                      state.gridView
-                                          ? Icons.view_list
-                                          : Icons.view_module,
-                                    ),
-                                    onPressed: () =>
-                                        fBloc!.events.add(ToggleGridListView()),
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                          if (state.search)
-                            TextField(
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                labelText: 'Search',
-                              ),
-                              autofocus: true,
-                              onChanged: (searchTerm) => fBloc!.events
-                                  .add(FilterContent(searchTerm: searchTerm)),
                             ),
-                          Expanded(
-                              child: FileSelectorContentView(
+                            Row(
+                              children: <Widget>[
+                                IconButton(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  icon: const Icon(Icons.search),
+                                  onPressed: () =>
+                                      fBloc!.events.add(ToggleSearch()),
+                                ),
+                                IconButton(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  icon: Icon(
+                                    state.gridView
+                                        ? Icons.view_list
+                                        : Icons.view_module,
+                                  ),
+                                  onPressed: () =>
+                                      fBloc!.events.add(ToggleGridListView()),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        if (state.search)
+                          TextField(
+                            decoration: const InputDecoration(
+                              border: OutlineInputBorder(),
+                              labelText: 'Search',
+                            ),
+                            autofocus: true,
+                            onChanged: (searchTerm) => fBloc!.events.add(
+                              FilterContent(searchTerm: searchTerm),
+                            ),
+                          ),
+                        Expanded(
+                          child: FileSelectorContentView(
                             isSelector: isSelector,
                             gridView: state.gridView,
                             content: state.content.toList(),
                             storageSelected: state.storageID != null,
-                          ))
-                        ],
-                      );
-                    }
-                    return const Center(
-                      child: CircularProgressIndicator(),
+                          ),
+                        ),
+                      ],
                     );
-                  }),
+                  }
+                  return const Center(child: CircularProgressIndicator());
+                },
+              ),
             ),
           ],
         ),
@@ -251,75 +254,72 @@ class PveStorageCard extends StatelessWidget {
               : Theme.of(context).colorScheme.surface,
           elevation: isSelected ? 4 : 1,
           child: InkWell(
-              onTap: storage.active!
-                  ? () {
-                      sBloc!.events.add(StorageSelectedEvent(storage: storage));
-                    }
-                  : null,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: storageIcon,
-                      ),
-                      Text(
-                        storage.id,
-                        style: TextStyle(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.onPrimary
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        "(${storage.content})",
-                        style: TextStyle(
-                          color: (isSelected
+            onTap: storage.active!
+                ? () {
+                    sBloc!.events.add(StorageSelectedEvent(storage: storage));
+                  }
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: storageIcon),
+                  Text(
+                    storage.id,
+                    style: TextStyle(
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    "(${storage.content})",
+                    style: TextStyle(
+                      color:
+                          (isSelected
                                   ? Theme.of(context).colorScheme.onPrimary
                                   : Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant)
+                                        .colorScheme
+                                        .onSurfaceVariant)
                               .withValues(alpha: 0.75),
-                          fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 1,
+                  ),
+                  if (storage.active!)
+                    Expanded(
+                      child: Align(
+                        alignment: FractionalOffset.bottomCenter,
+                        child: ProxmoxCapacityIndicator(
+                          usedValue: Renderers.formatSize(storage.usedSpace),
+                          usedPercent: storage.usedPercent,
+                          totalValue: Renderers.formatSize(storage.totalSpace),
+                          selected: isSelected,
                         ),
-                        maxLines: 1,
                       ),
-                      if (storage.active!)
-                        Expanded(
-                          child: Align(
-                            alignment: FractionalOffset.bottomCenter,
-                            child: ProxmoxCapacityIndicator(
-                              usedValue:
-                                  Renderers.formatSize(storage.usedSpace),
-                              usedPercent: storage.usedPercent,
-                              totalValue:
-                                  Renderers.formatSize(storage.totalSpace),
-                              selected: isSelected,
-                            ),
+                    ),
+                  if (!storage.active!)
+                    Expanded(
+                      child: Align(
+                        alignment: FractionalOffset.bottomCenter,
+                        child: Text(
+                          "Storage offline",
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant
+                                .withValues(alpha: 0.75),
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      if (!storage.active!)
-                        Expanded(
-                          child: Align(
-                            alignment: FractionalOffset.bottomCenter,
-                            child: Text(
-                              "Storage offline",
-                              style: TextStyle(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant
-                                    .withValues(alpha: 0.75),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ]),
-              )),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -342,59 +342,56 @@ class FileSelectorContentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (content == null) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (content!.isEmpty && storageSelected) {
-      return const Center(
-        child: Text("Nothing found"),
-      );
+      return const Center(child: Text("Nothing found"));
     }
 
     if (content!.isEmpty && !storageSelected) {
-      return const Center(
-        child: Text("Please select a storage"),
-      );
+      return const Center(child: Text("Please select a storage"));
     }
 
     if (gridView!) {
-      return ProxmoxLayoutBuilder(builder: (context, layout) {
-        final wide = layout != ProxmoxLayout.slim;
-        return GridView.builder(
-          itemCount: content!.length,
-          itemBuilder: (context, index) => GridTile(
-            child: Card(
-              child: InkWell(
-                onTap: isSelector
-                    ? () => Navigator.pop(context, content![index])
-                    : null,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    FaIcon(
-                      getContentIcon(content![index].content),
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                    FractionallySizedBox(
-                      widthFactor: 0.8,
-                      child: Text(
-                        Renderers.renderStorageContent(content![index]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+      return ProxmoxLayoutBuilder(
+        builder: (context, layout) {
+          final wide = layout != ProxmoxLayout.slim;
+          return GridView.builder(
+            itemCount: content!.length,
+            itemBuilder: (context, index) => GridTile(
+              child: Card(
+                child: InkWell(
+                  onTap: isSelector
+                      ? () => Navigator.pop(context, content![index])
+                      : null,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      FaIcon(
+                        getContentIcon(content![index].content),
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
-                    ),
-                    Text(Renderers.formatSize(content![index].size))
-                  ],
+                      FractionallySizedBox(
+                        widthFactor: 0.8,
+                        child: Text(
+                          Renderers.renderStorageContent(content![index]),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(Renderers.formatSize(content![index].size)),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: wide ? 5 : 3),
-        );
-      });
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: wide ? 5 : 3,
+            ),
+          );
+        },
+      );
     }
 
     return ListView.builder(
@@ -411,8 +408,9 @@ class FileSelectorContentView extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           trailing: Text(Renderers.formatSize(content![index].size)),
-          onTap:
-              isSelector ? () => Navigator.pop(context, content![index]) : null,
+          onTap: isSelector
+              ? () => Navigator.pop(context, content![index])
+              : null,
         ),
       ),
     );

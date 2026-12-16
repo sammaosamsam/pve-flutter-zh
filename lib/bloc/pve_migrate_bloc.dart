@@ -9,8 +9,11 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
   final ProxmoxApiClient apiClient;
   final String guestID;
   final PveMigrateState init;
-  PveMigrateBloc(
-      {required this.apiClient, required this.guestID, required this.init});
+  PveMigrateBloc({
+    required this.apiClient,
+    required this.guestID,
+    required this.init,
+  });
 
   @override
   PveMigrateState get initialState => init;
@@ -30,12 +33,17 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
 
       if (latestState.guestType == 'lxc') {
         final status = await (apiClient.getLxcStatusCurrent(
-            latestState.nodeID, guestID) as FutureOr<PveNodesLxcStatusModel?>);
+          latestState.nodeID,
+          guestID,
+        ) as FutureOr<PveNodesLxcStatusModel?>);
         if (status == null) return;
         final running = status.getLxcStatus() == PveResourceStatusType.running;
-        yield latestState.rebuild((b) => b
-          ..lxcPreconditions
-              .replace(PveNodesLxcMigrateModel((b) => b..running = running)));
+        yield latestState.rebuild(
+          (b) => b
+            ..lxcPreconditions.replace(
+              PveNodesLxcMigrateModel((b) => b..running = running),
+            ),
+        );
       }
     }
     if (event is StartMigration) {
@@ -55,10 +63,15 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
           final online = latestState.mode == PveMigrationMode.online;
 
           final mtask = await apiClient.qemuMigrate(
-              latestState.nodeID, guestID, latestState.targetNodeID!,
-              online: online);
-          yield PveMigrateState.init(latestState.nodeID, latestState.guestType)
-              .rebuild((b) => b..taskUPID = mtask);
+            latestState.nodeID,
+            guestID,
+            latestState.targetNodeID!,
+            online: online,
+          );
+          yield PveMigrateState.init(
+            latestState.nodeID,
+            latestState.guestType,
+          ).rebuild((b) => b..taskUPID = mtask);
         } on ProxmoxApiException catch (e) {
           yield* showError(e.toString());
         }
@@ -68,10 +81,15 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
         try {
           final restart = latestState.mode == PveMigrationMode.restart;
           final mtask = await apiClient.lxcMigrate(
-              latestState.nodeID, guestID, latestState.targetNodeID!,
-              restart: restart);
-          yield PveMigrateState.init(latestState.nodeID, latestState.guestType)
-              .rebuild((b) => b..taskUPID = mtask);
+            latestState.nodeID,
+            guestID,
+            latestState.targetNodeID!,
+            restart: restart,
+          );
+          yield PveMigrateState.init(
+            latestState.nodeID,
+            latestState.guestType,
+          ).rebuild((b) => b..taskUPID = mtask);
         } on ProxmoxApiException catch (e) {
           yield* showError(e.toString());
         }
@@ -105,9 +123,13 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
 
     var preconditions = <PveMigrateCondition>[];
     if (qPreconditions0 == null) {
-      preconditions.add(PveMigrateCondition((b) => b
-        ..severity = PveMigrateSeverity.warning
-        ..message = "Couldn't get migration preconditions from API!"));
+      preconditions.add(
+        PveMigrateCondition(
+          (b) => b
+            ..severity = PveMigrateSeverity.warning
+            ..message = "Couldn't get migration preconditions from API!",
+        ),
+      );
       yield latestState.rebuild((b) => b..preconditions.replace(preconditions));
       return;
     }
@@ -119,32 +141,45 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
           if ((disk['volid'] as String?)?.contains('vm-$guestID-cloudinit') ??
               false) {
             if (qPreconditions.running ?? false) {
-              preconditions.add(PveMigrateCondition((b) => b
-                ..severity = PveMigrateSeverity.error
-                ..message =
-                    "Can't live migrate VM with local cloudinit disk, use shared storage instead"));
+              preconditions.add(
+                PveMigrateCondition(
+                  (b) => b
+                    ..severity = PveMigrateSeverity.error
+                    ..message = "Can't live migrate VM with local cloudinit disk, use shared storage instead",
+                ),
+              );
             } else {
               continue;
             }
           } else {
-            preconditions.add(PveMigrateCondition((b) => b
-              ..severity = PveMigrateSeverity.error
-              ..message = "Can't migrate VM with local CD/DVD"));
+            preconditions.add(
+              PveMigrateCondition(
+                (b) => b
+                  ..severity = PveMigrateSeverity.error
+                  ..message = "Can't migrate VM with local CD/DVD",
+              ),
+            );
           }
         } else {
-          preconditions.add(PveMigrateCondition((b) => b
-            ..severity = PveMigrateSeverity.warning
-            ..message =
-                "Migration with local disk might take long: ${Renderers.formatSize(disk['size'])}"));
+          preconditions.add(
+            PveMigrateCondition(
+              (b) => b
+                ..severity = PveMigrateSeverity.warning
+                ..message =
+                    "Migration with local disk might take long: ${Renderers.formatSize(disk['size'])}",
+            ),
+          );
         }
       }
     }
 
     preconditions.sort((a, b) => a.severity.name.compareTo(b.severity.name));
 
-    yield latestState.rebuild((b) => b
-      ..preconditions.replace(preconditions)
-      ..qemuPreconditions.replace(qPreconditions));
+    yield latestState.rebuild(
+      (b) => b
+        ..preconditions.replace(preconditions)
+        ..qemuPreconditions.replace(qPreconditions),
+    );
   }
 }
 

@@ -35,7 +35,8 @@ class PveClusterStatusBloc
 
   @override
   Stream<PveClusterStatusState> processEvents(
-      PveClusterStatusEvent event) async* {
+    PveClusterStatusEvent event,
+  ) async* {
     if (event is UpdateClusterStatus) {
       _isUpdating = true;
       try {

@@ -16,17 +16,18 @@ abstract class PveLxcOverviewState
 
   PveLxcOverviewState._();
 
-  factory PveLxcOverviewState(
-          [void Function(PveLxcOverviewStateBuilder) updates]) =
-      _$PveLxcOverviewState;
+  factory PveLxcOverviewState([
+    void Function(PveLxcOverviewStateBuilder) updates,
+  ]) = _$PveLxcOverviewState;
 
-  factory PveLxcOverviewState.init(String nodeID) =>
-      PveLxcOverviewState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..nodeID = nodeID);
+  factory PveLxcOverviewState.init(String nodeID) => PveLxcOverviewState(
+    (b) => b
+      //base
+      ..errorMessage = ''
+      ..isBlank = true
+      ..isLoading = false
+      ..isSuccess = false
+      //class
+      ..nodeID = nodeID,
+  );
 }

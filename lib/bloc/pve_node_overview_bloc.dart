@@ -12,8 +12,11 @@ class PveNodeOverviewBloc
   @override
   PveNodeOverviewState get initialState => init;
 
-  PveNodeOverviewBloc(
-      {required this.apiClient, required this.nodeID, required this.init});
+  PveNodeOverviewBloc({
+    required this.apiClient,
+    required this.nodeID,
+    required this.init,
+  });
 
   Timer? sTimer;
   bool _isUpdating = false;
@@ -45,29 +48,34 @@ class PveNodeOverviewBloc
 
   @override
   Stream<PveNodeOverviewState> processEvents(
-      PveNodeOverviewEvent event) async* {
+    PveNodeOverviewEvent event,
+  ) async* {
     if (event is UpdateNodeStatus) {
       _isUpdating = true;
       try {
         final status = await apiClient.getNodeStatus(nodeID);
         yield latestState.rebuild((b) => b..status.replace(status));
-        final rrdData =
-            await apiClient.getNodeRRDdata(nodeID, PveRRDTimeframeType.hour);
+        final rrdData = await apiClient.getNodeRRDdata(
+          nodeID,
+          PveRRDTimeframeType.hour,
+        );
         yield latestState.rebuild((b) => b..rrdData.replace(rrdData));
         final services = await apiClient.getNodeServices(nodeID);
         yield latestState.rebuild((b) => b..services.replace(services));
         try {
           final updates = await apiClient.getNodeAptUpdate(nodeID);
           yield latestState.rebuild((b) => b..updates.replace(updates));
-          yield latestState
-              .rebuild((b) => b..updatesQueryPermissionFailure = false);
+          yield latestState.rebuild(
+            (b) => b..updatesQueryPermissionFailure = false,
+          );
         } on ProxmoxApiException catch (e) {
           // only throw on non permission related errors
           if (e.statusCode != 403) {
             rethrow;
           } else {
-            yield latestState
-                .rebuild((b) => b..updatesQueryPermissionFailure = true);
+            yield latestState.rebuild(
+              (b) => b..updatesQueryPermissionFailure = true,
+            );
           }
         }
         final disks = await apiClient.getNodeDisksList(nodeID);
@@ -77,8 +85,13 @@ class PveNodeOverviewBloc
       }
     }
     if (event is PerformNodeAction) {
-      await apiClient.doResourceAction(nodeID, '', 'node', event.action,
-          parameters: <String, String>{});
+      await apiClient.doResourceAction(
+        nodeID,
+        '',
+        'node',
+        event.action,
+        parameters: <String, String>{},
+      );
       yield latestState;
     }
   }

@@ -37,8 +37,8 @@ class PveGuestOverviewHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final haError = ha?.state == 'error';
-    final fgColor =
-        Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.75);
+    final fgColor = Theme.of(context).colorScheme.onPrimary
+        .withValues(alpha: 0.75);
     return Container(
       height: 250,
       width: width,
@@ -48,100 +48,98 @@ class PveGuestOverviewHeader extends StatelessWidget {
         color: Theme.of(context).colorScheme.primary,
       ),
       child: Stack(
-          fit: StackFit.expand,
-          alignment: Alignment.center,
-          children: <Widget>[
-            ?background,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20.0),
-                        child: StatusChip(
-                          status: guestStatus,
-                          fontzsize: 15.0,
-                          fontWeight: FontWeight.w500,
-                          offlineColor: fgColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    children: <Widget>[
-                      PveGuestIcon(
-                        type: guestType,
-                        template: template,
+        fit: StackFit.expand,
+        alignment: Alignment.center,
+        children: <Widget>[
+          ?background,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20.0),
+                      child: StatusChip(
                         status: guestStatus,
-                        color: fgColor,
-                        templateColor: fgColor,
+                        fontzsize: 15.0,
+                        fontWeight: FontWeight.w500,
+                        offlineColor: fgColor,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(
-                          guestID,
-                          style: TextStyle(
-                            color: fgColor,
-                            fontWeight: FontWeight.w500,
-                          ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Row(
+                  children: <Widget>[
+                    PveGuestIcon(
+                      type: guestType,
+                      template: template,
+                      status: guestStatus,
+                      color: fgColor,
+                      templateColor: fgColor,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Text(
+                        guestID,
+                        style: TextStyle(
+                          color: fgColor,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.storage, color: fgColor),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Text(
+                        guestNodeID,
+                        style: TextStyle(
+                          color: fgColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (ha?.managed ?? false)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Row(
                     children: <Widget>[
-                      Icon(
-                        Icons.storage,
-                        color: fgColor,
+                      FaIcon(
+                        FontAwesomeIcons.heartPulse,
+                        color: haError ? Colors.red : Colors.green[400],
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Text(
-                          guestNodeID,
+                          "HA State",
                           style: TextStyle(
                             color: fgColor,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
-                if (ha?.managed ?? false)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: Row(
-                      children: <Widget>[
-                        FaIcon(
-                          FontAwesomeIcons.heartPulse,
-                          color: haError ? Colors.red : Colors.green[400],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Text(
-                            "HA State",
-                            style: TextStyle(
-                              color: fgColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            )
-          ]),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -175,15 +173,14 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
     if (widget.rrdData == null || widget.rrdData!.isEmpty) {
       return const SizedBox(
         height: 200,
-        child: Center(
-          child: Text('no rrd data'),
-        ),
+        child: Center(child: Text('no rrd data')),
       );
     }
-    var rrdData = widget.rrdData! // safety: checked for null above...
+    var rrdData = widget
+        .rrdData! // safety: checked for null above...
         .where((e) => e.time != null);
-    final fgColor =
-        Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.75);
+    final fgColor = Theme.of(context).colorScheme.onPrimary
+        .withValues(alpha: 0.75);
     return ScrollConfiguration(
       behavior: PVEScrollBehavior(),
       child: PageView.builder(
@@ -193,10 +190,7 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
           final page = item + 1;
           final pageIndicator = Text(
             '$page of 2',
-            style: TextStyle(
-              color: fgColor,
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(color: fgColor, fontWeight: FontWeight.w500),
           );
           return Column(
             children: [
@@ -208,8 +202,11 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
                     titleAlignment: CrossAxisAlignment.end,
                     title: 'CPU (${rrdData.last.maxcpu ?? '-'})',
                     subtitle: "${(rrdData.last.cpu ?? 0).toStringAsFixed(2)}%",
-                    data: rrdData.where((e) => e.cpu != null).map(
-                        (e) => Point(e.time!.millisecondsSinceEpoch, e.cpu!)),
+                    data: rrdData
+                        .where((e) => e.cpu != null)
+                        .map(
+                          (e) => Point(e.time!.millisecondsSinceEpoch, e.cpu!),
+                        ),
                     icon: Icon(Icons.memory, color: fgColor),
                     bottomRight: pageIndicator,
                     dataRenderer: (data) => '${data.toStringAsFixed(2)} %',
@@ -223,8 +220,11 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
                     titleAlignment: CrossAxisAlignment.end,
                     title: 'Memory',
                     subtitle: Renderers.formatSize(rrdData.last.mem ?? 0),
-                    data: rrdData.where((e) => e.mem != null).map(
-                        (e) => Point(e.time!.millisecondsSinceEpoch, e.mem!)),
+                    data: rrdData
+                        .where((e) => e.mem != null)
+                        .map(
+                          (e) => Point(e.time!.millisecondsSinceEpoch, e.mem!),
+                        ),
                     icon: FaIcon(FontAwesomeIcons.memory, color: fgColor),
                     bottomRight: pageIndicator,
                     dataRenderer: (data) => Renderers.formatSize(data),

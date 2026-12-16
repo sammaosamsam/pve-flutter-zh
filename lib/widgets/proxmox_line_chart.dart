@@ -47,12 +47,22 @@ class ProxmoxLineChart extends CustomPainter {
         return;
       }
 
-      final cp1 = Offset((points[i].x + points[i - 1].x) / 2,
-          points[i - 1].y as double? ?? size.height);
-      final cp2 = Offset((points[i].x + points[i - 1].x) / 2,
-          points[i].y as double? ?? size.height);
-      path.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, el.x as double,
-          el.y as double? ?? size.height);
+      final cp1 = Offset(
+        (points[i].x + points[i - 1].x) / 2,
+        points[i - 1].y as double? ?? size.height,
+      );
+      final cp2 = Offset(
+        (points[i].x + points[i - 1].x) / 2,
+        points[i].y as double? ?? size.height,
+      );
+      path.cubicTo(
+        cp1.dx,
+        cp1.dy,
+        cp2.dx,
+        cp2.dy,
+        el.x as double,
+        el.y as double? ?? size.height,
+      );
     });
 
     //TODO gaps between datapoints
@@ -60,26 +70,32 @@ class ProxmoxLineChart extends CustomPainter {
     canvas.drawPath(path, paint);
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);
-    final shaderHeight =
-        globalMaxima > size.height ? size.height : globalMaxima;
+    final shaderHeight = globalMaxima > size.height
+        ? size.height
+        : globalMaxima;
     paint.shader = ui.Gradient.linear(
-        Offset(size.width, 0),
-        const Offset(0, 0),
-        [shadeColorBottom, shadeColorTop],
-        [0.25, 1.0],
-        TileMode.clamp,
-        const GradientRotation(pi / 2)
-            .transform(Rect.fromPoints(
-                Offset(size.width, shaderHeight.toDouble()),
-                const Offset(0, 0)))
-            .storage);
+      Offset(size.width, 0),
+      const Offset(0, 0),
+      [shadeColorBottom, shadeColorTop],
+      [0.25, 1.0],
+      TileMode.clamp,
+      const GradientRotation(pi / 2)
+          .transform(
+            Rect.fromPoints(
+              Offset(size.width, shaderHeight.toDouble()),
+              const Offset(0, 0),
+            ),
+          )
+          .storage,
+    );
     paint.style = PaintingStyle.fill;
     canvas.drawPath(path, paint);
 
     if (touchPoint != null) {
       final closest = closestX(touchPoint, points);
       final index = closest > 0 ? closest : 0;
-      final selectedLabel = (ordinateRenderer != null
+      final selectedLabel =
+          (ordinateRenderer != null
               ? ordinateRenderer!(data?[index].y ?? 0)
               : data?[index].y.toStringAsFixed(2)) ??
           '-';

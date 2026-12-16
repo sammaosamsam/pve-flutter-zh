@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:pve_flutter_frontend/bloc/proxmox_base_bloc.dart';
 import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart';
@@ -11,20 +12,19 @@ class PveStorageSelectorBloc
   @override
   PveStorageSelectorState get initialState => init;
 
-  PveStorageSelectorBloc({
-    required this.apiClient,
-    required this.init,
-  });
+  PveStorageSelectorBloc({required this.apiClient, required this.init});
 
   @override
   Stream<PveStorageSelectorState> processEvents(
-      PveStorageSelectorEvent event) async* {
+    PveStorageSelectorEvent event,
+  ) async* {
     if (event is LoadStoragesEvent) {
       yield latestState.rebuild((b) => b..isLoading = true);
       final storages = await getStorages(latestState);
 
       var selected = storages.singleWhereOrNull(
-          (element) => element.id == latestState.selected?.id);
+        (element) => element.id == latestState.selected?.id,
+      );
 
       if (selected == null && latestState.selected != null) {
         yield* yieldErrorState('Selected storage no longer available');
@@ -34,17 +34,21 @@ class PveStorageSelectorBloc
         selected = storages.single;
       }
       if (selected != null) {
-        yield latestState.rebuild((b) => b
-          ..isBlank = false
-          ..isLoading = false
-          ..storages.replace(storages)
-          ..selected.replace(selected!));
+        yield latestState.rebuild(
+          (b) => b
+            ..isBlank = false
+            ..isLoading = false
+            ..storages.replace(storages)
+            ..selected.replace(selected!),
+        );
       } else {
-        yield latestState.rebuild((b) => b
-          ..isBlank = false
-          ..isLoading = false
-          ..storages.replace(storages)
-          ..selected = null);
+        yield latestState.rebuild(
+          (b) => b
+            ..isBlank = false
+            ..isLoading = false
+            ..storages.replace(storages)
+            ..selected = null,
+        );
       }
     }
 
@@ -52,8 +56,9 @@ class PveStorageSelectorBloc
       if (event.storageID == null) {
         yield latestState.rebuild((b) => b..selected.replace(event.storage!));
       } else {
-        final storage =
-            latestState.storages.singleWhere((s) => s.id == event.storageID);
+        final storage = latestState.storages.singleWhere(
+          (s) => s.id == event.storageID,
+        );
         yield latestState.rebuild((b) => b..selected.replace(storage));
       }
     }
@@ -65,11 +70,14 @@ class PveStorageSelectorBloc
   }
 
   Future<List<PveNodesStorageModel>> getStorages(
-      PveStorageSelectorState state) async {
-    var storages = await apiClient.getNodeStorage(state.nodeID,
-        content: state.content,
-        enabled: state.enabledOnly,
-        storageId: state.storage);
+    PveStorageSelectorState state,
+  ) async {
+    var storages = await apiClient.getNodeStorage(
+      state.nodeID,
+      content: state.content,
+      enabled: state.enabledOnly,
+      storageId: state.storage,
+    );
     storages.sort((a, b) => a.id.compareTo(b.id));
     if (state.filterActive) {
       storages = storages.where((element) => element.active == true).toList();

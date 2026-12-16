@@ -15,7 +15,8 @@ class PveNodeSelectorBloc
 
   @override
   Stream<PveNodeSelectorState> processEvents(
-      PveNodeSelectorEvent event) async* {
+    PveNodeSelectorEvent event,
+  ) async* {
     if (event is LoadNodesEvent) {
       final nodes = await apiClient.getNodes();
 
@@ -24,14 +25,16 @@ class PveNodeSelectorBloc
     }
 
     if (event is NodeSelectedEvent) {
-      final sl = latestState.nodes
-          .firstWhere((element) => element.nodeName == event.nodeName);
+      final sl = latestState.nodes.firstWhere(
+        (element) => element.nodeName == event.nodeName,
+      );
       yield latestState.rebuild((b) => b..selectedNode.replace(sl));
     }
 
     if (event is ExcludeOfflineNodes) {
-      yield latestState
-          .rebuild((b) => b..onlineValidator = !b.onlineValidator!);
+      yield latestState.rebuild(
+        (b) => b..onlineValidator = !b.onlineValidator!,
+      );
     }
 
     if (event is UpdateAllowedNodes) {

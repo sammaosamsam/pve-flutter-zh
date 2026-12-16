@@ -62,35 +62,36 @@ void main() {
   });
 
   group('PveNodeOverviewState', () {
-    test('allServicesRunning exempts corosync on standalone and masked units',
-        () {
-      final corosyncStopped = PveNodeServicesModel(
-        (b) => b
-          ..name = 'corosync'
-          ..service = 'corosync'
-          ..desc = 'Corosync'
-          ..state = 'dead'
-          ..unitState = 'disabled',
-      );
-      final maskedService = PveNodeServicesModel(
-        (b) => b
-          ..name = 'systemd-timesyncd'
-          ..service = 'systemd-timesyncd'
-          ..desc = 'NTP'
-          ..state = 'dead'
-          ..unitState = 'masked',
-      );
+    test(
+      'allServicesRunning exempts corosync on standalone and masked units',
+      () {
+        final corosyncStopped = PveNodeServicesModel(
+          (b) => b
+            ..name = 'corosync'
+            ..service = 'corosync'
+            ..desc = 'Corosync'
+            ..state = 'dead'
+            ..unitState = 'disabled',
+        );
+        final maskedService = PveNodeServicesModel(
+          (b) => b
+            ..name = 'systemd-timesyncd'
+            ..service = 'systemd-timesyncd'
+            ..desc = 'NTP'
+            ..state = 'dead'
+            ..unitState = 'masked',
+        );
 
-      final standaloneState = PveNodeOverviewState.init(true).rebuild(
-        (b) => b..services.replace([corosyncStopped, maskedService]),
-      );
-      expect(standaloneState.allServicesRunning, isTrue);
+        final standaloneState = PveNodeOverviewState.init(
+          true,
+        ).rebuild((b) => b..services.replace([corosyncStopped, maskedService]));
+        expect(standaloneState.allServicesRunning, isTrue);
 
-      final clusterState = PveNodeOverviewState.init(false).rebuild(
-        (b) => b..services.replace([corosyncStopped]),
-      );
-      expect(clusterState.allServicesRunning, isFalse);
-    });
+        final clusterState = PveNodeOverviewState.init(false)
+            .rebuild((b) => b..services.replace([corosyncStopped]));
+        expect(clusterState.allServicesRunning, isFalse);
+      },
+    );
 
     test('allDisksHealthy checks OK/PASSED status', () {
       final healthyDisk = PveNodesDisksListModel(
@@ -104,9 +105,8 @@ void main() {
           ..health = 'FAILED',
       );
 
-      final okState = PveNodeOverviewState.init(true).rebuild(
-        (b) => b..disks.replace([healthyDisk]),
-      );
+      final okState = PveNodeOverviewState.init(true)
+          .rebuild((b) => b..disks.replace([healthyDisk]));
       expect(okState.allDisksHealthy, isTrue);
 
       final badState = okState.rebuild((b) => b..disks.add(failingDisk));
@@ -115,45 +115,50 @@ void main() {
   });
 
   group('BLoCs', () {
-    test('PveAuthenticationBloc supports initialState and transitions',
-        () async {
-      final bloc = PveAuthenticationBloc(initialState: Uninitialized());
-      expect(bloc.latestState, isA<Uninitialized>());
+    test(
+      'PveAuthenticationBloc supports initialState and transitions',
+      () async {
+        final bloc = PveAuthenticationBloc(initialState: Uninitialized());
+        expect(bloc.latestState, isA<Uninitialized>());
 
-      bloc.events.add(LoggedOut());
-      final next =
-          await bloc.state.firstWhere((state) => state is Unauthenticated);
-      expect(next, isA<Unauthenticated>());
+        bloc.events.add(LoggedOut());
+        final next = await bloc.state.firstWhere(
+          (state) => state is Unauthenticated,
+        );
+        expect(next, isA<Unauthenticated>());
 
-      bloc.dispose();
-      expect(bloc.isClosed, isTrue);
-    });
+        bloc.dispose();
+        expect(bloc.isClosed, isTrue);
+      },
+    );
 
-    test('PveResourceBloc applies and resets filters and disposes cleanly',
-        () async {
-      final bloc = PveResourceBloc(
-        init: PveResourceState.init().rebuild(
-          (b) => b..typeFilter.replace({'qemu', 'lxc', 'storage'}),
-        ),
-      );
-      expect(bloc.isFiltered, isFalse);
+    test(
+      'PveResourceBloc applies and resets filters and disposes cleanly',
+      () async {
+        final bloc = PveResourceBloc(
+          init: PveResourceState.init().rebuild(
+            (b) => b..typeFilter.replace({'qemu', 'lxc', 'storage'}),
+          ),
+        );
+        expect(bloc.isFiltered, isFalse);
 
-      bloc.events.add(
-        FilterResources(
-          typeFilter: BuiltSet.from(['qemu']),
-          nameFilter: 'db',
-        ),
-      );
-      await bloc.state.firstWhere((s) => s.nameFilter == 'db');
-      expect(bloc.isFiltered, isTrue);
+        bloc.events.add(
+          FilterResources(
+            typeFilter: BuiltSet.from(['qemu']),
+            nameFilter: 'db',
+          ),
+        );
+        await bloc.state.firstWhere((s) => s.nameFilter == 'db');
+        expect(bloc.isFiltered, isTrue);
 
-      bloc.events.add(ResetFilter());
-      await bloc.state.firstWhere((s) => s.nameFilter.isEmpty);
-      expect(bloc.isFiltered, isFalse);
+        bloc.events.add(ResetFilter());
+        await bloc.state.firstWhere((s) => s.nameFilter.isEmpty);
+        expect(bloc.isFiltered, isFalse);
 
-      bloc.dispose();
-      expect(bloc.isClosed, isTrue);
-      expect(bloc.updateTimer, isNull);
-    });
+        bloc.dispose();
+        expect(bloc.isClosed, isTrue);
+        expect(bloc.updateTimer, isNull);
+      },
+    );
   });
 }

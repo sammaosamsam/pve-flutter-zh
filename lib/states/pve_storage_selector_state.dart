@@ -20,21 +20,21 @@ abstract class PveStorageSelectorState
 
   PveStorageSelectorState._();
 
-  factory PveStorageSelectorState(
-          [void Function(PveStorageSelectorStateBuilder) updates]) =
-      _$PveStorageSelectorState;
+  factory PveStorageSelectorState([
+    void Function(PveStorageSelectorStateBuilder) updates,
+  ]) = _$PveStorageSelectorState;
 
-  factory PveStorageSelectorState.init({
-    String? nodeID = 'localhost',
-  }) =>
-      PveStorageSelectorState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..nodeID = nodeID
-        ..enabledOnly = true
-        ..filterActive = false);
+  factory PveStorageSelectorState.init({String? nodeID = 'localhost'}) =>
+      PveStorageSelectorState(
+        (b) => b
+          //base
+          ..errorMessage = ''
+          ..isBlank = true
+          ..isLoading = false
+          ..isSuccess = false
+          //class
+          ..nodeID = nodeID
+          ..enabledOnly = true
+          ..filterActive = false,
+      );
 }

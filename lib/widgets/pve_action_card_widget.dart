@@ -7,13 +7,7 @@ class ActionCard extends StatelessWidget {
   final Widget? icon;
   final Color? color;
 
-  const ActionCard({
-    super.key,
-    this.onTap,
-    this.title,
-    this.icon,
-    this.color,
-  });
+  const ActionCard({super.key, this.onTap, this.title, this.icon, this.color});
 
   factory ActionCard.withIcon(String title, IconData icon, Function onTap) {
     return ActionCard(
@@ -42,24 +36,25 @@ class ActionCard extends StatelessWidget {
           padding: const EdgeInsets.all(8.0),
           child: SizedBox(
             width: 80,
-            child: Stack(children: [
-              Center(
-                child: icon,
-              ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Center(
-                    child: Text(
-                      title!,
-                      style: TextStyle(
+            child: Stack(
+              children: [
+                Center(child: icon),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Center(
+                      child: Text(
+                        title!,
+                        style: TextStyle(
                           color: Theme.of(context).colorScheme.onPrimary,
-                          fontWeight: FontWeight.bold),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              )
-            ]),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -6,56 +6,69 @@ import 'package:pve_flutter_frontend/states/pve_node_overview_state.dart';
 import 'package:pve_flutter_frontend/widgets/proxmox_stream_builder_widget.dart';
 
 class PveNodePowerSettings extends StatelessWidget {
-  const PveNodePowerSettings({
-    super.key,
-  });
+  const PveNodePowerSettings({super.key});
   @override
   Widget build(BuildContext context) {
     final bloc = Provider.of<PveNodeOverviewBloc>(context);
     return ProxmoxStreamBuilder<PveNodeOverviewBloc, PveNodeOverviewState>(
-        bloc: bloc,
-        builder: (context, state) {
-          return SafeArea(
-            child: SingleChildScrollView(
-              child: Container(
-                constraints: BoxConstraints(
-                    minHeight: MediaQuery.of(context).size.height / 3),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    ListTile(
-                      leading: const Icon(Icons.autorenew),
-                      title: const Text(
-                        "Reboot",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: const Text("Reboot Node"),
-                      onTap: () => confirmedAction(context,
-                          PveClusterResourceAction.reboot, bloc, "reboot"),
+      bloc: bloc,
+      builder: (context, state) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Container(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.of(context).size.height / 3,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ListTile(
+                    leading: const Icon(Icons.autorenew),
+                    title: const Text(
+                      "Reboot",
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.power_settings_new),
-                      title: const Text(
-                        "Shutdown",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: const Text("Shutdown Node"),
-                      onTap: () => confirmedAction(context,
-                          PveClusterResourceAction.shutdown, bloc, "shutdown"),
+                    subtitle: const Text("Reboot Node"),
+                    onTap: () => confirmedAction(
+                      context,
+                      PveClusterResourceAction.reboot,
+                      bloc,
+                      "reboot",
                     ),
-                  ],
-                ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.power_settings_new),
+                    title: const Text(
+                      "Shutdown",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text("Shutdown Node"),
+                    onTap: () => confirmedAction(
+                      context,
+                      PveClusterResourceAction.shutdown,
+                      bloc,
+                      "shutdown",
+                    ),
+                  ),
+                ],
               ),
             ),
-          );
-        });
+          ),
+        );
+      },
+    );
   }
 
-  void confirmedAction(BuildContext context, PveClusterResourceAction action,
-      PveNodeOverviewBloc bloc, String actionText) async {
+  void confirmedAction(
+    BuildContext context,
+    PveClusterResourceAction action,
+    PveNodeOverviewBloc bloc,
+    String actionText,
+  ) async {
     String capitalizedActionText =
         actionText[0].toUpperCase() + actionText.substring(1);
-    final confirmed = await showDialog<bool>(
+    final confirmed =
+        await showDialog<bool>(
           context: context,
           builder: (context) {
             return AlertDialog(
@@ -68,14 +81,17 @@ class PveNodePowerSettings extends StatelessWidget {
                 ],
               ),
               content: Text(
-                  "A $actionText of '${bloc.nodeID}' might render the node and all its virtual guests unavailable for a prolonged period."),
+                "A $actionText of '${bloc.nodeID}' might render the node and all its virtual guests unavailable for a prolonged period.",
+              ),
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text("Cancel")),
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text("Cancel"),
+                ),
                 TextButton(
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: Text(capitalizedActionText))
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(capitalizedActionText),
+                ),
               ],
             );
           },

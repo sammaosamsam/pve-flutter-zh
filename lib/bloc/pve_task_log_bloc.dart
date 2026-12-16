@@ -51,10 +51,12 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
       try {
         final nodeTaskResponse = await getNodeTasks(latestState);
 
-        yield latestState.rebuild((b) => b
-          ..tasks.replace(nodeTaskResponse.tasks ?? const [])
-          ..total = nodeTaskResponse.total
-          ..isLoading = false);
+        yield latestState.rebuild(
+          (b) => b
+            ..tasks.replace(nodeTaskResponse.tasks ?? const [])
+            ..total = nodeTaskResponse.total
+            ..isLoading = false,
+        );
       } catch (_) {
         yield latestState.rebuild((b) => b..isLoading = false);
         rethrow;
@@ -67,8 +69,9 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
         _isUpdating = true;
         try {
           final taskResponse = await getNodeTasks(latestState);
-          yield latestState
-              .rebuild((b) => b..tasks.replace(taskResponse.tasks ?? const []));
+          yield latestState.rebuild(
+            (b) => b..tasks.replace(taskResponse.tasks ?? const []),
+          );
         } finally {
           _isUpdating = false;
         }
@@ -86,10 +89,12 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
             limit: event.limit,
           );
 
-          yield latestState.rebuild((b) => b
-            ..tasks.addAll(nodeTaskResponse.tasks ?? const [])
-            ..total = nodeTaskResponse.total
-            ..isLoading = false);
+          yield latestState.rebuild(
+            (b) => b
+              ..tasks.addAll(nodeTaskResponse.tasks ?? const [])
+              ..total = nodeTaskResponse.total
+              ..isLoading = false,
+          );
         } catch (_) {
           yield latestState.rebuild((b) => b..isLoading = false);
           rethrow;
@@ -118,8 +123,11 @@ class PveTaskLogBloc extends ProxmoxBaseBloc<PVETaskLogEvent, PveTaskLogState> {
     }
   }
 
-  Future<NodeTasksResponse> getNodeTasks(PveTaskLogState state,
-      {int? start, int limit = 50}) async {
+  Future<NodeTasksResponse> getNodeTasks(
+    PveTaskLogState state, {
+    int? start,
+    int limit = 50,
+  }) async {
     return await apiClient.getNodeTasks(
       state.nodeID,
       limit: limit.toString(),
@@ -140,9 +148,7 @@ class LoadTasks extends PVETaskLogEvent {}
 class LoadMoreTasks extends PVETaskLogEvent {
   final int limit;
 
-  LoadMoreTasks({
-    this.limit = 50,
-  });
+  LoadMoreTasks({this.limit = 50});
 }
 
 class UpdateTasks extends PVETaskLogEvent {}
@@ -150,9 +156,7 @@ class UpdateTasks extends PVETaskLogEvent {}
 class FilterTasksByGuestID extends PVETaskLogEvent {
   final String guestID;
 
-  FilterTasksByGuestID({
-    required this.guestID,
-  });
+  FilterTasksByGuestID({required this.guestID});
 }
 
 class FilterTasksByError extends PVETaskLogEvent {}

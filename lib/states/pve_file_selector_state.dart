@@ -10,9 +10,12 @@ abstract class PveFileSelectorState
     implements Built<PveFileSelectorState, PveFileSelectorStateBuilder> {
   // Fields
   BuiltList<PveNodesStorageContentModel> get content;
-  /*late*/ bool get gridView;
-  /*late*/ bool get search;
-  /*late*/ String get nodeID;
+  /*late*/
+  bool get gridView;
+  /*late*/
+  bool get search;
+  /*late*/
+  String get nodeID;
   String? get volidFilter;
   String? get storageID;
   PveStorageContentType? get fileType;
@@ -20,21 +23,21 @@ abstract class PveFileSelectorState
 
   PveFileSelectorState._();
 
-  factory PveFileSelectorState(
-          [void Function(PveFileSelectorStateBuilder) updates]) =
-      _$PveFileSelectorState;
+  factory PveFileSelectorState([
+    void Function(PveFileSelectorStateBuilder) updates,
+  ]) = _$PveFileSelectorState;
 
-  factory PveFileSelectorState.init({
-    String? nodeID = 'localhost',
-  }) =>
-      PveFileSelectorState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..nodeID = nodeID
-        ..gridView = false
-        ..search = false);
+  factory PveFileSelectorState.init({String? nodeID = 'localhost'}) =>
+      PveFileSelectorState(
+        (b) => b
+          //base
+          ..errorMessage = ''
+          ..isBlank = true
+          ..isLoading = false
+          ..isSuccess = false
+          //class
+          ..nodeID = nodeID
+          ..gridView = false
+          ..search = false,
+      );
 }

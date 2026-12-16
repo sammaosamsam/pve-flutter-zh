@@ -3,9 +3,7 @@ import 'package:pve_flutter_frontend/widgets/firstWelcomeScreen/pve_welcome_comm
 
 // disable ssl validation hint
 class PveWelcomePageSSLValidation extends StatelessWidget {
-  const PveWelcomePageSSLValidation({
-    super.key,
-  });
+  const PveWelcomePageSSLValidation({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,18 +12,18 @@ class PveWelcomePageSSLValidation extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const PveQuestion(
-            text: "Are you using a self signed certificate?",
-          ),
+          const PveQuestion(text: "Are you using a self signed certificate?"),
           const PveAnswer(
-              text: "Disable SSL Validation in the Login Manager settings."),
+            text: "Disable SSL Validation in the Login Manager settings.",
+          ),
           Column(
             children: [
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Container(
                   decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white, width: 0.5)),
+                    border: Border.all(color: Colors.white, width: 0.5),
+                  ),
                   child: Image.asset(
                     'assets/images/ssl_validate/login_manager_screen.png',
                   ),
@@ -35,7 +33,8 @@ class PveWelcomePageSSLValidation extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: Container(
                   decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white, width: 0.5)),
+                    border: Border.all(color: Colors.white, width: 0.5),
+                  ),
                   child: Image.asset(
                     'assets/images/ssl_validate/login_manager_screen_settings.png',
                   ),

@@ -37,7 +37,8 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
   @override
   Widget build(BuildContext context) {
     final hasWarnings = widget.task.status.startsWith('WARNINGS:');
-    final hasError = widget.task.status != 'RUNNING' &&
+    final hasError =
+        widget.task.status != 'RUNNING' &&
         widget.task.status != "OK" &&
         !hasWarnings;
     final isFinished = widget.task.endTime != null;
@@ -70,29 +71,28 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
         hasError
             ? Icons.warning
             : hasWarnings
-                ? Icons.warning_rounded
-                : Icons.info,
+            ? Icons.warning_rounded
+            : Icons.info,
         color: hasError
             ? errorColor
             : hasWarnings
-                ? warningColor
-                : headerColor,
+            ? warningColor
+            : headerColor,
       ),
       title: Text(
         '$taskText: ${widget.task.type}',
         style: TextStyle(color: headerColor),
       ),
       subtitle: isFinished
-          ? Text(DateFormat.Md().add_Hms().format(widget.task.endTime!),
-              style: TextStyle(color: headerColor))
+          ? Text(
+              DateFormat.Md().add_Hms().format(widget.task.endTime!),
+              style: TextStyle(color: headerColor),
+            )
           : LinearProgressIndicator(
               backgroundColor: headerColor.withValues(alpha: 0.5),
               valueColor: AlwaysStoppedAnimation<Color>(headerColor),
             ),
-      trailing: Icon(
-        Icons.expand_more,
-        color: headerColor,
-      ),
+      trailing: Icon(Icons.expand_more, color: headerColor),
       children: <Widget>[
         ListTile(
           leading: const Icon(Icons.person),
@@ -101,16 +101,12 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
         ),
         ListTile(
           leading: const Icon(Icons.timer),
-          title: Text(
-            DateFormat.Md().add_Hms().format(widget.task.startTime),
-          ),
+          title: Text(DateFormat.Md().add_Hms().format(widget.task.startTime)),
           subtitle: const Text('Start time'),
         ),
         ListTile(
           leading: const Icon(Icons.timelapse),
-          title: Text(
-            Renderers.renderDuration(duration),
-          ),
+          title: Text(Renderers.renderDuration(duration)),
           subtitle: const Text('Duration'),
         ),
         ListTile(
@@ -128,22 +124,25 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
             children: <Widget>[
               if (widget.showMorePage != null)
                 OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                      _createTaskLogRoute(taskLogBloc, widget.showMorePage)),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(_createTaskLogRoute(taskLogBloc, widget.showMorePage)),
                   icon: const Icon(Icons.format_list_bulleted),
                   label: const Text('More Tasks'),
                 ),
               OutlinedButton.icon(
-                onPressed: () => showTaskLogBottomSheet(context,
-                    taskLogBloc.apiClient, widget.task.node, widget.task.upid),
-                icon: const Icon(Icons.article),
-                label: const Text(
-                  'Full Log',
+                onPressed: () => showTaskLogBottomSheet(
+                  context,
+                  taskLogBloc.apiClient,
+                  widget.task.node,
+                  widget.task.upid,
                 ),
-              )
+                icon: const Icon(Icons.article),
+                label: const Text('Full Log'),
+              ),
             ],
           ),
-        )
+        ),
       ],
     );
   }
@@ -153,14 +152,8 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
       pageBuilder: (context, animation, secondaryAnimation) => page!,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         return ScaleTransition(
-          scale: Tween<double>(
-            begin: 0.0,
-            end: 1.0,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.fastOutSlowIn,
-            ),
+          scale: Tween<double>(begin: 0.0, end: 1.0).animate(
+            CurvedAnimation(parent: animation, curve: Curves.fastOutSlowIn),
           ),
           child: child,
         );

@@ -9,9 +9,9 @@ abstract class PveClusterStatusState
     with PveBaseState
     implements Built<PveClusterStatusState, PveClusterStatusStateBuilder> {
   PveClusterStatusState._();
-  factory PveClusterStatusState(
-          [void Function(PveClusterStatusStateBuilder) updates]) =
-      _$PveClusterStatusState;
+  factory PveClusterStatusState([
+    void Function(PveClusterStatusStateBuilder) updates,
+  ]) = _$PveClusterStatusState;
 
   BuiltList<PveClusterStatusModel> get model;
 
@@ -24,12 +24,13 @@ abstract class PveClusterStatusState
   bool get healthy => !nodes.any((node) => !(node.online ?? false));
 
   bool get missingSubscription => nodes.any((node) => node.level == '');
-  factory PveClusterStatusState.init() => PveClusterStatusState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-      //class
-      );
+  factory PveClusterStatusState.init() => PveClusterStatusState(
+    (b) => b
+      //base
+      ..errorMessage = ''
+      ..isBlank = true
+      ..isLoading = false
+      ..isSuccess = false,
+    //class
+  );
 }

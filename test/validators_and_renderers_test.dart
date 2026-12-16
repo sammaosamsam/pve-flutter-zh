@@ -45,12 +45,14 @@ void main() {
     test('renderDuration formats hours and days', () {
       expect(
         Renderers.renderDuration(
-            const Duration(hours: 2, minutes: 5, seconds: 9)),
+          const Duration(hours: 2, minutes: 5, seconds: 9),
+        ),
         '02:05:09',
       );
       expect(
         Renderers.renderDuration(
-            const Duration(days: 3, hours: 12, minutes: 34, seconds: 56)),
+          const Duration(days: 3, hours: 12, minutes: 34, seconds: 56),
+        ),
         '3d 12:34:56',
       );
     });
@@ -68,10 +70,7 @@ void main() {
       final item = PveNodesStorageContentModel(
         (b) => b..volid = 'local:backup/vzdump-qemu-100.vma.zst',
       );
-      expect(
-        Renderers.renderStorageContent(item),
-        'vzdump-qemu-100.vma.zst',
-      );
+      expect(Renderers.renderStorageContent(item), 'vzdump-qemu-100.vma.zst');
     });
   });
 }

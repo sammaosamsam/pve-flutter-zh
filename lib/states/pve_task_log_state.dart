@@ -25,21 +25,20 @@ abstract class PveTaskLogState
 
   PveTaskLogState._();
 
-  factory PveTaskLogState.init(
-    String? nodeID,
-  ) =>
-      PveTaskLogState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..nodeID = nodeID
-        ..onlyErrors = false
-        ..source = 'all'
-        ..total = 0
-        ..limit = 50);
+  factory PveTaskLogState.init(String? nodeID) => PveTaskLogState(
+    (b) => b
+      //base
+      ..errorMessage = ''
+      ..isBlank = true
+      ..isLoading = false
+      ..isSuccess = false
+      //class
+      ..nodeID = nodeID
+      ..onlyErrors = false
+      ..source = 'all'
+      ..total = 0
+      ..limit = 50,
+  );
 
   factory PveTaskLogState([void Function(PveTaskLogStateBuilder) updates]) =
       _$PveTaskLogState;

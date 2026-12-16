@@ -37,17 +37,19 @@ abstract class PveNodeSelectorState
 
   PveNodeSelectorState._();
 
-  factory PveNodeSelectorState(
-          [void Function(PveNodeSelectorStateBuilder) updates]) =
-      _$PveNodeSelectorState;
+  factory PveNodeSelectorState([
+    void Function(PveNodeSelectorStateBuilder) updates,
+  ]) = _$PveNodeSelectorState;
 
   factory PveNodeSelectorState.init({required bool onlineValidator}) =>
-      PveNodeSelectorState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..onlineValidator = onlineValidator);
+      PveNodeSelectorState(
+        (b) => b
+          //base
+          ..errorMessage = ''
+          ..isBlank = true
+          ..isLoading = false
+          ..isSuccess = false
+          //class
+          ..onlineValidator = onlineValidator,
+      );
 }

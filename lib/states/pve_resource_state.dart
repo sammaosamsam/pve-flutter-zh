@@ -61,12 +61,14 @@ abstract class PveResourceState
   factory PveResourceState([void Function(PveResourceStateBuilder) updates]) =
       _$PveResourceState;
 
-  factory PveResourceState.init() => PveResourceState((b) => b
-    //base
-    ..errorMessage = ''
-    ..isBlank = true
-    ..isLoading = false
-    ..isSuccess = false
-    //class
-    ..nameFilter = '');
+  factory PveResourceState.init() => PveResourceState(
+    (b) => b
+      //base
+      ..errorMessage = ''
+      ..isBlank = true
+      ..isLoading = false
+      ..isSuccess = false
+      //class
+      ..nameFilter = '',
+  );
 }

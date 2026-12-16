@@ -37,12 +37,14 @@ class PveGuestMigrate extends StatelessWidget {
             ),
             actions: <Widget>[
               PveHelpIconButton(
-                  baseUrl: (Provider.of<PveResourceBloc>(context)
-                          .apiClient
-                          ?.credentials
-                          .apiBaseUrl ??
-                      Uri.parse('https://pve.proxmox.com/')),
-                  docPath: 'chapter-qm.html') // FIXME: '#anchor' is url encoded
+                baseUrl:
+                    (Provider.of<PveResourceBloc>(context)
+                        .apiClient
+                        ?.credentials
+                        .apiBaseUrl ??
+                    Uri.parse('https://pve.proxmox.com/')),
+                docPath: 'chapter-qm.html',
+              ), // FIXME: '#anchor' is url encoded
             ],
           ),
           body: PveMigrateStreamConnector(
@@ -52,45 +54,50 @@ class PveGuestMigrate extends StatelessWidget {
                 Container(
                   color: colorScheme.primary,
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ListTile(
-                          leading: const FaIcon(FontAwesomeIcons.globe),
-                          title: Text(
-                            'Mode',
-                            style: TextStyle(color: colorScheme.onPrimary),
-                          ),
-                          subtitle: Text(
-                            migrateState.mode.name,
-                            style: TextStyle(
-                                color: colorScheme.onPrimary
-                                    .withValues(alpha: 0.66)),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ListTile(
+                        leading: const FaIcon(FontAwesomeIcons.globe),
+                        title: Text(
+                          'Mode',
+                          style: TextStyle(color: colorScheme.onPrimary),
+                        ),
+                        subtitle: Text(
+                          migrateState.mode.name,
+                          style: TextStyle(
+                            color: colorScheme.onPrimary.withValues(
+                              alpha: 0.66,
+                            ),
                           ),
                         ),
-                        ListTile(
-                          leading: const FaIcon(FontAwesomeIcons.mapPin),
-                          title: Text(
-                            'Source',
-                            style: TextStyle(color: colorScheme.onPrimary),
-                          ),
-                          subtitle: Text(
-                            migrateState.nodeID,
-                            style: TextStyle(
-                                color: colorScheme.onPrimary
-                                    .withValues(alpha: 0.66)),
+                      ),
+                      ListTile(
+                        leading: const FaIcon(FontAwesomeIcons.mapPin),
+                        title: Text(
+                          'Source',
+                          style: TextStyle(color: colorScheme.onPrimary),
+                        ),
+                        subtitle: Text(
+                          migrateState.nodeID,
+                          style: TextStyle(
+                            color: colorScheme.onPrimary.withValues(
+                              alpha: 0.66,
+                            ),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: _MigrateTargetSelector(
-                            titleColor: colorScheme.onPrimary,
-                            iconEnabledColor: colorScheme.onPrimary,
-                            nodeSelectorbloc: nodeSelectorbloc,
-                            migrateBloc: migrateBloc,
-                            disabled: migrateState.inProgress,
-                          ),
-                        )
-                      ]),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: _MigrateTargetSelector(
+                          titleColor: colorScheme.onPrimary,
+                          iconEnabledColor: colorScheme.onPrimary,
+                          nodeSelectorbloc: nodeSelectorbloc,
+                          migrateBloc: migrateBloc,
+                          disabled: migrateState.inProgress,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (migrateState.inProgress) const LinearProgressIndicator(),
                 if (migrateState.preconditions != null)
@@ -100,19 +107,16 @@ class PveGuestMigrate extends StatelessWidget {
                         for (var con in migrateState.preconditions!)
                           ListTile(
                             leading: con.severity == PveMigrateSeverity.error
-                                ? Icon(
-                                    Icons.error,
-                                    color: colorScheme.error,
-                                  )
+                                ? Icon(Icons.error, color: colorScheme.error)
                                 : const Icon(
                                     Icons.warning,
                                     color: Colors.orange,
                                   ),
                             title: Text(con.message),
-                          )
+                          ),
                       ],
                     ),
-                  )
+                  ),
               ],
             ),
           ),
@@ -128,15 +132,17 @@ class PveGuestMigrate extends StatelessWidget {
                       : const Text('Start'),
                   icon: migrateState.inProgress
                       ? const Icon(Icons.more_horiz)
-                      : const Icon(Icons.send)),
+                      : const Icon(Icons.send),
+                ),
         );
       },
     );
   }
 
   bool _disableStartButton(PveMigrateState state) {
-    return (state.preconditions
-                ?.any((p) => p.severity == PveMigrateSeverity.error) ??
+    return (state.preconditions?.any(
+              (p) => p.severity == PveMigrateSeverity.error,
+            ) ??
             false) ||
         state.inProgress;
   }
@@ -164,41 +170,44 @@ class _MigrateTargetSelector extends StatelessWidget {
       builder: (context, state) {
         return ListTile(
           leading: const Icon(Icons.fiber_new),
-          title: Text(
-            'Target',
-            style: TextStyle(color: titleColor),
-          ),
+          title: Text('Target', style: TextStyle(color: titleColor)),
           subtitle: DropdownButtonFormField(
             decoration: InputDecoration(
               enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: titleColor)),
+                borderSide: BorderSide(color: titleColor),
+              ),
             ),
             iconEnabledColor: iconEnabledColor,
             items: state.availableNodes
-                .map((item) => DropdownMenuItem(
-                      value: item.nodeName,
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.storage,
-                        ),
-                        trailing:
-                            Icon(Icons.offline_bolt, color: Colors.green[500]),
-                        title: Text(item.nodeName),
-                        subtitle: Text(
-                            'CPU: ${item.renderCpuUsage()}\nMemory: ${item.renderMemoryUsagePercent()}'),
+                .map(
+                  (item) => DropdownMenuItem(
+                    value: item.nodeName,
+                    child: ListTile(
+                      leading: const Icon(Icons.storage),
+                      trailing: Icon(
+                        Icons.offline_bolt,
+                        color: Colors.green[500],
                       ),
-                    ))
+                      title: Text(item.nodeName),
+                      subtitle: Text(
+                        'CPU: ${item.renderCpuUsage()}\nMemory: ${item.renderMemoryUsagePercent()}',
+                      ),
+                    ),
+                  ),
+                )
                 .toList(),
             selectedItemBuilder: (context) =>
                 getSelectedItem(state.availableNodes),
             onChanged: disabled
                 ? null
                 : (String? selectedNode) {
-                    nodeSelectorbloc.events
-                        .add(NodeSelectedEvent(selectedNode));
+                    nodeSelectorbloc.events.add(
+                      NodeSelectedEvent(selectedNode),
+                    );
 
-                    migrateBloc.events
-                        .add(MigrationTargetChanged(selectedNode));
+                    migrateBloc.events.add(
+                      MigrationTargetChanged(selectedNode),
+                    );
                   },
             initialValue: state.selectedNode?.nodeName,
             isExpanded: true,
@@ -212,15 +221,16 @@ class _MigrateTargetSelector extends StatelessWidget {
   List<Widget> getSelectedItem(List<PveNodesModel> nodes) {
     if (nodes.isNotEmpty) {
       return nodes
-          .map((item) => Row(children: [
+          .map(
+            (item) => Row(
+              children: [
                 Text(
                   item.nodeName,
-                  style: TextStyle(
-                    color: titleColor,
-                    fontSize: 14,
-                  ),
-                )
-              ]))
+                  style: TextStyle(color: titleColor, fontSize: 14),
+                ),
+              ],
+            ),
+          )
           .toList();
     }
     return [const Text('')];

@@ -51,14 +51,19 @@ class PveLxcOverviewBloc
     if (event is UpdateLxcStatus) {
       _isUpdating = true;
       try {
-        final status =
-            await apiClient.getLxcStatusCurrent(latestState.nodeID, guestID);
+        final status = await apiClient.getLxcStatusCurrent(
+          latestState.nodeID,
+          guestID,
+        );
         if (status != null) {
           yield latestState.rebuild((b) => b..currentStatus.replace(status));
         }
 
-        final config = await apiClient.getLxcConfig(latestState.nodeID, guestID,
-            current: true);
+        final config = await apiClient.getLxcConfig(
+          latestState.nodeID,
+          guestID,
+          current: true,
+        );
         if (config != null) {
           yield latestState.rebuild((b) => b..config.replace(config));
         }
@@ -73,8 +78,12 @@ class PveLxcOverviewBloc
       var param = <String, String>{};
 
       await apiClient.doResourceAction(
-          latestState.nodeID, guestID, 'lxc', event.action,
-          parameters: param);
+        latestState.nodeID,
+        guestID,
+        'lxc',
+        event.action,
+        parameters: param,
+      );
 
       yield latestState;
     }
@@ -88,9 +97,10 @@ class PveLxcOverviewBloc
       final digest = latestState.config!.digest!;
 
       try {
-        (await apiClient.putRequest('/nodes/$node/lxc/$guestID/config',
-                {event.cField: event.paraValue, 'digest': digest}))
-            .validate(false);
+        (await apiClient.putRequest('/nodes/$node/lxc/$guestID/config', {
+          event.cField: event.paraValue,
+          'digest': digest,
+        })).validate(false);
         events.add(UpdateLxcStatus());
       } on ProxmoxApiException catch (e) {
         yield latestState.rebuild((b) => b..errorMessage = e.message);
@@ -102,9 +112,10 @@ class PveLxcOverviewBloc
       final node = latestState.nodeID;
       final digest = latestState.config!.digest!;
       try {
-        (await apiClient.putRequest('/nodes/$node/lxc/$guestID/config',
-                {'revert': event.cField, 'digest': digest}))
-            .validate(false);
+        (await apiClient.putRequest('/nodes/$node/lxc/$guestID/config', {
+          'revert': event.cField,
+          'digest': digest,
+        })).validate(false);
         events.add(UpdateLxcStatus());
       } on ProxmoxApiException catch (e) {
         yield latestState.rebuild((b) => b..errorMessage = e.message);
@@ -114,12 +125,18 @@ class PveLxcOverviewBloc
   }
 
   Future<List<PveGuestRRDdataModel>> _preProcessRRDdata() async {
-    final rrddata = (await apiClient.getNodeQemuRRDdata(
-            latestState.nodeID, guestID, PveRRDTimeframeType.hour))
-        .map((element) => element.cpu != null
-            ? element.rebuild((e) => e..cpu = e.cpu! * 100)
-            : element)
-        .toList();
+    final rrddata =
+        (await apiClient.getNodeQemuRRDdata(
+              latestState.nodeID,
+              guestID,
+              PveRRDTimeframeType.hour,
+            ))
+            .map(
+              (element) => element.cpu != null
+                  ? element.rebuild((e) => e..cpu = e.cpu! * 100)
+                  : element,
+            )
+            .toList();
     return rrddata;
   }
 }

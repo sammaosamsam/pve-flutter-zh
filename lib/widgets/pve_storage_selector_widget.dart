@@ -22,15 +22,14 @@ class PveStorageSelectorDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final pveStorageSelectorBloc =
         sBloc ?? Provider.of<PveStorageSelectorBloc>(context);
-    return ProxmoxStreamBuilder<PveStorageSelectorBloc,
-        PveStorageSelectorState>(
+    return ProxmoxStreamBuilder<
+      PveStorageSelectorBloc,
+      PveStorageSelectorState
+    >(
       bloc: pveStorageSelectorBloc,
       builder: (BuildContext context, state) {
         return DropdownButtonFormField(
-          decoration: InputDecoration(
-            labelText: labelText,
-            helperText: ' ',
-          ),
+          decoration: InputDecoration(labelText: labelText, helperText: ' '),
           items: <DropdownMenuItem<PveNodesStorageModel>>[
             for (var storage in state.storages)
               DropdownMenuItem(
@@ -45,12 +44,15 @@ class PveStorageSelectorDropdown extends StatelessWidget {
                       color: Theme.of(context).colorScheme.surface,
                     ),
                     child: Center(
-                        child: Text(storage.type.toUpperCase(),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 14,
-                            ))),
+                      child: Text(
+                        storage.type.toUpperCase(),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
                   ),
                   subtitle: ProxmoxCapacityIndicator(
                     usedValue: Renderers.formatSize(storage.usedSpace),
@@ -59,11 +61,12 @@ class PveStorageSelectorDropdown extends StatelessWidget {
                     selected: false,
                   ),
                 ),
-              )
+              ),
           ],
           onChanged: (PveNodesStorageModel? selectedStorage) =>
-              pveStorageSelectorBloc.events
-                  .add(StorageSelectedEvent(storage: selectedStorage)),
+              pveStorageSelectorBloc.events.add(
+                StorageSelectedEvent(storage: selectedStorage),
+              ),
           selectedItemBuilder: (context) =>
               state.storages.map((item) => Text(item.id)).toList(),
           initialValue: state.selected,

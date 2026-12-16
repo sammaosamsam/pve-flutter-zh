@@ -53,31 +53,25 @@ class PveQemuOverview extends StatelessWidget {
         }
       },
       child: ProxmoxStreamBuilder<PveQemuOverviewBloc, PveQemuOverviewState>(
-          bloc: bloc,
-          builder: (context, state) {
-            final status = state.currentStatus;
-            final config = state.config;
-            final rrdData = state.rrdData;
+        bloc: bloc,
+        builder: (context, state) {
+          final status = state.currentStatus;
+          final config = state.config;
+          final rrdData = state.rrdData;
 
-            return Scaffold(
-              appBar: PveAppBar(
-                title: Text(config?.name ?? 'VM $guestID'),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              body: SingleChildScrollView(
-                  child: Column(
+          return Scaffold(
+            appBar: PveAppBar(title: Text(config?.name ?? 'VM $guestID')),
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+            body: SingleChildScrollView(
+              child: Column(
                 children: <Widget>[
                   PveGuestOverviewHeader(
                     background: !(status?.template ?? false)
-                        ? PveGuestHeaderRRDPageView(
-                            rrdData: rrdData,
-                          )
+                        ? PveGuestHeaderRRDPageView(rrdData: rrdData)
                         : const Center(
                             child: Text(
                               "TEMPLATE",
-                              style: TextStyle(
-                                color: Colors.white,
-                              ),
+                              style: TextStyle(color: Colors.white),
                             ),
                           ),
                     width: width,
@@ -94,20 +88,20 @@ class PveQemuOverview extends StatelessWidget {
                     builder: (context, taskState) {
                       if (taskState.tasks.isNotEmpty) {
                         return PveTaskExpansionTile(
-                          headerColor:
-                              Theme.of(context).colorScheme.onSurfaceVariant,
+                          headerColor: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant,
                           task: taskState.tasks.first,
                           showMorePage: Provider<PveTaskLogBloc>(
-                            create: (context) => PveTaskLogBloc(
-                              apiClient: taskBloc.apiClient,
-                              init: PveTaskLogState.init(state.nodeID),
-                            )
-                              ..events.add(
-                                FilterTasksByGuestID(
-                                  guestID: guestID,
-                                ),
-                              )
-                              ..events.add(LoadTasks()),
+                            create: (context) =>
+                                PveTaskLogBloc(
+                                    apiClient: taskBloc.apiClient,
+                                    init: PveTaskLogState.init(state.nodeID),
+                                  )
+                                  ..events.add(
+                                    FilterTasksByGuestID(guestID: guestID),
+                                  )
+                                  ..events.add(LoadTasks()),
                             dispose: (context, bloc) => bloc.dispose(),
                             child: const PveTaskLog(),
                           ),
@@ -125,120 +119,137 @@ class PveQemuOverview extends StatelessWidget {
                         children: <Widget>[
                           if (!(status?.template ?? false))
                             ActionCard.withIcon(
-                                'Power Settings',
-                                Icons.power_settings_new,
-                                () => showPowerMenuBottomSheet(context, bloc)),
+                              'Power Settings',
+                              Icons.power_settings_new,
+                              () => showPowerMenuBottomSheet(context, bloc),
+                            ),
                           if (!(status?.template ?? false))
                             ActionCard.withIcon(
-                                'Console',
-                                Icons.queue_play_next,
-                                () => showConsoleMenuBottomSheet(
-                                      context,
-                                      bloc.apiClient,
-                                      guestID,
-                                      state.nodeID,
-                                      'qemu',
-                                      allowSpice: status?.spice ?? false,
-                                    )),
+                              'Console',
+                              Icons.queue_play_next,
+                              () => showConsoleMenuBottomSheet(
+                                context,
+                                bloc.apiClient,
+                                guestID,
+                                state.nodeID,
+                                'qemu',
+                                allowSpice: status?.spice ?? false,
+                              ),
+                            ),
                           ActionCard.withIcon(
-                              'Options',
-                              Icons.settings,
-                              () => Navigator.of(context)
-                                  .push(_createOptionsRoute(bloc))),
+                            'Options',
+                            Icons.settings,
+                            () =>
+                                Navigator.of(context)
+                                    .push(_createOptionsRoute(bloc)),
+                          ),
                           if (!rBloc.latestState.isStandalone)
                             ActionCard.withFaIcon(
-                                'Migrate',
-                                FontAwesomeIcons.paperPlane,
-                                () => Navigator.of(context).push(
-                                    _createMigrationRoute(guestID, state.nodeID,
-                                        bloc.apiClient))),
-                          ActionCard.withFaIcon(
-                              'Backup',
-                              FontAwesomeIcons.floppyDisk,
+                              'Migrate',
+                              FontAwesomeIcons.paperPlane,
                               () => Navigator.of(context).push(
-                                  _createBackupRoute(
-                                      guestID, state.nodeID, bloc.apiClient))),
+                                _createMigrationRoute(
+                                  guestID,
+                                  state.nodeID,
+                                  bloc.apiClient,
+                                ),
+                              ),
+                            ),
+                          ActionCard.withFaIcon(
+                            'Backup',
+                            FontAwesomeIcons.floppyDisk,
+                            () => Navigator.of(context).push(
+                              _createBackupRoute(
+                                guestID,
+                                state.nodeID,
+                                bloc.apiClient,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                   if (config != null)
                     PveResourceDataCardWidget(
-                        expandable: false,
-                        title: const Text(
-                          'Hardware',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
-                          ),
+                      expandable: false,
+                      title: const Text(
+                        'Hardware',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
                         ),
-                        children: [
-                          ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.memory),
-                            title: Text('${config.memory}'),
-                            subtitle: const Text('Memory'),
-                            dense: true,
+                      ),
+                      children: [
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.memory),
+                          title: Text('${config.memory}'),
+                          subtitle: const Text('Memory'),
+                          dense: true,
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.memory),
+                          title: Text(
+                            '${config.cores} Cores ${config.sockets} Socket',
                           ),
-                          ListTile(
-                            leading: const Icon(Icons.memory),
-                            title: Text(
-                                '${config.cores} Cores ${config.sockets} Socket'),
-                            subtitle: const Text('Processor'),
-                            dense: true,
+                          subtitle: const Text('Processor'),
+                          dense: true,
+                        ),
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.microchip),
+                          title: Text(config.bios?.name ?? 'Default (SeaBIOS)'),
+                          subtitle: const Text('BIOS'),
+                          dense: true,
+                        ),
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.gears),
+                          dense: true,
+                          title: Text(config.machine ?? 'Default (i440fx)'),
+                          subtitle: const Text('Machine Type'),
+                        ),
+                        ListTile(
+                          leading: const FaIcon(FontAwesomeIcons.database),
+                          title: Text(
+                            config.scsihw?.name ?? 'Default (LSI 53C895A)',
                           ),
-                          ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.microchip),
-                            title:
-                                Text(config.bios?.name ?? 'Default (SeaBIOS)'),
-                            subtitle: const Text('BIOS'),
-                            dense: true,
-                          ),
-                          ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.gears),
-                            dense: true,
-                            title: Text(config.machine ?? 'Default (i440fx)'),
-                            subtitle: const Text('Machine Type'),
-                          ),
-                          ListTile(
-                            leading: const FaIcon(FontAwesomeIcons.database),
-                            title: Text(
-                                config.scsihw?.name ?? 'Default (LSI 53C895A)'),
-                            subtitle: const Text('SCSI Controller'),
-                            dense: true,
-                          ),
-                          if (config.ide != null)
-                            for (var ide in config.ide!)
-                              ListTile(
-                                leading:
-                                    const FaIcon(FontAwesomeIcons.compactDisc),
-                                title: Text(ide),
-                                subtitle: const Text('CD/DVD Drive'),
-                                dense: true,
+                          subtitle: const Text('SCSI Controller'),
+                          dense: true,
+                        ),
+                        if (config.ide != null)
+                          for (var ide in config.ide!)
+                            ListTile(
+                              leading: const FaIcon(
+                                FontAwesomeIcons.compactDisc,
                               ),
-                          if (config.scsi != null)
-                            for (var scsi in config.scsi!)
-                              ListTile(
-                                leading:
-                                    const FaIcon(FontAwesomeIcons.hardDrive),
-                                title: Text(scsi),
-                                subtitle: const Text('Hard Disk'),
-                                dense: true,
-                              ),
-                          if (config.net != null)
-                            for (var net in config.net!)
-                              ListTile(
-                                leading:
-                                    const FaIcon(FontAwesomeIcons.ethernet),
-                                dense: true,
-                                subtitle: const Text('Network Device'),
-                                title: Text(net),
-                              )
-                        ]),
-                  SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
+                              title: Text(ide),
+                              subtitle: const Text('CD/DVD Drive'),
+                              dense: true,
+                            ),
+                        if (config.scsi != null)
+                          for (var scsi in config.scsi!)
+                            ListTile(
+                              leading: const FaIcon(FontAwesomeIcons.hardDrive),
+                              title: Text(scsi),
+                              subtitle: const Text('Hard Disk'),
+                              dense: true,
+                            ),
+                        if (config.net != null)
+                          for (var net in config.net!)
+                            ListTile(
+                              leading: const FaIcon(FontAwesomeIcons.ethernet),
+                              dense: true,
+                              subtitle: const Text('Network Device'),
+                              title: Text(net),
+                            ),
+                      ],
+                    ),
+                  SizedBox(height: MediaQuery.of(context).viewPadding.bottom),
                 ],
-              )),
-            );
-          }),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -246,20 +257,12 @@ class PveQemuOverview extends StatelessWidget {
     return PageRouteBuilder(
       pageBuilder: (context, animation, secondaryAnimation) => Provider.value(
         value: bloc,
-        child: PveQemuOptions(
-          guestID: guestID,
-        ),
+        child: PveQemuOptions(guestID: guestID),
       ),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         return ScaleTransition(
-          scale: Tween<double>(
-            begin: 0.0,
-            end: 1.0,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.fastOutSlowIn,
-            ),
+          scale: Tween<double>(begin: 0.0, end: 1.0).animate(
+            CurvedAnimation(parent: animation, curve: Curves.fastOutSlowIn),
           ),
           child: child,
         );
@@ -273,44 +276,38 @@ class PveQemuOverview extends StatelessWidget {
     ProxmoxApiClient client,
   ) {
     return PageRouteBuilder(
-      pageBuilder: (context, animation, secondaryAnimation) =>
-          MultiProvider(providers: [
-        Provider<PveMigrateBloc>(
-          create: (context) => PveMigrateBloc(
+      pageBuilder: (context, animation, secondaryAnimation) => MultiProvider(
+        providers: [
+          Provider<PveMigrateBloc>(
+            create: (context) => PveMigrateBloc(
               guestID: guestID,
               apiClient: client,
-              init: PveMigrateState.init(nodeID, 'qemu'))
-            ..events.add(CheckMigratePreconditions()),
-          dispose: (context, bloc) => bloc.dispose(),
-        ),
-        Provider(
-          create: (context) => PveNodeSelectorBloc(
-            apiClient: client,
-            init: PveNodeSelectorState.init(onlineValidator: true)
-                .rebuild((b) => b..disallowedNodes.replace([nodeID])),
-          )..events.add(LoadNodesEvent()),
-          dispose: (context, PveNodeSelectorBloc bloc) => bloc.dispose(),
-        ),
-        Provider(
-          create: (context) => PveTaskLogViewerBloc(
-            apiClient: client,
-            init: PveTaskLogViewerState.init(
-              nodeID,
-            ),
+              init: PveMigrateState.init(nodeID, 'qemu'),
+            )..events.add(CheckMigratePreconditions()),
+            dispose: (context, bloc) => bloc.dispose(),
           ),
-          dispose: (context, PveTaskLogViewerBloc bloc) => bloc.dispose(),
-        )
-      ], child: const PveGuestMigrate()),
+          Provider(
+            create: (context) => PveNodeSelectorBloc(
+              apiClient: client,
+              init: PveNodeSelectorState.init(onlineValidator: true)
+                  .rebuild((b) => b..disallowedNodes.replace([nodeID])),
+            )..events.add(LoadNodesEvent()),
+            dispose: (context, PveNodeSelectorBloc bloc) => bloc.dispose(),
+          ),
+          Provider(
+            create: (context) => PveTaskLogViewerBloc(
+              apiClient: client,
+              init: PveTaskLogViewerState.init(nodeID),
+            ),
+            dispose: (context, PveTaskLogViewerBloc bloc) => bloc.dispose(),
+          ),
+        ],
+        child: const PveGuestMigrate(),
+      ),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         return ScaleTransition(
-          scale: Tween<double>(
-            begin: 0.0,
-            end: 1.0,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.fastOutSlowIn,
-            ),
+          scale: Tween<double>(begin: 0.0, end: 1.0).animate(
+            CurvedAnimation(parent: animation, curve: Curves.fastOutSlowIn),
           ),
           child: child,
         );
@@ -325,43 +322,46 @@ class PveQemuOverview extends StatelessWidget {
   ) {
     return MaterialPageRoute(
       builder: (context) => MultiProvider(
-          providers: [
-            Provider(
-              create: (context) => PveStorageSelectorBloc(
-                apiClient: client,
-                init: PveStorageSelectorState.init(nodeID: nodeID)
-                    .rebuild((b) => b
-                      ..content = PveStorageContentType.backup
-                      ..filterActive = true),
-              )..events.add(LoadStoragesEvent()),
-              dispose: (context, PveStorageSelectorBloc bloc) => bloc.dispose(),
-            ),
-            Provider(
-              create: (context) => PveFileSelectorBloc(
-                apiClient: client,
-                init: PveFileSelectorState.init(nodeID: nodeID).rebuild((b) => b
+        providers: [
+          Provider(
+            create: (context) => PveStorageSelectorBloc(
+              apiClient: client,
+              init: PveStorageSelectorState.init(nodeID: nodeID).rebuild(
+                (b) => b
+                  ..content = PveStorageContentType.backup
+                  ..filterActive = true,
+              ),
+            )..events.add(LoadStoragesEvent()),
+            dispose: (context, PveStorageSelectorBloc bloc) => bloc.dispose(),
+          ),
+          Provider(
+            create: (context) => PveFileSelectorBloc(
+              apiClient: client,
+              init: PveFileSelectorState.init(nodeID: nodeID).rebuild(
+                (b) => b
                   ..guestID = int.parse(guestID)
-                  ..fileType = PveStorageContentType.backup),
-              )..events.add(LoadStorageContent()),
-              dispose: (context, PveFileSelectorBloc bloc) => bloc.dispose(),
-            )
-          ],
-          child: PveGuestBackupWidget(
-            guestID: guestID,
-          )),
+                  ..fileType = PveStorageContentType.backup,
+              ),
+            )..events.add(LoadStorageContent()),
+            dispose: (context, PveFileSelectorBloc bloc) => bloc.dispose(),
+          ),
+        ],
+        child: PveGuestBackupWidget(guestID: guestID),
+      ),
     );
   }
 
   Future<T?> showPowerMenuBottomSheet<T>(
-      BuildContext context, PveQemuOverviewBloc qemuBloc) async {
+    BuildContext context,
+    PveQemuOverviewBloc qemuBloc,
+  ) async {
     return showModalBottomSheet(
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(10))),
-      context: context,
-      builder: (context) => Provider.value(
-        value: qemuBloc,
-        child: const PveQemuPowerSettings(),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
+      context: context,
+      builder: (context) =>
+          Provider.value(value: qemuBloc, child: const PveQemuPowerSettings()),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'dart:math';
 
 class Dot extends StatelessWidget {
@@ -36,15 +37,14 @@ class Dot extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  blurRadius: shadowBlurRadius!,
-                  spreadRadius: shadowSpreadRadius!,
-                  offset: const Offset(0.0, 0.0))
+                color: Colors.white.withValues(alpha: 0.72),
+                blurRadius: shadowBlurRadius!,
+                spreadRadius: shadowSpreadRadius!,
+                offset: const Offset(0.0, 0.0),
+              ),
             ],
           ),
-          child: GestureDetector(
-            onTap: () => onTap!(index),
-          ),
+          child: GestureDetector(onTap: () => onTap!(index)),
         ),
       ),
     );
@@ -100,10 +100,8 @@ class DotIndicator extends AnimatedWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: List<Widget>.generate(
-          itemCount!,
-          _buildDot,
-        ));
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List<Widget>.generate(itemCount!, _buildDot),
+    );
   }
 }

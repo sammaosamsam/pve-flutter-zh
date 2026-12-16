@@ -16,6 +16,7 @@ import 'package:pve_flutter_frontend/widgets/pve_action_card_widget.dart';
 import 'package:pve_flutter_frontend/widgets/pve_resource_data_card_widget.dart';
 import 'package:pve_flutter_frontend/widgets/pve_rrd_chart_widget.dart';
 import 'package:pve_flutter_frontend/widgets/pve_task_log_expansiontile_widget.dart';
+
 import 'dart:math';
 
 import 'package:pve_flutter_frontend/widgets/pve_task_log_widget.dart';
@@ -48,8 +49,8 @@ class PveNodeOverview extends StatelessWidget {
       builder: (context, state) {
         final status = state.status;
         final rrd = state.rrdData.where((e) => e.time != null);
-        final fgColor =
-            Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.75);
+        final fgColor = Theme.of(context).colorScheme.onPrimary
+            .withValues(alpha: 0.75);
         return Scaffold(
           appBar: PveAppBar(
             title: Text(
@@ -92,10 +93,14 @@ class PveNodeOverview extends StatelessWidget {
                                     title:
                                         'CPU (${state.status?.cpuinfo.cpus ?? '-'})',
                                     subtitle: lastCpuText,
-                                    data: rrd.where((e) => e.cpu != null).map(
-                                        (e) => Point(
+                                    data: rrd
+                                        .where((e) => e.cpu != null)
+                                        .map(
+                                          (e) => Point(
                                             e.time!.millisecondsSinceEpoch,
-                                            (e.cpu ?? 0) * 100.0)),
+                                            (e.cpu ?? 0) * 100.0,
+                                          ),
+                                        ),
                                     icon: Icon(Icons.memory, color: fgColor),
                                     bottomRight: pageIndicator,
                                     dataRenderer: (data) =>
@@ -107,12 +112,18 @@ class PveNodeOverview extends StatelessWidget {
                                   child: PveRRDChart(
                                     title: 'Memory',
                                     subtitle: Renderers.formatSize(
-                                        rrd.last.memused ?? 0),
-                                    data: rrd.map((e) => Point(
+                                      rrd.last.memused ?? 0,
+                                    ),
+                                    data: rrd.map(
+                                      (e) => Point(
                                         e.time!.millisecondsSinceEpoch,
-                                        e.memused ?? 0)),
-                                    icon: FaIcon(FontAwesomeIcons.memory,
-                                        color: fgColor),
+                                        e.memused ?? 0,
+                                      ),
+                                    ),
+                                    icon: FaIcon(
+                                      FontAwesomeIcons.memory,
+                                      color: fgColor,
+                                    ),
                                     bottomRight: pageIndicator,
                                     dataRenderer: (data) =>
                                         Renderers.formatSize(data),
@@ -124,10 +135,13 @@ class PveNodeOverview extends StatelessWidget {
                                     title: 'I/O wait',
                                     subtitle:
                                         rrd.last.iowait?.toStringAsFixed(2) ??
-                                            '0',
-                                    data: rrd.map((e) => Point(
+                                        '0',
+                                    data: rrd.map(
+                                      (e) => Point(
                                         e.time!.millisecondsSinceEpoch,
-                                        e.iowait ?? 0)),
+                                        e.iowait ?? 0,
+                                      ),
+                                    ),
                                     icon: Icon(Icons.timer, color: fgColor),
                                     bottomRight: pageIndicator,
                                     dataRenderer: (data) =>
@@ -140,12 +154,17 @@ class PveNodeOverview extends StatelessWidget {
                                     title: 'Load',
                                     subtitle:
                                         rrd.last.loadavg?.toStringAsFixed(2) ??
-                                            '0',
-                                    data: rrd.map((e) => Point(
+                                        '0',
+                                    data: rrd.map(
+                                      (e) => Point(
                                         e.time!.millisecondsSinceEpoch,
-                                        e.loadavg ?? 0)),
-                                    icon:
-                                        Icon(Icons.show_chart, color: fgColor),
+                                        e.loadavg ?? 0,
+                                      ),
+                                    ),
+                                    icon: Icon(
+                                      Icons.show_chart,
+                                      color: fgColor,
+                                    ),
                                     bottomRight: pageIndicator,
                                     dataRenderer: (data) =>
                                         data.toStringAsFixed(2),
@@ -203,7 +222,12 @@ class PveNodeOverview extends StatelessWidget {
                           ),
                           title: 'Console',
                           onTap: () => showConsoleMenuBottomSheet(
-                              context, nBloc.apiClient, null, nodeID, 'node'),
+                            context,
+                            nBloc.apiClient,
+                            null,
+                            nodeID,
+                            'node',
+                          ),
                         ),
                       ],
                     ),
@@ -214,13 +238,13 @@ class PveNodeOverview extends StatelessWidget {
                   showTitleTrailing: true,
                   title: const Text(
                     'Summary',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                  ),
+                  titleTrailing: Text(
+                    Renderers.renderDuration(
+                      Duration(seconds: status?.uptime ?? 0),
                     ),
                   ),
-                  titleTrailing: Text(Renderers.renderDuration(
-                      Duration(seconds: status?.uptime ?? 0))),
                   subtitle: Text(status?.pveversion ?? ''),
                   children: [
                     ListTile(
@@ -232,9 +256,11 @@ class PveNodeOverview extends StatelessWidget {
                       ListTile(
                         dense: true,
                         title: Text(
-                            '${status!.cpuinfo.cpus} x ${status.cpuinfo.model}'),
+                          '${status!.cpuinfo.cpus} x ${status.cpuinfo.model}',
+                        ),
                         subtitle: Text(
-                            'CPU Information (Socket: ${status.cpuinfo.sockets})'),
+                          'CPU Information (Socket: ${status.cpuinfo.sockets})',
+                        ),
                       ),
                     if (status?.ksm.shared ?? false)
                       CheckboxListTile(
@@ -244,10 +270,7 @@ class PveNodeOverview extends StatelessWidget {
                         onChanged: null,
                       ),
                     if (status?.rootfs != null) ...[
-                      const Divider(
-                        indent: 10,
-                        endIndent: 10,
-                      ),
+                      const Divider(indent: 10, endIndent: 10),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: ListTile(
@@ -257,10 +280,12 @@ class PveNodeOverview extends StatelessWidget {
                               FontAwesomeIcons.solidHardDrive,
                               color: Colors.blueGrey[300],
                             ),
-                            usedValue:
-                                Renderers.formatSize(status!.rootfs.used),
-                            totalValue:
-                                Renderers.formatSize(status.rootfs.total),
+                            usedValue: Renderers.formatSize(
+                              status!.rootfs.used,
+                            ),
+                            totalValue: Renderers.formatSize(
+                              status.rootfs.total,
+                            ),
                             usedPercent: status.rootfs.total > 0
                                 ? (status.rootfs.used) / (status.rootfs.total)
                                 : 0.0,
@@ -276,10 +301,7 @@ class PveNodeOverview extends StatelessWidget {
                   titleTrailing: const Icon(Icons.warning),
                   title: const Text(
                     'Services',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,19 +312,22 @@ class PveNodeOverview extends StatelessWidget {
                       const Divider(),
                     ],
                   ),
-                  children: state.services
-                      .map(
-                        (s) => ListTile(
-                          dense: true,
-                          title: Text(s.name),
-                          subtitle: Text(s.desc),
-                          trailing: getServiceStateIcon(context, s),
+                  children:
+                      state.services
+                          .map(
+                            (s) => ListTile(
+                              dense: true,
+                              title: Text(s.name),
+                              subtitle: Text(s.desc),
+                              trailing: getServiceStateIcon(context, s),
+                            ),
+                          )
+                          .toList()
+                        ..sort(
+                          (a, b) => (a.title as Text).data!.compareTo(
+                            (b.title as Text).data!,
+                          ),
                         ),
-                      )
-                      .toList()
-                    ..sort((a, b) => (a.title as Text)
-                        .data!
-                        .compareTo((b.title as Text).data!)),
                 ),
                 PveResourceDataCardWidget(
                   expandable: !state.updatesQueryPermissionFailure,
@@ -310,10 +335,7 @@ class PveNodeOverview extends StatelessWidget {
                   titleTrailing: const Icon(Icons.info_outline),
                   title: const Text(
                     'Updates',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,122 +347,127 @@ class PveNodeOverview extends StatelessWidget {
                         const Text('No updates available'),
                       if (state.updates.isNotEmpty)
                         Text(
-                            '${state.updates.length} packages are ready to update'),
+                          '${state.updates.length} packages are ready to update',
+                        ),
                       if (!state.updatesQueryPermissionFailure) const Divider(),
                     ],
                   ),
-                  children: state.updates
-                      .map(
-                        (s) => ListTile(
-                          dense: true,
-                          title: Text(s.title),
-                          subtitle: Text(
-                              '${s.package}: ${s.oldVersion ?? ''} -> ${s.version}'),
-                          trailing: IconButton(
-                            icon: const Icon(
-                              Icons.info,
-                            ),
-                            onPressed: () => showDialog(
-                              context: context,
-                              builder: (context) => SimpleDialog(
-                                title: const Text('Description'),
-                                contentPadding: const EdgeInsets.all(24),
-                                children: <Widget>[
-                                  Text(
-                                    s.description ?? '',
-                                    style: const TextStyle(fontSize: 12),
-                                  )
-                                ],
+                  children:
+                      state.updates
+                          .map(
+                            (s) => ListTile(
+                              dense: true,
+                              title: Text(s.title),
+                              subtitle: Text(
+                                '${s.package}: ${s.oldVersion ?? ''} -> ${s.version}',
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.info),
+                                onPressed: () => showDialog(
+                                  context: context,
+                                  builder: (context) => SimpleDialog(
+                                    title: const Text('Description'),
+                                    contentPadding: const EdgeInsets.all(24),
+                                    children: <Widget>[
+                                      Text(
+                                        s.description ?? '',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
+                          )
+                          .toList()
+                        ..sort(
+                          (a, b) => (a.title as Text).data!.compareTo(
+                            (b.title as Text).data!,
                           ),
                         ),
-                      )
-                      .toList()
-                    ..sort((a, b) => (a.title as Text)
-                        .data!
-                        .compareTo((b.title as Text).data!)),
                 ),
                 PveResourceDataCardWidget(
                   expandable: false,
                   title: const Text(
                     'Disks',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   showTitleTrailing: !state.allDisksHealthy,
                   titleTrailing: const Icon(Icons.warning),
                   subtitle: state.allDisksHealthy
                       ? const Text('No health issues')
                       : const Text('Check disks, health error indicated!'),
-                  children: state.disks
-                      .map(
-                        (d) => ListTile(
-                          dense: true,
-                          leading: FaIcon(FontAwesomeIcons.solidHardDrive,
-                              color: state.isDiskHealthy(d)
-                                  ? Colors.grey
-                                  : Colors.red),
-                          title: Text(
-                              '${(d.type ?? 'unknown').toUpperCase()}: ${d.devPath ?? '-'}'),
-                          subtitle: Text(
-                              'Usage: ${d.used ?? '-'} ${Renderers.formatSize(d.size ?? 0)}'),
-                          trailing: IconButton(
-                            icon: const Icon(
-                              Icons.info,
-                            ),
-                            onPressed: () => showDialog(
-                              context: context,
-                              builder: (context) => SimpleDialog(
-                                title: const Text('Details'),
-                                contentPadding: const EdgeInsets.all(24),
-                                children: <Widget>[
-                                  ListTile(
-                                    title: const Text("Device"),
-                                    subtitle: Text(d.devPath ?? '-'),
+                  children:
+                      state.disks
+                          .map(
+                            (d) => ListTile(
+                              dense: true,
+                              leading: FaIcon(
+                                FontAwesomeIcons.solidHardDrive,
+                                color: state.isDiskHealthy(d)
+                                    ? Colors.grey
+                                    : Colors.red,
+                              ),
+                              title: Text(
+                                '${(d.type ?? 'unknown').toUpperCase()}: ${d.devPath ?? '-'}',
+                              ),
+                              subtitle: Text(
+                                'Usage: ${d.used ?? '-'} ${Renderers.formatSize(d.size ?? 0)}',
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.info),
+                                onPressed: () => showDialog(
+                                  context: context,
+                                  builder: (context) => SimpleDialog(
+                                    title: const Text('Details'),
+                                    contentPadding: const EdgeInsets.all(24),
+                                    children: <Widget>[
+                                      ListTile(
+                                        title: const Text("Device"),
+                                        subtitle: Text(d.devPath ?? '-'),
+                                      ),
+                                      ListTile(
+                                        title: const Text("Type"),
+                                        subtitle: Text(d.type ?? 'unknown'),
+                                      ),
+                                      ListTile(
+                                        title: const Text("Usage"),
+                                        subtitle: Text(d.used ?? '-'),
+                                      ),
+                                      ListTile(
+                                        title: const Text("GPT"),
+                                        subtitle: Text(d.gpt.toString()),
+                                      ),
+                                      ListTile(
+                                        title: const Text("Model"),
+                                        subtitle: Text(d.model ?? '-'),
+                                      ),
+                                      ListTile(
+                                        title: const Text("Serial"),
+                                        subtitle: Text(d.serial ?? '-'),
+                                      ),
+                                      ListTile(
+                                        title: const Text("S.M.A.R.T"),
+                                        subtitle: Text(d.health ?? 'UNKNOWN'),
+                                      ),
+                                      ListTile(
+                                        title: const Text("Wearout"),
+                                        subtitle: Text(d.wearoutPercentage),
+                                      ),
+                                    ],
                                   ),
-                                  ListTile(
-                                    title: const Text("Type"),
-                                    subtitle: Text(d.type ?? 'unknown'),
-                                  ),
-                                  ListTile(
-                                    title: const Text("Usage"),
-                                    subtitle: Text(d.used ?? '-'),
-                                  ),
-                                  ListTile(
-                                    title: const Text("GPT"),
-                                    subtitle: Text(d.gpt.toString()),
-                                  ),
-                                  ListTile(
-                                    title: const Text("Model"),
-                                    subtitle: Text(d.model ?? '-'),
-                                  ),
-                                  ListTile(
-                                    title: const Text("Serial"),
-                                    subtitle: Text(d.serial ?? '-'),
-                                  ),
-                                  ListTile(
-                                    title: const Text("S.M.A.R.T"),
-                                    subtitle: Text(d.health ?? 'UNKNOWN'),
-                                  ),
-                                  ListTile(
-                                    title: const Text("Wearout"),
-                                    subtitle: Text(d.wearoutPercentage),
-                                  )
-                                ],
+                                ),
                               ),
                             ),
+                          )
+                          .toList()
+                        ..sort(
+                          (a, b) => (a.title as Text).data!.compareTo(
+                            (b.title as Text).data!,
                           ),
                         ),
-                      )
-                      .toList()
-                    ..sort((a, b) => (a.title as Text)
-                        .data!
-                        .compareTo((b.title as Text).data!)),
                 ),
-                SizedBox(height: MediaQuery.of(context).viewPadding.bottom)
+                SizedBox(height: MediaQuery.of(context).viewPadding.bottom),
               ],
             ),
           ),
@@ -450,15 +477,16 @@ class PveNodeOverview extends StatelessWidget {
   }
 
   Future<T?> showPowerMenuBottomSheet<T>(
-      BuildContext context, PveNodeOverviewBloc nodeBloc) async {
+    BuildContext context,
+    PveNodeOverviewBloc nodeBloc,
+  ) async {
     return showModalBottomSheet(
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(10))),
-      context: context,
-      builder: (context) => Provider.value(
-        value: nodeBloc,
-        child: const PveNodePowerSettings(),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
+      context: context,
+      builder: (context) =>
+          Provider.value(value: nodeBloc, child: const PveNodePowerSettings()),
     );
   }
 }

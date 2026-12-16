@@ -64,11 +64,8 @@ class PveResourceDataCardWidget extends StatelessWidget {
                     ),
                     subtitle: subtitle,
                   ),
-                  const Divider(
-                    indent: 10,
-                    endIndent: 10,
-                  ),
-                  ...children
+                  const Divider(indent: 10, endIndent: 10),
+                  ...children,
                 ],
               );
             },

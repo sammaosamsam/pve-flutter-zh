@@ -13,8 +13,9 @@ import 'package:crypto/crypto.dart';
 import 'package:pve_flutter_frontend/widgets/pve_app_bar.dart';
 
 class PveConsoleMenu extends StatelessWidget {
-  static const platform =
-      MethodChannel('com.proxmox.app.pve_flutter_frontend/filesharing');
+  static const platform = MethodChannel(
+    'com.proxmox.app.pve_flutter_frontend/filesharing',
+  );
   final ProxmoxApiClient apiClient;
   final String? guestID;
   final bool? allowSpice;
@@ -35,8 +36,9 @@ class PveConsoleMenu extends StatelessWidget {
     final isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
     return SingleChildScrollView(
       child: Container(
-        constraints:
-            BoxConstraints(minHeight: MediaQuery.of(context).size.height / 3),
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.of(context).size.height / 3,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -46,8 +48,9 @@ class PveConsoleMenu extends StatelessWidget {
                   "SPICE",
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle:
-                    const Text("Open SPICE connection file with external App"),
+                subtitle: const Text(
+                  "Open SPICE connection file with external App",
+                ),
                 onTap: () async {
                   final tempDir = await getTemporaryDirectory();
 
@@ -79,8 +82,11 @@ class PveConsoleMenu extends StatelessWidget {
                   }
                   if (data == null) {
                     if (context.mounted) {
-                      showTextDialog(context, 'Empty reply from SPICE API',
-                          'Ensure you have "${type == 'node' ? 'Sys' : 'VM'}.Console" permissions.');
+                      showTextDialog(
+                        context,
+                        'Empty reply from SPICE API',
+                        'Ensure you have "${type == 'node' ? 'Sys' : 'VM'}.Console" permissions.',
+                      );
                     }
                     return;
                   }
@@ -89,13 +95,16 @@ class PveConsoleMenu extends StatelessWidget {
                   try {
                     await platform.invokeMethod('shareFile', {
                       'path': filePath,
-                      'type': 'application/x-virt-viewer'
+                      'type': 'application/x-virt-viewer',
                     });
                   } on PlatformException catch (e, s) {
                     if (!context.mounted) return;
                     if (e.code.contains('ActivityNotFoundException')) {
-                      showTextDialog(context, 'SPICE client required',
-                          'A Spice client-app is required.');
+                      showTextDialog(
+                        context,
+                        'SPICE client required',
+                        'A Spice client-app is required.',
+                      );
                     } else {
                       debugPrint("$e $s");
                       if (e.message != null) {
@@ -106,8 +115,9 @@ class PveConsoleMenu extends StatelessWidget {
                             content: Text(e.message!),
                             actions: [
                               TextButton(
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: const Text('Close'))
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Close'),
+                              ),
                             ],
                           ),
                         );
@@ -138,10 +148,7 @@ class PveConsoleMenu extends StatelessWidget {
     await Navigator.push(context, _createHTMLConsoleRoute());
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.edgeToEdge,
-      overlays: [
-        SystemUiOverlay.top,
-        SystemUiOverlay.bottom,
-      ],
+      overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom],
     );
   }
 
@@ -153,8 +160,9 @@ class PveConsoleMenu extends StatelessWidget {
         content: Text(content),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'))
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );
@@ -165,8 +173,10 @@ class PveConsoleMenu extends StatelessWidget {
 
     data.forEach((key, value) {
       if (key == 'proxy' && type != 'node') {
-        final proxy = apiClient.credentials.apiBaseUrl
-            .replace(port: 3128, scheme: 'http');
+        final proxy = apiClient.credentials.apiBaseUrl.replace(
+          port: 3128,
+          scheme: 'http',
+        );
         vvFileContent += '$key=$proxy\n';
       } else {
         vvFileContent += '$key=$value\n';
@@ -284,18 +294,23 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
               if (!trust) {
                 // format hash to '01:23:...' format
                 String? formattedHash = hash?.toUpperCase().replaceAllMapped(
-                    RegExp(r"[a-zA-Z0-9]{2}"), (match) => "${match.group(0)}:");
+                  RegExp(r"[a-zA-Z0-9]{2}"),
+                  (match) => "${match.group(0)}:",
+                );
                 if (formattedHash != null && formattedHash.isNotEmpty) {
                   formattedHash = formattedHash.substring(
-                      0, formattedHash.length - 1); // remove last ':'
+                    0,
+                    formattedHash.length - 1,
+                  ); // remove last ':'
                 }
 
                 if (context.mounted) {
                   trust = await showTLSWarning(
-                      context,
-                      sslError ?? 'An unknown TLS error has occurred',
-                      issuedTo ?? 'unknown',
-                      formattedHash ?? 'unknown');
+                    context,
+                    sslError ?? 'An unknown TLS error has occurred',
+                    issuedTo ?? 'unknown',
+                    formattedHash ?? 'unknown',
+                  );
                 }
               }
 
@@ -314,7 +329,8 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
             onWebViewCreated: (controller) {
               webViewController = controller;
               controller.loadUrl(
-                  urlRequest: URLRequest(url: WebUri(_consoleUrl)));
+                urlRequest: URLRequest(url: WebUri(_consoleUrl)),
+              );
             },
           );
         },
@@ -322,8 +338,12 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
     );
   }
 
-  Future<bool> showTLSWarning(BuildContext context, String sslError,
-      String issuedTo, String hash) async {
+  Future<bool> showTLSWarning(
+    BuildContext context,
+    String sslError,
+    String issuedTo,
+    String hash,
+  ) async {
     return await showDialog<bool>(
           context: context,
           barrierDismissible: false,
@@ -332,45 +352,46 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
               // prevent back button from canceling this callback
               canPop: false,
               child: AlertDialog(
-                  title: const Text('A TLS error has occurred:'),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ListTile(
-                          title: const Text('Error Message:'),
-                          subtitle: Text(sslError),
-                        ),
-                        const ListTile(
-                          title: Text('Certificate Information:'),
-                        ),
-                        ListTile(
-                          title: const Text('Issued to:'),
-                          subtitle: Text(issuedTo),
-                        ),
-                        ListTile(
-                          title: const Text('Fingerprint:'),
-                          subtitle: Text(hash),
-                        ),
-                        const Text(''), // spacer
-                        const Text('Do you want to continue?'),
-                      ],
-                    ),
+                title: const Text('A TLS error has occurred:'),
+                content: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        title: const Text('Error Message:'),
+                        subtitle: Text(sslError),
+                      ),
+                      const ListTile(title: Text('Certificate Information:')),
+                      ListTile(
+                        title: const Text('Issued to:'),
+                        subtitle: Text(issuedTo),
+                      ),
+                      ListTile(
+                        title: const Text('Fingerprint:'),
+                        subtitle: Text(hash),
+                      ),
+                      const Text(''), // spacer
+                      const Text('Do you want to continue?'),
+                    ],
                   ),
-                  actions: <Widget>[
-                    TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop(false);
-                          Navigator.of(context).pop();
-                        },
-                        child: const Text('No')),
-                    TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop(true);
-                        },
-                        child: const Text('Yes'))
-                  ]),
+                ),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(false);
+                      Navigator.of(context).pop();
+                    },
+                    child: const Text('No'),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(true);
+                    },
+                    child: const Text('Yes'),
+                  ),
+                ],
+              ),
             );
           },
         ) ??

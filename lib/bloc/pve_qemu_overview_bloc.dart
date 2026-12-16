@@ -48,17 +48,23 @@ class PveQemuOverviewBloc
 
   @override
   Stream<PveQemuOverviewState> processEvents(
-      PveQemuOverviewEvent event) async* {
+    PveQemuOverviewEvent event,
+  ) async* {
     if (event is UpdateQemuStatus) {
       _isUpdating = true;
       try {
-        final status =
-            await apiClient.getQemuStatusCurrent(latestState.nodeID, guestID);
+        final status = await apiClient.getQemuStatusCurrent(
+          latestState.nodeID,
+          guestID,
+        );
         if (status != null) {
           yield latestState.rebuild((b) => b..currentStatus.replace(status));
         }
-        final config = await apiClient
-            .getQemuConfig(latestState.nodeID, guestID, current: true);
+        final config = await apiClient.getQemuConfig(
+          latestState.nodeID,
+          guestID,
+          current: true,
+        );
         if (config != null) {
           yield latestState.rebuild((b) => b..config.replace(config));
         }
@@ -72,13 +78,21 @@ class PveQemuOverviewBloc
       var param = <String, String>{};
       if (event.action == PveClusterResourceAction.hibernate) {
         param['todisk'] = '1';
-        await apiClient.doResourceAction(latestState.nodeID, guestID, 'qemu',
-            PveClusterResourceAction.suspend,
-            parameters: param);
+        await apiClient.doResourceAction(
+          latestState.nodeID,
+          guestID,
+          'qemu',
+          PveClusterResourceAction.suspend,
+          parameters: param,
+        );
       } else {
         await apiClient.doResourceAction(
-            latestState.nodeID, guestID, 'qemu', event.action,
-            parameters: param);
+          latestState.nodeID,
+          guestID,
+          'qemu',
+          event.action,
+          parameters: param,
+        );
       }
       yield latestState;
     }
@@ -93,9 +107,10 @@ class PveQemuOverviewBloc
       final digest = latestState.config!.digest!;
 
       try {
-        (await apiClient.putRequest('/nodes/$node/qemu/$guestID/config',
-                {event.cField: event.paraValue, 'digest': digest}))
-            .validate(false);
+        (await apiClient.putRequest('/nodes/$node/qemu/$guestID/config', {
+          event.cField: event.paraValue,
+          'digest': digest,
+        })).validate(false);
         events.add(UpdateQemuStatus());
       } on ProxmoxApiException catch (e) {
         yield latestState.rebuild((b) => b..errorMessage = e.message);
@@ -107,9 +122,10 @@ class PveQemuOverviewBloc
       final node = latestState.nodeID;
       final digest = latestState.config!.digest!;
       try {
-        (await apiClient.putRequest('/nodes/$node/qemu/$guestID/config',
-                {'revert': event.cField, 'digest': digest}))
-            .validate(false);
+        (await apiClient.putRequest('/nodes/$node/qemu/$guestID/config', {
+          'revert': event.cField,
+          'digest': digest,
+        })).validate(false);
         events.add(UpdateQemuStatus());
       } on ProxmoxApiException catch (e) {
         yield latestState.rebuild((b) => b..errorMessage = e.message);
@@ -119,12 +135,18 @@ class PveQemuOverviewBloc
   }
 
   Future<List<PveGuestRRDdataModel>> _preProcessRRDdata() async {
-    final rrddata = (await apiClient.getNodeQemuRRDdata(
-            latestState.nodeID, guestID, PveRRDTimeframeType.hour))
-        .map((element) => element.cpu != null
-            ? element.rebuild((e) => e..cpu = e.cpu! * 100)
-            : element)
-        .toList();
+    final rrddata =
+        (await apiClient.getNodeQemuRRDdata(
+              latestState.nodeID,
+              guestID,
+              PveRRDTimeframeType.hour,
+            ))
+            .map(
+              (element) => element.cpu != null
+                  ? element.rebuild((e) => e..cpu = e.cpu! * 100)
+                  : element,
+            )
+            .toList();
     return rrddata;
   }
 }

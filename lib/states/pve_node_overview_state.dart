@@ -19,28 +19,29 @@ abstract class PveNodeOverviewState
   bool get standalone;
 
   bool get allServicesRunning => !services.any((s) {
-        if (s.name == 'corosync' && standalone) return false;
-        // TODO: only one NTP provider will be active
-        return (s.state != 'running' &&
-            !(s.unitState == 'masked' || s.unitState == 'not-found'));
-      });
+    if (s.name == 'corosync' && standalone) return false;
+    // TODO: only one NTP provider will be active
+    return (s.state != 'running' &&
+        !(s.unitState == 'masked' || s.unitState == 'not-found'));
+  });
   bool get allDisksHealthy => !disks.any((s) => !isDiskHealthy(s));
 
   PveNodeOverviewState._();
 
-  factory PveNodeOverviewState(
-          [void Function(PveNodeOverviewStateBuilder) updates]) =
-      _$PveNodeOverviewState;
-  factory PveNodeOverviewState.init(bool standalone) =>
-      PveNodeOverviewState((b) => b
-        //base
-        ..errorMessage = ''
-        ..isBlank = true
-        ..isLoading = false
-        ..isSuccess = false
-        //class
-        ..standalone = standalone
-        ..updatesQueryPermissionFailure = false);
+  factory PveNodeOverviewState([
+    void Function(PveNodeOverviewStateBuilder) updates,
+  ]) = _$PveNodeOverviewState;
+  factory PveNodeOverviewState.init(bool standalone) => PveNodeOverviewState(
+    (b) => b
+      //base
+      ..errorMessage = ''
+      ..isBlank = true
+      ..isLoading = false
+      ..isSuccess = false
+      //class
+      ..standalone = standalone
+      ..updatesQueryPermissionFailure = false,
+  );
 
   bool isDiskHealthy(PveNodesDisksListModel disk) {
     return ['OK', 'PASSED'].contains(disk.health);
