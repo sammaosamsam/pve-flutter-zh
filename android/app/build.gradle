@@ -29,12 +29,9 @@ if (keystorePropertiesFile.exists()) {
 }
 
 def getSecretFromCommand(String command) {
-    def stdout = new ByteArrayOutputStream()
-    exec {
+    providers.exec {
         commandLine 'sh', '-c', command
-        standardOutput = stdout
-    }
-    stdout.toString().trim()
+    }.standardOutput.asText.get().trim()
 }
 
 
@@ -80,11 +77,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '17'
-    }
     lint {
         disable 'InvalidPackage'
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

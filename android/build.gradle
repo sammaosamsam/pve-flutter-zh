@@ -5,12 +5,39 @@ allprojects {
     }
 }
 
-rootProject.buildDir = '../build'
+def newBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
+rootProject.layout.buildDirectory.value(newBuildDir)
+
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    def newSubprojectBuildDir = newBuildDir.dir(project.name)
+    project.layout.buildDirectory.value(newSubprojectBuildDir)
+}
+subprojects {
     project.evaluationDependsOn(':app')
 }
 
+subprojects {
+    if (project.name == 'biometric_storage') {
+        project.afterEvaluate {
+            // biometric_storage 5.0.1 pins kotlin { jvmToolchain(17) } and compileSdk 31,
+            // which fail without JDK 17 installed and under AGP 9 AAR metadata checks.
+            project.android.compileSdk = 36
+            project.java.toolchain.languageVersion.set(
+                JavaLanguageVersion.of(JavaVersion.current().majorVersion)
+            )
+            project.android.compileOptions {
+                sourceCompatibility JavaVersion.VERSION_17
+                targetCompatibility JavaVersion.VERSION_17
+            }
+            project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                compilerOptions {
+                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                }
+            }
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
