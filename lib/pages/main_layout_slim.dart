@@ -11,6 +11,7 @@ import 'package:pve_flutter_frontend/bloc/pve_cluster_status_bloc.dart';
 import 'package:pve_flutter_frontend/bloc/pve_file_selector_bloc.dart';
 import 'package:pve_flutter_frontend/bloc/pve_resource_bloc.dart';
 import 'package:pve_flutter_frontend/bloc/pve_storage_selector_bloc.dart';
+import 'package:pve_flutter_frontend/pages/pve_about_page.dart';
 import 'package:pve_flutter_frontend/widgets/pve_mobile_resource_filter_sheet.dart';
 import 'package:pve_flutter_frontend/states/pve_access_management_state.dart';
 import 'package:pve_flutter_frontend/states/pve_cluster_status_state.dart';
@@ -98,6 +99,8 @@ Widget getMainContent(AsyncSnapshot<int> snapshot, BuildContext context) {
         return const MobileResourceOverview();
       case 2:
         return const MobileAccessManagement();
+      case 3:
+        return const PveAboutPage();
       default:
     }
   }
@@ -123,11 +126,12 @@ class PveMobileBottomNavigationbar extends StatelessWidget {
           icon: Icon(Icons.supervised_user_circle),
           label: "访问控制",
         ),
+        NavigationDestination(icon: Icon(Icons.info_outline), label: "关于"),
         NavigationDestination(icon: Icon(Icons.logout), label: "退出登录"),
       ],
       selectedIndex: pageSelector.value,
       onDestinationSelected: (int index) {
-        if (index == 3) {
+        if (index == 4) {
           Provider.of<PveAuthenticationBloc>(
             context,
             listen: false,

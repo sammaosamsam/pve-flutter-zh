@@ -1,0 +1,13 @@
+{
+  "versionCode": 54,
+  "versionName": "1.9.6",
+  "publishedAt": "2026-12-18",
+  "releaseUrl": "https://github.com/sammaosamsam/pve-flutter-zh/releases/tag/v1.9.6-zh",
+  "apkUrl": "https://github.com/sammaosamsam/pve-flutter-zh/releases/download/v1.9.6-zh/VE-zh-1.9.6-arm64-v8a.apk",
+  "changelog": [
+    "新增「关于」页：项目介绍、版本信息、开源地址与免责声明",
+    "底部导航新增「关于」入口，退出登录顺移到最右",
+    "新增检查更新：读取仓库 update.json，有新版本时提示并跳转下载",
+    "登录页继续修复 401：用户名含域时不再重复拼接"
+  ]
+}

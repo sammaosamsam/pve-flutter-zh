@@ -20,8 +20,8 @@ set -euo pipefail
 ABI=${1:-android-arm64}
 APP="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="$(cd "$APP/.." && pwd)"
-BUILD_NAME=${BUILD_NAME:-1.9.5}
-BUILD_NUMBER=${BUILD_NUMBER:-52}
+BUILD_NAME=${BUILD_NAME:-1.9.6}
+BUILD_NUMBER=${BUILD_NUMBER:-54}
 
 # ---------- 工具链 ----------
 : "${JAVA_HOME:?请先设置 JAVA_HOME 指向 JDK 17}"
@@ -98,7 +98,9 @@ EOF
 # ---------- 构建 ----------
 cd "$APP"
 flutter build apk --release --target-platform "$ABI" \
-  --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
+  --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" \
+  --dart-define=APP_VERSION="$BUILD_NAME" \
+  --dart-define=APP_BUILD="$BUILD_NUMBER"
 
 APK="$APP/build/app/outputs/flutter-apk/app-release.apk"
 [ -f "$APK" ] || { echo "构建失败：未找到 $APK" >&2; exit 1; }
