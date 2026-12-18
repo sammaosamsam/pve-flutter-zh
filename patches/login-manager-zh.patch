@@ -1,0 +1,511 @@
+diff --git a/lib/proxmox_general_settings_form.dart b/lib/proxmox_general_settings_form.dart
+index ea1cfc1..1295a55 100644
+--- a/lib/proxmox_general_settings_form.dart
++++ b/lib/proxmox_general_settings_form.dart
+@@ -27,8 +27,8 @@ class _ProxmoxGeneralSettingsFormState
+         if (snapShot.hasData) {
+           final settings = snapShot.data!;
+           return SwitchListTile(
+-            title: const Text('Validate SSL connections'),
+-            subtitle: const Text('e.g. validates certificates'),
++            title: const Text('校验 SSL 连接'),
++            subtitle: const Text('例如校验服务器证书'),
+             value: settings.sslValidation!,
+             onChanged: (value) async {
+               await settings
+diff --git a/lib/proxmox_login_form.dart b/lib/proxmox_login_form.dart
+index f125f91..e1cdb0f 100644
+--- a/lib/proxmox_login_form.dart
++++ b/lib/proxmox_login_form.dart
+@@ -14,8 +14,8 @@ import 'package:proxmox_login_manager/proxmox_password_store.dart';
+ 
+ class ProxmoxProgressModel {
+   int inProgress = 0;
+-  String message = 'Loading...';
+-  ProxmoxProgressModel({this.inProgress = 0, this.message = 'Loading...'});
++  String message = '加载中…';
++  ProxmoxProgressModel({this.inProgress = 0, this.message = '加载中…'});
+ }
+ 
+ // FIXME: copied from pve_flutter_frontend, re-use common set
+@@ -70,11 +70,9 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+       return TextFormField(
+         decoration: const InputDecoration(
+           icon: Icon(Icons.vpn_lock),
+-          labelText: 'Origin',
+-          hintText: 'e.g. 192.168.1.2',
+-          helper: Text(
+-            'Protocol (https) and default port (8006 or 443) implied',
+-          ),
++          labelText: '服务器地址',
++          hintText: '例如 192.168.1.2',
++          helper: Text('已默认使用 HTTPS 协议及端口（8006 或 443）'),
+         ),
+         textInputAction: TextInputAction.next,
+         controller: widget.originController,
+@@ -90,7 +88,7 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+           TextFormField(
+             decoration: const InputDecoration(
+               icon: Icon(Icons.vpn_lock),
+-              labelText: 'Origin',
++              labelText: '服务器地址',
+             ),
+             controller: widget.originController,
+             enabled: false,
+@@ -98,12 +96,13 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+           TextFormField(
+             decoration: const InputDecoration(
+               icon: Icon(Icons.person),
+-              labelText: 'Username',
++              labelText: '用户名',
++              hintText: '只填账号，如 root（域在下方选）',
+             ),
+             controller: widget.usernameController,
+             validator: (value) {
+               if (value!.isEmpty) {
+-                return 'Please enter username';
++                return '请输入用户名';
+               }
+               return null;
+             },
+@@ -132,7 +131,7 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+               TextFormField(
+                 decoration: const InputDecoration(
+                   icon: Icon(Icons.lock),
+-                  labelText: 'Password',
++                  labelText: '密码',
+                 ),
+                 controller: widget.passwordController,
+                 obscureText: _obscure,
+@@ -140,7 +139,7 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+                 focusNode: passwordFocusNode,
+                 validator: (value) {
+                   if (value!.isEmpty) {
+-                    return 'Please enter password';
++                    return '请输入密码';
+                   }
+                   return null;
+                 },
+@@ -152,7 +151,7 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+                 child: IconButton(
+                   constraints: BoxConstraints.tight(const Size(58, 58)),
+                   iconSize: 24,
+-                  tooltip: _obscure ? "Show password" : "Hide password",
++                  tooltip: _obscure ? "显示密码" : "隐藏密码",
+                   icon: Icon(
+                     _obscure ? Icons.visibility : Icons.visibility_off,
+                   ),
+@@ -165,7 +164,7 @@ class _ProxmoxLoginFormState extends State<ProxmoxLoginForm> {
+           ),
+           if (widget.canSavePassword ?? false)
+             CheckboxListTile(
+-              title: const Text('Save password in biometric storage'),
++              title: const Text('将密码保存到生物识别存储'),
+               value: _savePwCheckbox ?? widget.passwordSaved ?? false,
+               onChanged: (value) {
+                 if (widget.onSavePasswordChanged != null) {
+@@ -360,15 +359,15 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+                                 originController: _originController,
+                                 originValidator: (value) {
+                                   if (value == null || value.isEmpty) {
+-                                    return 'Please enter origin';
++                                    return '请输入服务器地址';
+                                   }
+                                   try {
+                                     normalizeUrl(value);
+                                     return null;
+                                   } on FormatException catch (_) {
+-                                    return 'Invalid URI';
++                                    return '地址无效';
+                                   } on Exception catch (e) {
+-                                    return 'Invalid URI: $e';
++                                    return '地址无效：$e';
+                                   }
+                                 },
+                                 usernameController: _usernameController,
+@@ -436,7 +435,7 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+                                               }
+                                             }
+                                           : null,
+-                                      child: const Text('Continue'),
++                                      child: const Text('继续'),
+                                     ),
+                                   ),
+                                 ),
+@@ -455,7 +454,7 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+             SafeArea(
+               child: IconButton(
+                 icon: const Icon(Icons.close),
+-                tooltip: "Close",
++                tooltip: "关闭",
+                 onPressed: () => Navigator.of(context).pop(),
+               ),
+             ),
+@@ -472,22 +471,38 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+     setState(() {
+       _progressModel
+         ..inProgress += 1
+-        ..message = 'Authenticating...';
++        ..message = '正在认证…';
+     });
+ 
+     try {
+       final settings = await ProxmoxGeneralSettingsModel.fromLocalStorage();
+       //cleaned form fields
+       final origin = normalizeUrl(_originController.text.trim());
+-      final username = _usernameController.text.trim();
++      var username = _usernameController.text.trim();
+       final String enteredPassword = _passwordController.text;
+       final String? savedPassword = widget.password;
+ 
++      // 用户常按网页版的习惯把域写进用户名（如 root@pam）。原逻辑无条件再拼一次
++      // 域，会变成 root@pam@pam，服务器直接 401 authentication failure。
++      // 这里先把用户自带的域拆出来，避免重复拼接。
++      String? realmInName;
++      final atIndex = username.indexOf('@');
++      if (atIndex > 0) {
++        final candidate = username.substring(atIndex + 1).trim();
++        if (candidate.isNotEmpty) {
++          realmInName = candidate;
++          username = username.substring(0, atIndex);
++        }
++      }
++
++      // 没选到域时兜底 pam（PVE 默认域），避免拼出 user@null
++      final realm = realmInName ?? _selectedDomain?.realm ?? mRealm ?? 'pam';
++      final loginName = '$username@$realm';
++
+       final password = ticket.isNotEmpty ? ticket : enteredPassword;
+-      final realm = _selectedDomain?.realm ?? mRealm;
+ 
+       var client = await proxclient.authenticate(
+-        '$username@$realm',
++        loginName,
+         password,
+         origin,
+         settings.sslValidation!,
+@@ -566,14 +581,14 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+           await showDialog(
+             context: context,
+             builder: (context) => AlertDialog(
+-              title: const Text('Password saving error'),
++              title: const Text('密码保存错误'),
+               scrollable: true,
+               content: Column(
+                 mainAxisSize: MainAxisSize.min,
+                 children: [
+-                  const Text('Could not save or delete password.'),
++                  const Text('无法保存或删除密码。'),
+                   ExpansionTile(
+-                    title: const Text('Details'),
++                    title: const Text('详情'),
+                     children: [Text(e.toString())],
+                   ),
+                 ],
+@@ -581,7 +596,7 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+               actions: [
+                 TextButton(
+                   onPressed: () => Navigator.of(context).pop(),
+-                  child: const Text('Continue'),
++                  child: const Text('继续'),
+                 ),
+               ],
+             ),
+@@ -600,14 +615,12 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+         showDialog(
+           context: context,
+           builder: (context) => AlertDialog(
+-            title: const Text('Version Error'),
+-            content: const Text(
+-              'Proxmox VE version not supported, please update your instance to use this app.',
+-            ),
++            title: const Text('版本错误'),
++            content: const Text('不支持当前 Proxmox VE 版本，请更新服务器实例后再使用本应用。'),
+             actions: [
+               TextButton(
+                 onPressed: () => Navigator.of(context).pop(),
+-                child: const Text('Close'),
++                child: const Text('关闭'),
+               ),
+             ],
+           ),
+@@ -682,7 +695,7 @@ class _ProxmoxLoginPageState extends State<ProxmoxLoginPage> {
+     setState(() {
+       _progressModel
+         ..inProgress += 1
+-        ..message = 'Connecting...';
++        ..message = '正在连接…';
+     });
+ 
+     final canSavePW = await canSavePassword();
+@@ -776,12 +789,12 @@ class ConnectionErrorDialog extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return AlertDialog(
+-      title: const Text('Connection error'),
+-      content: Text('Could not establish connection: $exception'),
++      title: const Text('连接错误'),
++      content: Text('无法建立连接：$exception'),
+       actions: [
+         TextButton(
+           onPressed: () => Navigator.of(context).pop(),
+-          child: const Text('Close'),
++          child: const Text('关闭'),
+         ),
+       ],
+     );
+@@ -796,12 +809,12 @@ class ProxmoxApiErrorDialog extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return AlertDialog(
+-      title: const Text('API Error'),
++      title: const Text('API 错误'),
+       content: SingleChildScrollView(child: Text(exception.message)),
+       actions: [
+         TextButton(
+           onPressed: () => Navigator.of(context).pop(),
+-          child: const Text('Close'),
++          child: const Text('关闭'),
+         ),
+       ],
+     );
+@@ -814,15 +827,15 @@ class ProxmoxCertificateErrorDialog extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return AlertDialog(
+-      title: const Text('Certificate error'),
++      title: const Text('证书错误'),
+       content: SingleChildScrollView(
+         child: Column(
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+-            const Text('Your connection is not private.'),
++            const Text('您的连接不安全。'),
+             Text(
+-              'Note: Consider to disable SSL validation,'
+-              ' if you use a self signed, not commonly trusted, certificate.',
++              '提示：如果使用的是自签名或未被广泛信任的证书，'
++              '可考虑关闭 SSL 证书校验。',
+               style: Theme.of(context).textTheme.bodySmall,
+             ),
+           ],
+@@ -831,11 +844,11 @@ class ProxmoxCertificateErrorDialog extends StatelessWidget {
+       actions: [
+         TextButton(
+           onPressed: () => Navigator.of(context).pop(),
+-          child: const Text('Close'),
++          child: const Text('关闭'),
+         ),
+         TextButton(
+           onPressed: () => Navigator.popAndPushNamed(context, '/settings'),
+-          child: const Text('Settings'),
++          child: const Text('设置'),
+         ),
+       ],
+     );
+@@ -847,7 +860,7 @@ Uri normalizeUrl(String urlText) {
+     urlText = urlText.substring('https://'.length);
+   }
+   if (urlText.startsWith('http://')) {
+-    throw Exception("HTTP without TLS is not supported");
++    throw Exception("不支持使用 HTTP 明文连接，请改用 HTTPS");
+   }
+ 
+   return Uri.https(urlText, '');
+diff --git a/lib/proxmox_login_model.dart b/lib/proxmox_login_model.dart
+index 54d0b9e..f39656e 100644
+--- a/lib/proxmox_login_model.dart
++++ b/lib/proxmox_login_model.dart
+@@ -90,7 +90,7 @@ abstract class ProxmoxLoginModel
+   String get fullHostname {
+     var location = origin;
+     if (location == null) {
+-      return 'Unknown';
++      return '未知';
+     }
+     var name = hostname;
+     if (name == null || name.isEmpty) {
+diff --git a/lib/proxmox_login_selector.dart b/lib/proxmox_login_selector.dart
+index 8311dda..8ccf07a 100644
+--- a/lib/proxmox_login_selector.dart
++++ b/lib/proxmox_login_selector.dart
+@@ -36,7 +36,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+             Text('Proxmox', style: TextStyle(fontSize: 14)),
+-            Text('Virtual Environment', style: TextStyle(fontSize: 14)),
++            Text('虚拟化环境', style: TextStyle(fontSize: 14)),
+           ],
+         ),
+         actions: [
+@@ -53,7 +53,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+             return const Center(child: CircularProgressIndicator());
+           }
+           if (snapshot.hasData && (snapshot.data!.logins?.isEmpty ?? true)) {
+-            return const Center(child: Text('Add an account'));
++            return const Center(child: Text('添加账户'));
+           }
+           var items = <Widget>[];
+           final BuiltList<ProxmoxLoginModel> logins =
+@@ -68,7 +68,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+               const Padding(
+                 padding: EdgeInsets.all(12.0),
+                 child: Text(
+-                  'Active Sessions',
++                  '活跃会话',
+                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                 ),
+               ),
+@@ -84,7 +84,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+                         child: ListTile(
+                           dense: true,
+                           leading: const Icon(Icons.logout),
+-                          title: const Text('Logout'),
++                          title: const Text('退出登录'),
+                           onTap: () async {
+                             await snapshot.data!
+                                 .rebuild(
+@@ -112,7 +112,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+             const Padding(
+               padding: EdgeInsets.all(12.0),
+               child: Text(
+-                'Available Sites',
++                '可用服务器',
+                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+               ),
+             ),
+@@ -130,7 +130,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+                             child: ListTile(
+                               dense: true,
+                               leading: const Icon(Icons.key_off),
+-                              title: const Text('Delete Password'),
++                              title: const Text('删除密码'),
+                               onTap: () async {
+                                 await deletePassword(login.identifier!);
+ 
+@@ -154,7 +154,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+                           child: ListTile(
+                             dense: true,
+                             leading: const Icon(Icons.delete),
+-                            title: const Text('Delete'),
++                            title: const Text('删除'),
+                             onTap: () async {
+                               await deletePassword(login.identifier!);
+                               await snapshot.data!
+@@ -178,7 +178,7 @@ class _ProxmoxLoginSelectorState extends State<ProxmoxLoginSelector> {
+       ),
+       floatingActionButton: FloatingActionButton.extended(
+         onPressed: () => _login(isCreate: true),
+-        label: const Text('Add'),
++        label: const Text('添加'),
+         icon: const Icon(Icons.account_circle),
+       ),
+     );
+diff --git a/lib/proxmox_tfa_form.dart b/lib/proxmox_tfa_form.dart
+index ba93e59..7e06494 100644
+--- a/lib/proxmox_tfa_form.dart
++++ b/lib/proxmox_tfa_form.dart
+@@ -64,7 +64,7 @@ class _ProxmoxTfaFormState extends State<ProxmoxTfaForm> {
+                           child: Icon(Icons.lock, size: 48),
+                         ),
+                         const Text(
+-                          'Verify',
++                          '验证',
+                           style: TextStyle(
+                             fontSize: 36,
+                             color: Colors.white,
+@@ -72,7 +72,7 @@ class _ProxmoxTfaFormState extends State<ProxmoxTfaForm> {
+                           ),
+                         ),
+                         const Text(
+-                          'Check your second factor provider',
++                          '请检查您的第二因素认证提供方',
+                           style: TextStyle(
+                             color: Colors.white38,
+                             fontWeight: FontWeight.bold,
+@@ -86,7 +86,7 @@ class _ProxmoxTfaFormState extends State<ProxmoxTfaForm> {
+                               children: <Widget>[
+                                 DropdownButtonFormField(
+                                   decoration: const InputDecoration(
+-                                    labelText: 'Method',
++                                    labelText: '认证方式',
+                                     icon: Icon(Icons.input),
+                                   ),
+                                   items: _tfaKinds
+@@ -110,7 +110,7 @@ class _ProxmoxTfaFormState extends State<ProxmoxTfaForm> {
+                                   controller: _codeController,
+                                   textAlign: TextAlign.center,
+                                   decoration: const InputDecoration(
+-                                    labelText: 'Code',
++                                    labelText: '验证码',
+                                     icon: Icon(Icons.pin),
+                                   ),
+                                   keyboardType: _selectedTfaKind == 'totp'
+@@ -135,7 +135,7 @@ class _ProxmoxTfaFormState extends State<ProxmoxTfaForm> {
+                                   disabledBackgroundColor: Colors.grey,
+                                 ),
+                                 onPressed: () => _submitTfaCode(),
+-                                child: const Text('Continue'),
++                                child: const Text('继续'),
+                               ),
+                             ),
+                           ),
+@@ -146,10 +146,7 @@ class _ProxmoxTfaFormState extends State<ProxmoxTfaForm> {
+                 ),
+               ),
+             ),
+-            if (_isLoading)
+-              const ProxmoxProgressOverlay(
+-                message: 'Verifying second-factor...',
+-              ),
++            if (_isLoading) const ProxmoxProgressOverlay(message: '正在验证第二因素…'),
+           ],
+         ),
+       ),
+diff --git a/pubspec.lock b/pubspec.lock
+index f49767d..c978603 100644
+--- a/pubspec.lock
++++ b/pubspec.lock
+@@ -169,6 +169,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "3.0.8"
++  cupertino_http:
++    dependency: transitive
++    description:
++      name: cupertino_http
++      sha256: "82cbec60c90bf785a047a9525688b6dacac444e177e1d5a5876963d3c50369e8"
++      url: "https://pub.dev"
++    source: hosted
++    version: "2.4.0"
+   cupertino_ui:
+     dependency: transitive
+     description:
+@@ -381,14 +389,6 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "6.1.0"
+-  listen:
+-    dependency: transitive
+-    description:
+-      name: listen
+-      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+-      url: "https://pub.dev"
+-    source: hosted
+-    version: "1.0.1"
+   logging:
+     dependency: transitive
+     description:
+@@ -685,10 +685,10 @@ packages:
+     dependency: transitive
+     description:
+       name: test_api
+-      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
++      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "0.7.14"
++    version: "0.7.12"
+   typed_data:
+     dependency: transitive
+     description:

@@ -1,0 +1,27 @@
+本仓库是 Proxmox Virtual Environment 安卓客户端（Flutter）的简体中文本地化衍生版本。
+
+上游项目与版权
+------------------------------------------------------------------
+pve_flutter_frontend      https://git.proxmox.com/?p=flutter/pve_flutter_frontend.git
+proxmox_dart_api_client   https://git.proxmox.com/?p=flutter/proxmox_dart_api_client.git
+proxmox_login_manager     https://git.proxmox.com/?p=flutter/proxmox_login_manager.git
+
+Copyright (C) 2010-2026 Proxmox Server Solutions GmbH <support@proxmox.com>
+原始代码以 GNU Affero General Public License v3.0 or later 发布。
+
+本衍生版本的修改
+------------------------------------------------------------------
+依据 AGPL-3.0 第 5 条，在此明确标注修改内容：
+1. 界面文案简体中文本地化（37 个 Dart 文件，仅改动显示层字符串，未改动业务逻辑）。
+2. 登录页用户名/域拼接缺陷修复（见 patches/ 目录），属上游缺陷。
+3. 构建脚本与文档（scripts/、i18n/）。
+
+本衍生版本同样以 AGPL-3.0-or-later 发布，完整许可证文本见 LICENSE。
+
+商标声明
+------------------------------------------------------------------
+"Proxmox"、"Proxmox VE"、"PVE" 及相关图形标识是 Proxmox Server Solutions GmbH 的商标。
+本项目为非官方社区项目，与 Proxmox Server Solutions GmbH 无任何隶属、
+赞助或背书关系，也不代表其立场。应用内的 Proxmox 标识仅用于说明本客户端
+所连接的软件产品。若权利人认为本项目名称或图标构成不当使用，请联系后
+立即更名并更换图标。

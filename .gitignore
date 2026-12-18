@@ -46,3 +46,18 @@ app.*.map.json
 
 *.g.dart
 devtools_options.yaml
+# ---- 本地签名材料，永不入库 ----
+*.jks
+*.keystore
+key.properties
+android/local.properties
+android/gradle/wrapper/gradle-wrapper.jar
+android/gradlew
+android/gradlew.bat
+
+# ---- 构建产物与打包输出 ----
+build/
+dist/
+*.apk
+*.aab
+*.log
