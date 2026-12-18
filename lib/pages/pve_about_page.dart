@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pve_flutter_frontend/pve_build_info.dart';
 import 'package:pve_flutter_frontend/services/pve_update_service.dart';
@@ -37,9 +38,8 @@ class _PveAboutPageState extends State<PveAboutPage> {
       setState(() {
         _state = _UpdateState.failed;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('检查更新失败：网络不通或仓库暂时不可达')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('检查更新失败：网络不通或仓库暂时不可达')));
       return;
     }
     setState(() {
@@ -58,9 +58,8 @@ class _PveAboutPageState extends State<PveAboutPage> {
     if (uri == null) return;
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('打不开链接：$url')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('打不开链接：$url')));
     }
   }
 
@@ -80,12 +79,17 @@ class _PveAboutPageState extends State<PveAboutPage> {
               ),
               const SizedBox(height: 12),
               if (info.changelog.isNotEmpty) ...<Widget>[
-                const Text('更新内容', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  '更新内容',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 6),
-                ...info.changelog.map((line) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text('· $line'),
-                    )),
+                ...info.changelog.map(
+                  (line) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text('· $line'),
+                  ),
+                ),
               ] else
                 const Text('该版本未提供更新说明。'),
             ],
@@ -223,163 +227,186 @@ class _PveAboutPageState extends State<PveAboutPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sheetColor = theme.scaffoldBackgroundColor;
-    return Scaffold(
-      backgroundColor: _kHeroTop,
-      body: Column(
-        children: <Widget>[
-          _hero(context),
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: sheetColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-              ),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                children: <Widget>[
-                  _officialBanner(),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height: 48,
-                    child: FilledButton(
-                      onPressed: _state == _UpdateState.checking ? null : _checkUpdate,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF14667A),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // 本页顶部是深青色 hero，状态栏图标要用浅色；离开时恢复深色图标，
+      // 其他页面顶部是浅色 AppBar，否则图标会看不见。
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _kHeroTop,
+        body: Column(
+          children: <Widget>[
+            _hero(context),
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: sheetColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(22),
+                  ),
+                ),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                  children: <Widget>[
+                    _officialBanner(),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 48,
+                      child: FilledButton(
+                        onPressed: _state == _UpdateState.checking
+                            ? null
+                            : _checkUpdate,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF14667A),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                        child: _state == _UpdateState.checking
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                '检查更新',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
+                    if (_state == _UpdateState.available &&
+                        _latest != null) ...<Widget>[
+                      const SizedBox(height: 12),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                '${_latest!.versionName} 更新内容',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ..._latest!.changelog.map(
+                                (line) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 5),
+                                  child: Text(
+                                    '· $line',
+                                    style: const TextStyle(height: 1.4),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      child: _state == _UpdateState.checking
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              '检查更新',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
+                    ],
+                    const SizedBox(height: 14),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: <Widget>[
+                          _tile(
+                            icon: Icons.sync,
+                            title: '更新状态',
+                            subtitle: _statusText,
+                            onTap: _checkUpdate,
+                          ),
+                          const Divider(height: 1, indent: 56),
+                          _tile(
+                            icon: Icons.list_alt,
+                            title: '版本信息',
+                            subtitle: 'AGPL-3.0-or-later · 汉化 37 文件 / 491 条文案',
+                            onTap: _showVersionSheet,
+                          ),
+                          const Divider(height: 1, indent: 56),
+                          _tile(
+                            icon: Icons.north_east,
+                            title: '项目仓库与下载',
+                            subtitle: 'GitHub：sammaosamsam/pve-flutter-zh',
+                            onTap: _showSourceSheet,
+                          ),
+                          const Divider(height: 1, indent: 56),
+                          _tile(
+                            icon: Icons.copyright,
+                            title: '开源许可证',
+                            subtitle: 'AGPL-3.0 全文与修改声明',
+                            onTap: () => _open(kProjectLicenseUrl),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (_state == _UpdateState.available && _latest != null) ...<Widget>[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Card(
                       margin: EdgeInsets.zero,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
-                              '${_latest!.versionName} 更新内容',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            const Text(
+                              '这是什么',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(height: 8),
-                            ..._latest!.changelog.map(
-                              (line) => Padding(
-                                padding: const EdgeInsets.only(bottom: 5),
-                                child: Text('· $line', style: const TextStyle(height: 1.4)),
+                            Text(
+                              'Proxmox VE 官方手机客户端（Proxmox VE Companion）的简体中文本地化版本。'
+                              '官方客户端至今只有英文界面，本版把主要页面做了中文，'
+                              '并修复了官方版本登录时重复拼接域名导致 401 失败的问题。'
+                              '仅修改显示层文案与登录参数拼接，业务逻辑与 API 调用未改动。',
+                              style: const TextStyle(
+                                height: 1.55,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '本项目为个人作品，与 Proxmox Server Solutions GmbH 无任何隶属、'
+                              '赞助或背书关系，不代表官方立场。“Proxmox”、“Proxmox VE” 是其注册商标，'
+                              '界面内标识仅用于说明本客户端所连接的软件产品。',
+                              style: TextStyle(
+                                height: 1.55,
+                                fontSize: 12.5,
+                                color: theme.textTheme.bodySmall?.color,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Text(
+                        '非官方项目 · 使用风险自负',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textTheme.bodySmall?.color?.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
-                  const SizedBox(height: 14),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: <Widget>[
-                        _tile(
-                          icon: Icons.sync,
-                          title: '更新状态',
-                          subtitle: _statusText,
-                          onTap: _checkUpdate,
-                        ),
-                        const Divider(height: 1, indent: 56),
-                        _tile(
-                          icon: Icons.list_alt,
-                          title: '版本信息',
-                          subtitle: 'AGPL-3.0-or-later · 汉化 37 文件 / 491 条文案',
-                          onTap: _showVersionSheet,
-                        ),
-                        const Divider(height: 1, indent: 56),
-                        _tile(
-                          icon: Icons.north_east,
-                          title: '项目仓库与下载',
-                          subtitle: 'GitHub：sammaosamsam/pve-flutter-zh',
-                          onTap: _showSourceSheet,
-                        ),
-                        const Divider(height: 1, indent: 56),
-                        _tile(
-                          icon: Icons.copyright,
-                          title: '开源许可证',
-                          subtitle: 'AGPL-3.0 全文与修改声明',
-                          onTap: () => _open(kProjectLicenseUrl),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          const Text(
-                            '这是什么',
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Proxmox VE 官方手机客户端（Proxmox VE Companion）的简体中文本地化版本。'
-                            '官方客户端至今只有英文界面，本版把主要页面做了中文，'
-                            '并修复了官方版本登录时重复拼接域名导致 401 失败的问题。'
-                            '仅修改显示层文案与登录参数拼接，业务逻辑与 API 调用未改动。',
-                            style: const TextStyle(height: 1.55, fontSize: 13.5),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '本项目为个人作品，与 Proxmox Server Solutions GmbH 无任何隶属、'
-                            '赞助或背书关系，不代表官方立场。“Proxmox”、“Proxmox VE” 是其注册商标，'
-                            '界面内标识仅用于说明本客户端所连接的软件产品。',
-                            style: TextStyle(
-                              height: 1.55,
-                              fontSize: 12.5,
-                              color: theme.textTheme.bodySmall?.color,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Text(
-                      '非官方项目 · 使用风险自负',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -493,7 +520,10 @@ class _PveAboutPageState extends State<PveAboutPage> {
                 children: <Widget>[
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
