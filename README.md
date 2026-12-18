@@ -1,4 +1,6 @@
-# PVE 汉化版 · Proxmox VE 官方 Flutter 客户端简体中文版
+# VE 中文控制台 · Proxmox VE 官方 Flutter 客户端简体中文版
+
+![图标](docs/icon.png)
 
 Proxmox VE 官方手机客户端（Proxmox VE Companion，Flutter 编写）的**非官方简体中文本地化版本**。
 
@@ -20,6 +22,7 @@ Proxmox VE 官方手机客户端（Proxmox VE Companion，Flutter 编写）的**
   服务端一律返回 `401 authentication failure`——这是官方版本的真实缺陷，不是汉化引入的。
   本版本改为先按第一个 `@` 拆分，并兜底 `pam` 域，同时在输入框加了提示。
 - **不改包名**：`com.proxmox.app.pve_flutter_frontend`，可与官方版共存安装、也可覆盖安装升级。
+- **应用名与图标中性化**：叫「VE 中文控制台」，图标是本项目自绘的深青底白色「中」字标识（`scripts/gen_icon.py` 生成），不使用上游商标图形。
 
 ## 下载与安装
 
