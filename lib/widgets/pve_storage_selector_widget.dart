@@ -76,7 +76,7 @@ class PveStorageSelectorDropdown extends StatelessWidget {
               return state.errorMessage;
             }
             if (value == null && !allowBlank) {
-              return 'Selection required';
+              return '请选择一项';
             }
             return null;
           },

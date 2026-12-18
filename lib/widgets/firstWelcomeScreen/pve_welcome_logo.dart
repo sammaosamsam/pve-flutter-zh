@@ -37,7 +37,7 @@ class PveWelcomePageLogo extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.all(8.0),
                         child: Text(
-                          'Proxmox Virtual Environment',
+                          'Proxmox 虚拟化环境',
                           style: TextStyle(fontSize: 26),
                         ),
                       ),

@@ -12,7 +12,7 @@ class PveHelpIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       icon: const Icon(Icons.help),
-      tooltip: "Documentation",
+      tooltip: "文档",
       onPressed: () async {
         try {
           await tryLaunchUrl(baseUrl.replace(path: '/pve-docs/$docPath'));
@@ -21,7 +21,7 @@ class PveHelpIconButton extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                "Could not open Docs",
+                "无法打开文档",
                 style: ThemeData.dark().textTheme.labelLarge,
               ),
               backgroundColor: ThemeData.dark().colorScheme.error,

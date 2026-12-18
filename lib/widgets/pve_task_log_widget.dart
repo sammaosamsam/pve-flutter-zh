@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart';
 import 'package:pve_flutter_frontend/bloc/pve_task_log_bloc.dart';
 import 'package:pve_flutter_frontend/bloc/pve_task_log_viewer_bloc.dart';
 import 'package:pve_flutter_frontend/states/pve_task_log_state.dart';
@@ -81,13 +82,13 @@ class _PveTaskLogState extends State<PveTaskLog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Filters',
+                      '筛选',
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 20),
                     TextFormField(
                       decoration: const InputDecoration(
-                        labelText: 'by user',
+                        labelText: '按用户',
                         filled: true,
                         prefixIcon: Icon(Icons.person),
                       ),
@@ -100,7 +101,7 @@ class _PveTaskLogState extends State<PveTaskLog> {
                     const SizedBox(height: 20),
                     TextFormField(
                       decoration: const InputDecoration(
-                        labelText: 'by type',
+                        labelText: '按类型',
                         filled: true,
                         prefixIcon: Icon(Icons.description),
                       ),
@@ -112,7 +113,7 @@ class _PveTaskLogState extends State<PveTaskLog> {
                     ),
                     const SizedBox(height: 20),
                     DropdownButtonFormField<String>(
-                      decoration: const InputDecoration(labelText: 'Source'),
+                      decoration: const InputDecoration(labelText: '来源'),
                       initialValue: state.source,
                       icon: const Icon(Icons.arrow_downward),
                       iconSize: 24,
@@ -135,7 +136,7 @@ class _PveTaskLogState extends State<PveTaskLog> {
                       builder: (FormFieldState<bool> formFieldState) => Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          const Text("Only errors"),
+                          const Text("仅显示错误"),
                           Checkbox(
                             value: state.onlyErrors,
                             onChanged: (value) {
@@ -168,7 +169,7 @@ class _PveTaskLogState extends State<PveTaskLog> {
                     itemBuilder: (context, index) =>
                         PveTaskExpansionTile(task: state.tasks[index]),
                   )
-                : const Center(child: Text("No tasks found")),
+                : const Center(child: Text("未找到任务")),
           ),
         );
       },
@@ -236,7 +237,7 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
                     alignment: Alignment.center,
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 8.0),
-                      child: Text("Loading log data.."),
+                      child: Text("正在加载日志数据…"),
                     ),
                   ),
                 if (!state.isBlank) ...[
@@ -263,7 +264,9 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
                       ),
                       trailing: Chip(
                         label: Text(
-                          state.status!.status.name,
+                          state.status!.status == PveTaskLogStatusType.running
+                              ? '运行中'
+                              : '已停止',
                           style: TextStyle(color: indicatorColor),
                         ),
                         backgroundColor: statusChipColor,
@@ -292,7 +295,7 @@ class _PveTaskLogScrollViewState extends State<PveTaskLogScrollView> {
                               child: Padding(
                                 padding: const EdgeInsets.all(5.0),
                                 child: Text(
-                                  log[index].lineText ?? '<unknown>',
+                                  log[index].lineText ?? '未知',
                                   style: TextStyle(
                                     color: isLast || errorLine
                                         ? Colors.white

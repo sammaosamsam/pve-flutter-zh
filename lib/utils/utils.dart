@@ -14,7 +14,7 @@ Future<T?> showTaskLogBottomSheet<T>(
   String targetNode,
   String upid, {
   Widget icon = const Icon(Icons.work),
-  Widget jobTitle = const Text('Job'),
+  Widget jobTitle = const Text('任务'),
 }) async {
   return showModalBottomSheet(
     shape: const RoundedRectangleBorder(

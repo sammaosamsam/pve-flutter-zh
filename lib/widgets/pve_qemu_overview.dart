@@ -60,7 +60,7 @@ class PveQemuOverview extends StatelessWidget {
           final rrdData = state.rrdData;
 
           return Scaffold(
-            appBar: PveAppBar(title: Text(config?.name ?? 'VM $guestID')),
+            appBar: PveAppBar(title: Text(config?.name ?? '虚拟机 $guestID')),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
             body: SingleChildScrollView(
               child: Column(
@@ -70,14 +70,14 @@ class PveQemuOverview extends StatelessWidget {
                         ? PveGuestHeaderRRDPageView(rrdData: rrdData)
                         : const Center(
                             child: Text(
-                              "TEMPLATE",
+                              "模板",
                               style: TextStyle(color: Colors.white),
                             ),
                           ),
                     width: width,
                     guestID: guestID,
                     guestStatus: status?.getQemuStatus(),
-                    guestName: config?.name ?? 'VM $guestID',
+                    guestName: config?.name ?? '虚拟机 $guestID',
                     guestNodeID: state.nodeID,
                     guestType: 'qemu',
                     ha: status?.ha,
@@ -119,13 +119,13 @@ class PveQemuOverview extends StatelessWidget {
                         children: <Widget>[
                           if (!(status?.template ?? false))
                             ActionCard.withIcon(
-                              'Power Settings',
+                              '电源设置',
                               Icons.power_settings_new,
                               () => showPowerMenuBottomSheet(context, bloc),
                             ),
                           if (!(status?.template ?? false))
                             ActionCard.withIcon(
-                              'Console',
+                              '控制台',
                               Icons.queue_play_next,
                               () => showConsoleMenuBottomSheet(
                                 context,
@@ -137,7 +137,7 @@ class PveQemuOverview extends StatelessWidget {
                               ),
                             ),
                           ActionCard.withIcon(
-                            'Options',
+                            '选项',
                             Icons.settings,
                             () =>
                                 Navigator.of(context)
@@ -145,7 +145,7 @@ class PveQemuOverview extends StatelessWidget {
                           ),
                           if (!rBloc.latestState.isStandalone)
                             ActionCard.withFaIcon(
-                              'Migrate',
+                              '迁移',
                               FontAwesomeIcons.paperPlane,
                               () => Navigator.of(context).push(
                                 _createMigrationRoute(
@@ -156,7 +156,7 @@ class PveQemuOverview extends StatelessWidget {
                               ),
                             ),
                           ActionCard.withFaIcon(
-                            'Backup',
+                            '备份',
                             FontAwesomeIcons.floppyDisk,
                             () => Navigator.of(context).push(
                               _createBackupRoute(
@@ -174,7 +174,7 @@ class PveQemuOverview extends StatelessWidget {
                     PveResourceDataCardWidget(
                       expandable: false,
                       title: const Text(
-                        'Hardware',
+                        '硬件',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
@@ -184,35 +184,31 @@ class PveQemuOverview extends StatelessWidget {
                         ListTile(
                           leading: const FaIcon(FontAwesomeIcons.memory),
                           title: Text('${config.memory}'),
-                          subtitle: const Text('Memory'),
+                          subtitle: const Text('内存'),
                           dense: true,
                         ),
                         ListTile(
                           leading: const Icon(Icons.memory),
-                          title: Text(
-                            '${config.cores} Cores ${config.sockets} Socket',
-                          ),
-                          subtitle: const Text('Processor'),
+                          title: Text('${config.cores} 核 ${config.sockets} 插槽'),
+                          subtitle: const Text('处理器'),
                           dense: true,
                         ),
                         ListTile(
                           leading: const FaIcon(FontAwesomeIcons.microchip),
-                          title: Text(config.bios?.name ?? 'Default (SeaBIOS)'),
+                          title: Text(config.bios?.name ?? '默认（SeaBIOS）'),
                           subtitle: const Text('BIOS'),
                           dense: true,
                         ),
                         ListTile(
                           leading: const FaIcon(FontAwesomeIcons.gears),
                           dense: true,
-                          title: Text(config.machine ?? 'Default (i440fx)'),
-                          subtitle: const Text('Machine Type'),
+                          title: Text(config.machine ?? '默认（i440fx）'),
+                          subtitle: const Text('机器类型'),
                         ),
                         ListTile(
                           leading: const FaIcon(FontAwesomeIcons.database),
-                          title: Text(
-                            config.scsihw?.name ?? 'Default (LSI 53C895A)',
-                          ),
-                          subtitle: const Text('SCSI Controller'),
+                          title: Text(config.scsihw?.name ?? '默认（LSI 53C895A）'),
+                          subtitle: const Text('SCSI 控制器'),
                           dense: true,
                         ),
                         if (config.ide != null)
@@ -222,7 +218,7 @@ class PveQemuOverview extends StatelessWidget {
                                 FontAwesomeIcons.compactDisc,
                               ),
                               title: Text(ide),
-                              subtitle: const Text('CD/DVD Drive'),
+                              subtitle: const Text('CD/DVD 光驱'),
                               dense: true,
                             ),
                         if (config.scsi != null)
@@ -230,7 +226,7 @@ class PveQemuOverview extends StatelessWidget {
                             ListTile(
                               leading: const FaIcon(FontAwesomeIcons.hardDrive),
                               title: Text(scsi),
-                              subtitle: const Text('Hard Disk'),
+                              subtitle: const Text('硬盘'),
                               dense: true,
                             ),
                         if (config.net != null)
@@ -238,7 +234,7 @@ class PveQemuOverview extends StatelessWidget {
                             ListTile(
                               leading: const FaIcon(FontAwesomeIcons.ethernet),
                               dense: true,
-                              subtitle: const Text('Network Device'),
+                              subtitle: const Text('网络设备'),
                               title: Text(net),
                             ),
                       ],

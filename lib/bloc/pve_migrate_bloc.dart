@@ -49,12 +49,12 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
     if (event is StartMigration) {
       if (latestState.targetNodeID == null ||
           latestState.targetNodeID!.isEmpty) {
-        yield* showError("Target is mandatory");
+        yield* showError("目标节点为必填项。");
         return;
       }
 
       if (latestState.targetNodeID == latestState.nodeID) {
-        yield* showError("Target can't be source node");
+        yield* showError("目标节点不能与源节点相同。");
         return;
       }
 
@@ -127,7 +127,7 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
         PveMigrateCondition(
           (b) => b
             ..severity = PveMigrateSeverity.warning
-            ..message = "Couldn't get migration preconditions from API!",
+            ..message = "无法从 API 获取迁移前置条件。",
         ),
       );
       yield latestState.rebuild((b) => b..preconditions.replace(preconditions));
@@ -145,7 +145,7 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
                 PveMigrateCondition(
                   (b) => b
                     ..severity = PveMigrateSeverity.error
-                    ..message = "Can't live migrate VM with local cloudinit disk, use shared storage instead",
+                    ..message = "虚拟机带有本地 cloudinit 磁盘，无法进行在线迁移，请改用共享存储。",
                 ),
               );
             } else {
@@ -156,7 +156,7 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
               PveMigrateCondition(
                 (b) => b
                   ..severity = PveMigrateSeverity.error
-                  ..message = "Can't migrate VM with local CD/DVD",
+                  ..message = "无法迁移带有本地 CD/DVD 的虚拟机。",
               ),
             );
           }
@@ -166,7 +166,7 @@ class PveMigrateBloc extends ProxmoxBaseBloc<PveMigrateEvent, PveMigrateState> {
               (b) => b
                 ..severity = PveMigrateSeverity.warning
                 ..message =
-                    "Migration with local disk might take long: ${Renderers.formatSize(disk['size'])}",
+                    "使用本地磁盘迁移可能耗时较长：${Renderers.formatSize(disk['size'])}",
             ),
           );
         }

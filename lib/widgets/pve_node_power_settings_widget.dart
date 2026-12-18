@@ -25,10 +25,10 @@ class PveNodePowerSettings extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.autorenew),
                     title: const Text(
-                      "Reboot",
+                      "重启",
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: const Text("Reboot Node"),
+                    subtitle: const Text("重启节点"),
                     onTap: () => confirmedAction(
                       context,
                       PveClusterResourceAction.reboot,
@@ -39,10 +39,10 @@ class PveNodePowerSettings extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.power_settings_new),
                     title: const Text(
-                      "Shutdown",
+                      "关机",
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: const Text("Shutdown Node"),
+                    subtitle: const Text("关闭节点"),
                     onTap: () => confirmedAction(
                       context,
                       PveClusterResourceAction.shutdown,
@@ -65,8 +65,11 @@ class PveNodePowerSettings extends StatelessWidget {
     PveNodeOverviewBloc bloc,
     String actionText,
   ) async {
-    String capitalizedActionText =
-        actionText[0].toUpperCase() + actionText.substring(1);
+    final actionLabel = switch (actionText) {
+      'shutdown' => '关机',
+      'reboot' => '重启',
+      _ => actionText,
+    };
     final confirmed =
         await showDialog<bool>(
           context: context,
@@ -76,21 +79,21 @@ class PveNodePowerSettings extends StatelessWidget {
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text('$capitalizedActionText node?'),
+                  Text('$actionLabel 节点？'),
                   const Icon(Icons.warning),
                 ],
               ),
               content: Text(
-                "A $actionText of '${bloc.nodeID}' might render the node and all its virtual guests unavailable for a prolonged period.",
+                '对节点「${bloc.nodeID}」执行$actionLabel可能导致该节点及其所有客户机在较长时间内不可用。',
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text("Cancel"),
+                  child: const Text("取消"),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: Text(capitalizedActionText),
+                  child: Text(actionLabel),
                 ),
               ],
             );

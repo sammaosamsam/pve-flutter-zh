@@ -66,7 +66,7 @@ class ProxmoxCapacityIndicator extends StatelessWidget {
                 ],
               ),
               Text(
-                "Total: $totalValue",
+                "总容量：$totalValue",
                 style: TextStyle(
                   color:
                       textColor ??

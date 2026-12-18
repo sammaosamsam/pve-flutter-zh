@@ -30,10 +30,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.play_arrow),
                       title: const Text(
-                        "Start",
+                        "启动",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Turn on QEMU virtual machine"),
+                      subtitle: const Text("启动 QEMU 虚拟机"),
                       onTap: () =>
                           action(context, PveClusterResourceAction.start, bloc),
                     ),
@@ -46,10 +46,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.play_arrow),
                       title: const Text(
-                        "Resume",
+                        "恢复",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Resume QEMU virtual machine"),
+                      subtitle: const Text("恢复 QEMU 虚拟机"),
                       onTap: () => action(
                         context,
                         PveClusterResourceAction.resume,
@@ -60,10 +60,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.power_settings_new),
                       title: const Text(
-                        "Shutdown",
+                        "关机",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Shutdown QEMU virtual machine"),
+                      subtitle: const Text("关闭 QEMU 虚拟机"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.shutdown,
@@ -74,10 +74,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.autorenew),
                       title: const Text(
-                        "Reboot",
+                        "重启",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Reboot QEMU virtual machine"),
+                      subtitle: const Text("重启 QEMU 虚拟机"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.reboot,
@@ -88,10 +88,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.pause),
                       title: const Text(
-                        "Pause",
+                        "暂停",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Pause QEMU virtual machine"),
+                      subtitle: const Text("暂停 QEMU 虚拟机"),
                       onTap: () => action(
                         context,
                         PveClusterResourceAction.suspend,
@@ -101,10 +101,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const FaIcon(FontAwesomeIcons.download),
                       title: const Text(
-                        "Hibernate",
+                        "休眠",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Hibernate QEMU virtual machine"),
+                      subtitle: const Text("休眠 QEMU 虚拟机"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.hibernate,
@@ -115,10 +115,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.stop),
                       title: const Text(
-                        "Stop",
+                        "停止",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Stop QEMU virtual machine"),
+                      subtitle: const Text("停止 QEMU 虚拟机"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.stop,
@@ -129,10 +129,10 @@ class PveQemuPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const FaIcon(FontAwesomeIcons.bolt),
                       title: const Text(
-                        "Reset",
+                        "重置",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Reset QEMU virtual machine"),
+                      subtitle: const Text("重置 QEMU 虚拟机"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.reset,
@@ -165,7 +165,14 @@ class PveQemuPowerSettings extends StatelessWidget {
     PveQemuOverviewBloc bloc,
     String actionText,
   ) async {
-    final capitalized = actionText[0].toUpperCase() + actionText.substring(1);
+    final actionLabel = switch (actionText) {
+      'shutdown' => '关机',
+      'reboot' => '重启',
+      'stop' => '停止',
+      'reset' => '重置',
+      'hibernate' => '休眠',
+      _ => actionText,
+    };
     final confirmed =
         await showDialog<bool>(
           context: context,
@@ -173,21 +180,19 @@ class PveQemuPowerSettings extends StatelessWidget {
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text('$capitalized VM ${bloc.guestID}?'),
+                Text('$actionLabel 虚拟机 ${bloc.guestID}？'),
                 const Icon(Icons.warning),
               ],
             ),
-            content: Text(
-              "Do you really want to $actionText VM '${bloc.guestID}'?",
-            ),
+            content: Text('确定要对虚拟机「${bloc.guestID}」执行$actionLabel操作吗？'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: const Text('取消'),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(capitalized),
+                child: Text(actionLabel),
               ),
             ],
           ),

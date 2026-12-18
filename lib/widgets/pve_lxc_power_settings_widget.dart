@@ -29,10 +29,10 @@ class PveLxcPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.play_arrow),
                       title: const Text(
-                        "Start",
+                        "启动",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Turn on LXC container"),
+                      subtitle: const Text("启动 LXC 容器"),
                       onTap: () => action(
                         context,
                         PveClusterResourceAction.start,
@@ -43,10 +43,10 @@ class PveLxcPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.power_settings_new),
                       title: const Text(
-                        "Shutdown",
+                        "关机",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Turn off LXC container"),
+                      subtitle: const Text("关闭 LXC 容器"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.shutdown,
@@ -57,10 +57,10 @@ class PveLxcPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.loop),
                       title: const Text(
-                        "Reboot",
+                        "重启",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Reboot LXC container"),
+                      subtitle: const Text("重启 LXC 容器"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.reboot,
@@ -71,10 +71,10 @@ class PveLxcPowerSettings extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.stop),
                       title: const Text(
-                        "Stop",
+                        "停止",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: const Text("Stop LXC container"),
+                      subtitle: const Text("停止 LXC 容器"),
                       onTap: () => confirmedAction(
                         context,
                         PveClusterResourceAction.stop,
@@ -107,7 +107,12 @@ class PveLxcPowerSettings extends StatelessWidget {
     PveLxcOverviewBloc bloc,
     String actionText,
   ) async {
-    final capitalized = actionText[0].toUpperCase() + actionText.substring(1);
+    final actionLabel = switch (actionText) {
+      'shutdown' => '关机',
+      'reboot' => '重启',
+      'stop' => '停止',
+      _ => actionText,
+    };
     final confirmed =
         await showDialog<bool>(
           context: context,
@@ -115,21 +120,19 @@ class PveLxcPowerSettings extends StatelessWidget {
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text('$capitalized CT ${bloc.guestID}?'),
+                Text('$actionLabel 容器 ${bloc.guestID}？'),
                 const Icon(Icons.warning),
               ],
             ),
-            content: Text(
-              "Do you really want to $actionText container '${bloc.guestID}'?",
-            ),
+            content: Text('确定要对容器「${bloc.guestID}」执行$actionLabel操作吗？'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancel'),
+                child: const Text('取消'),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(capitalized),
+                child: Text(actionLabel),
               ),
             ],
           ),

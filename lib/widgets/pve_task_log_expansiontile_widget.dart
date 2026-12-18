@@ -56,7 +56,7 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
         ? (widget.headerColorExpanded ?? colorScheme.onSurface)
         : (widget.headerColor ?? colorScheme.onSurfaceVariant);
 
-    final taskText = widget.showMorePage != null ? 'Last Task' : 'Task';
+    final taskText = widget.showMorePage != null ? '最近任务' : '任务';
 
     return ExpansionTile(
       onExpansionChanged: (value) {
@@ -80,7 +80,7 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
             : headerColor,
       ),
       title: Text(
-        '$taskText: ${widget.task.type}',
+        '$taskText：${widget.task.type}',
         style: TextStyle(color: headerColor),
       ),
       subtitle: isFinished
@@ -97,23 +97,23 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
         ListTile(
           leading: const Icon(Icons.person),
           title: Text(widget.task.user),
-          subtitle: const Text('User'),
+          subtitle: const Text('用户'),
         ),
         ListTile(
           leading: const Icon(Icons.timer),
           title: Text(DateFormat.Md().add_Hms().format(widget.task.startTime)),
-          subtitle: const Text('Start time'),
+          subtitle: const Text('开始时间'),
         ),
         ListTile(
           leading: const Icon(Icons.timelapse),
           title: Text(Renderers.renderDuration(duration)),
-          subtitle: const Text('Duration'),
+          subtitle: const Text('持续时间'),
         ),
         ListTile(
           leading: const Icon(Icons.description),
           title: Text(widget.task.status),
           dense: true,
-          subtitle: const Text('Shortlog'),
+          subtitle: const Text('简短日志'),
         ),
         Padding(
           padding: const EdgeInsets.only(right: 8, bottom: 8),
@@ -128,7 +128,7 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
                     context,
                   ).push(_createTaskLogRoute(taskLogBloc, widget.showMorePage)),
                   icon: const Icon(Icons.format_list_bulleted),
-                  label: const Text('More Tasks'),
+                  label: const Text('更多任务'),
                 ),
               OutlinedButton.icon(
                 onPressed: () => showTaskLogBottomSheet(
@@ -138,7 +138,7 @@ class _PveTaskExpansionTileState extends State<PveTaskExpansionTile> {
                   widget.task.upid,
                 ),
                 icon: const Icon(Icons.article),
-                label: const Text('Full Log'),
+                label: const Text('完整日志'),
               ),
             ],
           ),

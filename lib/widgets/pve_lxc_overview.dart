@@ -59,7 +59,7 @@ class PveLxcOverview extends StatelessWidget {
           final status = state.currentStatus;
           final config = state.config;
           return Scaffold(
-            appBar: PveAppBar(title: Text(config?.hostname ?? 'CT $guestID')),
+            appBar: PveAppBar(title: Text(config?.hostname ?? '容器 $guestID')),
             backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
             body: SingleChildScrollView(
               child: Column(
@@ -69,7 +69,7 @@ class PveLxcOverview extends StatelessWidget {
                         ? PveGuestHeaderRRDPageView(rrdData: state.rrdData)
                         : Center(
                             child: Text(
-                              "TEMPLATE",
+                              "模板",
                               style: TextStyle(
                                 color: Theme.of(context)
                                     .colorScheme
@@ -80,7 +80,7 @@ class PveLxcOverview extends StatelessWidget {
                     width: width,
                     guestID: guestID,
                     guestStatus: status?.getLxcStatus(),
-                    guestName: config?.hostname ?? 'CT $guestID',
+                    guestName: config?.hostname ?? '容器 $guestID',
                     guestNodeID: state.nodeID,
                     guestType: 'lxc',
                     ha: status?.ha,
@@ -119,13 +119,13 @@ class PveLxcOverview extends StatelessWidget {
                         children: <Widget>[
                           if (!(status?.template ?? false))
                             ActionCard.withIcon(
-                              'Power Settings',
+                              '电源设置',
                               Icons.power_settings_new,
                               () => showPowerMenuBottomSheet(context, lxcBloc),
                             ),
                           if (!(status?.template ?? false))
                             ActionCard.withIcon(
-                              'Console',
+                              '控制台',
                               Icons.queue_play_next,
                               () => showConsoleMenuBottomSheet(
                                 context,
@@ -136,7 +136,7 @@ class PveLxcOverview extends StatelessWidget {
                               ),
                             ),
                           ActionCard.withIcon(
-                            'Options',
+                            '选项',
                             Icons.settings,
                             () => Navigator.of(context).push(
                               MaterialPageRoute(
@@ -148,7 +148,7 @@ class PveLxcOverview extends StatelessWidget {
                           ),
                           if (!resourceBloc.latestState.isStandalone)
                             ActionCard.withFaIcon(
-                              'Migrate',
+                              '迁移',
                               FontAwesomeIcons.paperPlane,
                               () => Navigator.of(context).push(
                                 _createMigrationRoute(
@@ -159,7 +159,7 @@ class PveLxcOverview extends StatelessWidget {
                               ),
                             ),
                           ActionCard.withFaIcon(
-                            'Backup',
+                            '备份',
                             FontAwesomeIcons.floppyDisk,
                             () => Navigator.of(context).push(
                               _createBackupRoute(
@@ -176,7 +176,7 @@ class PveLxcOverview extends StatelessWidget {
                   if (config != null) ...[
                     PveResourceDataCardWidget(
                       title: const Text(
-                        'Resources',
+                        '资源',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
@@ -186,19 +186,19 @@ class PveLxcOverview extends StatelessWidget {
                         ListTile(
                           leading: const FaIcon(FontAwesomeIcons.memory),
                           title: Text('${config.memory}'),
-                          subtitle: const Text('Memory'),
+                          subtitle: const Text('内存'),
                           dense: true,
                         ),
                         ListTile(
                           leading: const Icon(Icons.cached),
                           title: Text('${config.swap}'),
-                          subtitle: const Text('Swap'),
+                          subtitle: const Text('交换分区'),
                           dense: true,
                         ),
                         ListTile(
                           leading: const Icon(Icons.memory),
-                          title: Text('${config.cores ?? 'unlimited'}'),
-                          subtitle: const Text('Cores'),
+                          title: Text('${config.cores ?? '无限制'}'),
+                          subtitle: const Text('核心'),
                           dense: true,
                         ),
                         ListTile(
@@ -210,7 +210,7 @@ class PveLxcOverview extends StatelessWidget {
                     ),
                     PveResourceDataCardWidget(
                       title: const Text(
-                        'Network',
+                        '网络',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 20,
@@ -238,18 +238,16 @@ class PveLxcOverview extends StatelessWidget {
                         ListTile(
                           leading: const FaIcon(FontAwesomeIcons.globe),
                           dense: true,
-                          title: Text(
-                            config.searchdomain ?? 'Use host settings',
-                          ),
-                          subtitle: const Text('DNS Domain'),
+                          title: Text(config.searchdomain ?? '使用主机设置'),
+                          subtitle: const Text('DNS 域名'),
                         ),
                         ListTile(
                           leading: const FaIcon(
                             FontAwesomeIcons.magnifyingGlass,
                           ),
                           dense: true,
-                          title: Text(config.nameserver ?? 'Use host settings'),
-                          subtitle: const Text('DNS Server'),
+                          title: Text(config.nameserver ?? '使用主机设置'),
+                          subtitle: const Text('DNS 服务器'),
                         ),
                       ],
                     ),

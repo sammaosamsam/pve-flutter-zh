@@ -223,7 +223,7 @@ class _MyAppState extends State<MyApp> {
                             title: const Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: <Widget>[
-                                Text('Error'),
+                                Text('错误'),
                                 Icon(Icons.warning),
                               ],
                             ),

@@ -33,7 +33,7 @@ class _PveFileSelectorState extends State<PveFileSelector> {
   Widget build(BuildContext context) {
     return ProxmoxLayoutBuilder(
       builder: (context, layout) => Scaffold(
-        appBar: PveAppBar(title: const Text("Storage")),
+        appBar: PveAppBar(title: const Text("存储")),
         body: PveFileSelectorWidget(
           isSelector: widget.isSelector,
           fBloc: widget.fBloc,
@@ -125,7 +125,7 @@ class PveFileSelectorWidget extends StatelessWidget {
                           width: MediaQuery.of(context).size.width * 0.9,
                         );
                       }
-                      return const Center(child: Text('No storage available'));
+                      return const Center(child: Text('无可用存储'));
                     },
                   ),
             ),
@@ -141,7 +141,7 @@ class PveFileSelectorWidget extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
                             Text(
-                              "Content",
+                              "内容",
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.bold,
@@ -177,7 +177,7 @@ class PveFileSelectorWidget extends StatelessWidget {
                           TextField(
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
-                              labelText: 'Search',
+                              labelText: '搜索',
                             ),
                             autofocus: true,
                             onChanged: (searchTerm) => fBloc!.events.add(
@@ -305,7 +305,7 @@ class PveStorageCard extends StatelessWidget {
                       child: Align(
                         alignment: FractionalOffset.bottomCenter,
                         child: Text(
-                          "Storage offline",
+                          "存储已离线",
                           style: TextStyle(
                             color: Theme.of(context)
                                 .colorScheme
@@ -346,11 +346,11 @@ class FileSelectorContentView extends StatelessWidget {
     }
 
     if (content!.isEmpty && storageSelected) {
-      return const Center(child: Text("Nothing found"));
+      return const Center(child: Text("未找到内容"));
     }
 
     if (content!.isEmpty && !storageSelected) {
-      return const Center(child: Text("Please select a storage"));
+      return const Center(child: Text("请选择存储"));
     }
 
     if (gridView!) {

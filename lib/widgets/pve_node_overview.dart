@@ -54,7 +54,7 @@ class PveNodeOverview extends StatelessWidget {
         return Scaffold(
           appBar: PveAppBar(
             title: Text(
-              "Node $nodeID",
+              "节点 $nodeID",
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -75,7 +75,7 @@ class PveNodeOverview extends StatelessWidget {
                         itemBuilder: (context, item) {
                           final page = item + 1;
                           final pageIndicator = Text(
-                            '$page of 4',
+                            '第 $page 页，共 4 页',
                             style: const TextStyle(
                               color: Colors.white54,
                               fontWeight: FontWeight.w500,
@@ -110,7 +110,7 @@ class PveNodeOverview extends StatelessWidget {
                               if (item == 1)
                                 Expanded(
                                   child: PveRRDChart(
-                                    title: 'Memory',
+                                    title: '内存',
                                     subtitle: Renderers.formatSize(
                                       rrd.last.memused ?? 0,
                                     ),
@@ -132,7 +132,7 @@ class PveNodeOverview extends StatelessWidget {
                               if (item == 2)
                                 Expanded(
                                   child: PveRRDChart(
-                                    title: 'I/O wait',
+                                    title: 'I/O 等待',
                                     subtitle:
                                         rrd.last.iowait?.toStringAsFixed(2) ??
                                         '0',
@@ -151,7 +151,7 @@ class PveNodeOverview extends StatelessWidget {
                               if (item == 3)
                                 Expanded(
                                   child: PveRRDChart(
-                                    title: 'Load',
+                                    title: '负载',
                                     subtitle:
                                         rrd.last.loadavg?.toStringAsFixed(2) ??
                                         '0',
@@ -211,7 +211,7 @@ class PveNodeOverview extends StatelessWidget {
                             size: 55,
                             color: Colors.white24,
                           ),
-                          title: 'Power Settings',
+                          title: '电源设置',
                           onTap: () => showPowerMenuBottomSheet(context, nBloc),
                         ),
                         ActionCard(
@@ -220,7 +220,7 @@ class PveNodeOverview extends StatelessWidget {
                             size: 55,
                             color: Colors.white24,
                           ),
-                          title: 'Console',
+                          title: '控制台',
                           onTap: () => showConsoleMenuBottomSheet(
                             context,
                             nBloc.apiClient,
@@ -237,7 +237,7 @@ class PveNodeOverview extends StatelessWidget {
                   expandable: false,
                   showTitleTrailing: true,
                   title: const Text(
-                    'Summary',
+                    '概要',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   titleTrailing: Text(
@@ -249,8 +249,8 @@ class PveNodeOverview extends StatelessWidget {
                   children: [
                     ListTile(
                       dense: true,
-                      title: Text(status?.kversion ?? 'unknown'),
-                      subtitle: const Text('Kernel'),
+                      title: Text(status?.kversion ?? '未知'),
+                      subtitle: const Text('内核'),
                     ),
                     if (status?.cpuinfo != null)
                       ListTile(
@@ -258,15 +258,13 @@ class PveNodeOverview extends StatelessWidget {
                         title: Text(
                           '${status!.cpuinfo.cpus} x ${status.cpuinfo.model}',
                         ),
-                        subtitle: Text(
-                          'CPU Information (Socket: ${status.cpuinfo.sockets})',
-                        ),
+                        subtitle: Text('CPU 信息（插槽数：${status.cpuinfo.sockets}）'),
                       ),
                     if (status?.ksm.shared ?? false)
                       CheckboxListTile(
                         dense: true,
                         value: status?.ksm.shared ?? false,
-                        title: const Text('Kernel same-page merging (KSM)'),
+                        title: const Text('内核同页合并（KSM）'),
                         onChanged: null,
                       ),
                     if (status?.rootfs != null) ...[
@@ -274,7 +272,7 @@ class PveNodeOverview extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: ListTile(
-                          title: const Text('HD space (root)'),
+                          title: const Text('硬盘空间（根分区）'),
                           subtitle: ProxmoxCapacityIndicator(
                             icon: FaIcon(
                               FontAwesomeIcons.solidHardDrive,
@@ -300,15 +298,14 @@ class PveNodeOverview extends StatelessWidget {
                   showTitleTrailing: !state.allServicesRunning,
                   titleTrailing: const Icon(Icons.warning),
                   title: const Text(
-                    'Services',
+                    '服务',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      if (state.allServicesRunning) const Text('All running'),
-                      if (!state.allServicesRunning)
-                        const Text('One or more not running'),
+                      if (state.allServicesRunning) const Text('全部运行中'),
+                      if (!state.allServicesRunning) const Text('一个或多个服务未运行'),
                       const Divider(),
                     ],
                   ),
@@ -334,21 +331,19 @@ class PveNodeOverview extends StatelessWidget {
                   showTitleTrailing: state.updates.isNotEmpty,
                   titleTrailing: const Icon(Icons.info_outline),
                   title: const Text(
-                    'Updates',
+                    '更新',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       if (state.updatesQueryPermissionFailure)
-                        const Text('Lacking permission to query updates'),
+                        const Text('缺少查询更新的权限'),
                       if (state.updates.isEmpty &&
                           !state.updatesQueryPermissionFailure)
-                        const Text('No updates available'),
+                        const Text('没有可用更新'),
                       if (state.updates.isNotEmpty)
-                        Text(
-                          '${state.updates.length} packages are ready to update',
-                        ),
+                        Text('${state.updates.length} 个软件包可更新'),
                       if (!state.updatesQueryPermissionFailure) const Divider(),
                     ],
                   ),
@@ -366,7 +361,7 @@ class PveNodeOverview extends StatelessWidget {
                                 onPressed: () => showDialog(
                                   context: context,
                                   builder: (context) => SimpleDialog(
-                                    title: const Text('Description'),
+                                    title: const Text('描述'),
                                     contentPadding: const EdgeInsets.all(24),
                                     children: <Widget>[
                                       Text(
@@ -389,14 +384,14 @@ class PveNodeOverview extends StatelessWidget {
                 PveResourceDataCardWidget(
                   expandable: false,
                   title: const Text(
-                    'Disks',
+                    '磁盘',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   showTitleTrailing: !state.allDisksHealthy,
                   titleTrailing: const Icon(Icons.warning),
                   subtitle: state.allDisksHealthy
-                      ? const Text('No health issues')
-                      : const Text('Check disks, health error indicated!'),
+                      ? const Text('无健康问题')
+                      : const Text('请检查磁盘，提示存在健康错误！'),
                   children:
                       state.disks
                           .map(
@@ -409,29 +404,29 @@ class PveNodeOverview extends StatelessWidget {
                                     : Colors.red,
                               ),
                               title: Text(
-                                '${(d.type ?? 'unknown').toUpperCase()}: ${d.devPath ?? '-'}',
+                                '${(d.type ?? '未知').toUpperCase()}: ${d.devPath ?? '-'}',
                               ),
                               subtitle: Text(
-                                'Usage: ${d.used ?? '-'} ${Renderers.formatSize(d.size ?? 0)}',
+                                '已用：${d.used ?? '-'} ${Renderers.formatSize(d.size ?? 0)}',
                               ),
                               trailing: IconButton(
                                 icon: const Icon(Icons.info),
                                 onPressed: () => showDialog(
                                   context: context,
                                   builder: (context) => SimpleDialog(
-                                    title: const Text('Details'),
+                                    title: const Text('详情'),
                                     contentPadding: const EdgeInsets.all(24),
                                     children: <Widget>[
                                       ListTile(
-                                        title: const Text("Device"),
+                                        title: const Text("设备"),
                                         subtitle: Text(d.devPath ?? '-'),
                                       ),
                                       ListTile(
-                                        title: const Text("Type"),
-                                        subtitle: Text(d.type ?? 'unknown'),
+                                        title: const Text("类型"),
+                                        subtitle: Text(d.type ?? '未知'),
                                       ),
                                       ListTile(
-                                        title: const Text("Usage"),
+                                        title: const Text("已用"),
                                         subtitle: Text(d.used ?? '-'),
                                       ),
                                       ListTile(
@@ -439,19 +434,19 @@ class PveNodeOverview extends StatelessWidget {
                                         subtitle: Text(d.gpt.toString()),
                                       ),
                                       ListTile(
-                                        title: const Text("Model"),
+                                        title: const Text("型号"),
                                         subtitle: Text(d.model ?? '-'),
                                       ),
                                       ListTile(
-                                        title: const Text("Serial"),
+                                        title: const Text("序列号"),
                                         subtitle: Text(d.serial ?? '-'),
                                       ),
                                       ListTile(
                                         title: const Text("S.M.A.R.T"),
-                                        subtitle: Text(d.health ?? 'UNKNOWN'),
+                                        subtitle: Text(d.health ?? '未知'),
                                       ),
                                       ListTile(
-                                        title: const Text("Wearout"),
+                                        title: const Text("磨损率"),
                                         subtitle: Text(d.wearoutPercentage),
                                       ),
                                     ],

@@ -28,7 +28,7 @@ class PveWelcomePageLast extends StatelessWidget {
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text("Enjoy the app"),
+                        const Text("祝您使用愉快"),
                         const Padding(
                           padding: EdgeInsets.all(8.0),
                           child: Icon(
@@ -45,7 +45,7 @@ class PveWelcomePageLast extends StatelessWidget {
                               backgroundColor: ProxmoxColors.orange,
                               foregroundColor: Colors.white,
                             ),
-                            child: const Text("Start"),
+                            child: const Text("开始"),
                           ),
                         ),
                       ],
@@ -56,7 +56,7 @@ class PveWelcomePageLast extends StatelessWidget {
                       child: Column(
                         children: [
                           const Text(
-                            'If you have suggestions or experience any problems, please contact us via',
+                            '如果您有建议或遇到任何问题，请通过以下方式联系我们：',
                             textAlign: TextAlign.center,
                           ),
                           Row(
@@ -72,7 +72,7 @@ class PveWelcomePageLast extends StatelessWidget {
                                   ),
                                   foregroundColor: Colors.white,
                                 ),
-                                child: const Text('Forum'),
+                                child: const Text('论坛'),
                               ),
                               OutlinedButton(
                                 onPressed: () => {launchUrl(Links.pveUserList)},
@@ -82,7 +82,7 @@ class PveWelcomePageLast extends StatelessWidget {
                                   ),
                                   foregroundColor: Colors.white,
                                 ),
-                                child: const Text('User Mailing List'),
+                                child: const Text('用户邮件列表'),
                               ),
                             ],
                           ),

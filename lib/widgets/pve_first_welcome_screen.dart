@@ -87,7 +87,7 @@ class _PveWelcomeState extends State<PveWelcome> {
           foregroundColor: _buttonTextColor,
           disabledForegroundColor: _buttonDisabledTextColor,
         ),
-        child: const Text("Done"),
+        child: const Text("完成"),
         onPressed: () {
           skipDone();
         },
@@ -104,7 +104,7 @@ class _PveWelcomeState extends State<PveWelcome> {
             curve: _pageChangeCurve,
           );
         },
-        child: const Text("Next"),
+        child: const Text("下一步"),
       );
     }
   }
@@ -119,7 +119,7 @@ class _PveWelcomeState extends State<PveWelcome> {
         onPressed: () {
           skipDone();
         },
-        child: const Text('Skip'),
+        child: const Text('跳过'),
       );
     } else {
       return TextButton(
@@ -127,7 +127,7 @@ class _PveWelcomeState extends State<PveWelcome> {
           foregroundColor: _buttonTextColor,
           disabledForegroundColor: _buttonDisabledTextColor,
         ),
-        child: const Text("Prev"),
+        child: const Text("上一步"),
         onPressed: () {
           _controller!.previousPage(
             duration: _pageChangeDuration,

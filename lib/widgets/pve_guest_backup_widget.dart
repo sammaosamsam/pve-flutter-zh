@@ -27,7 +27,7 @@ class PveGuestBackupWidget extends StatelessWidget {
     final sBloc = Provider.of<PveStorageSelectorBloc>(context);
     final fBloc = Provider.of<PveFileSelectorBloc>(context);
     return Scaffold(
-      appBar: PveAppBar(title: Text("Backup $guestID")),
+      appBar: PveAppBar(title: Text("备份 $guestID")),
       body: Column(
         children: [
           StreamListener<PveStorageSelectorState>(
@@ -88,7 +88,7 @@ class PveGuestBackupWidget extends StatelessWidget {
                           width: MediaQuery.of(context).size.width * 0.9,
                         );
                       }
-                      return const Center(child: Text('No storage available'));
+                      return const Center(child: Text('无可用存储'));
                     },
                   ),
             ),
@@ -107,7 +107,7 @@ class PveGuestBackupWidget extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              "Recent backups",
+                              "最近的备份",
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.bold,
@@ -130,7 +130,7 @@ class PveGuestBackupWidget extends StatelessWidget {
                         TextField(
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
-                            labelText: 'Search',
+                            labelText: '搜索',
                           ),
                           autofocus: true,
                           onChanged: (searchTerm) => fBloc.events.add(
@@ -159,7 +159,7 @@ class PveGuestBackupWidget extends StatelessWidget {
               .push(_createBackupNowRoute(sBloc, guestID));
           fBloc.events.add(LoadStorageContent());
         },
-        label: const Text("Backup now"),
+        label: const Text("立即备份"),
       ),
     );
   }
@@ -185,13 +185,11 @@ class PveGuestBackupContent extends StatelessWidget {
     }
 
     if (content!.isEmpty && storageSelected!) {
-      return const Center(
-        child: Text("No existing backup file for guest found"),
-      );
+      return const Center(child: Text("未找到该客户机的现有备份文件"));
     }
 
     if (content!.isEmpty && !storageSelected!) {
-      return const Center(child: Text("Please select a target storage"));
+      return const Center(child: Text("请选择目标存储"));
     }
 
     return ListView.builder(
@@ -251,7 +249,7 @@ class PveGuestBackupContent extends StatelessWidget {
                 ),
               ),
               ListTile(
-                title: const Text("Selection:"),
+                title: const Text("已选："),
                 subtitle: Text(volid!),
                 trailing: Text(Renderers.formatSize(filesize)),
               ),
@@ -263,15 +261,15 @@ class PveGuestBackupContent extends StatelessWidget {
                       OutlinedButton.icon(
                         onPressed: null,
                         icon: const Icon(Icons.restore),
-                        label: const Text("Restore"),
+                        label: const Text("还原"),
                       ),
                       OutlinedButton.icon(
                         onPressed: () async {
                           final guard =
                               await _showConfirmDialog(
                                 context,
-                                'Attention',
-                                'Do you really want to delete this backup?',
+                                '注意',
+                                '确定要删除此备份吗？',
                               ) ??
                               false;
                           if (guard) {
@@ -280,13 +278,13 @@ class PveGuestBackupContent extends StatelessWidget {
                           }
                         },
                         icon: const Icon(Icons.delete),
-                        label: const Text("Remove"),
+                        label: const Text("移除"),
                       ),
                       OutlinedButton.icon(
                         onPressed: () =>
                             _showConfigurationDialog(context, fBloc, volid),
                         icon: const Icon(Icons.featured_play_list),
-                        label: const Text("Show Configuration"),
+                        label: const Text("查看配置"),
                       ),
                     ],
                   ),
@@ -313,14 +311,14 @@ class PveGuestBackupContent extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text(
-              'Cancel',
+              '取消',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text(
-              'Confirm',
+              '确定',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -379,7 +377,7 @@ class _PveConfigurationDialogState extends State<PveConfigurationDialog> {
         Widget content;
         if (snapshot.hasError) {
           content = SingleChildScrollView(
-            child: Text('Failed to load configuration: ${snapshot.error}'),
+            child: Text('加载配置失败：${snapshot.error}'),
           );
         } else if (snapshot.connectionState != ConnectionState.done) {
           content = const SizedBox(
@@ -388,18 +386,18 @@ class _PveConfigurationDialogState extends State<PveConfigurationDialog> {
           );
         } else {
           content = SingleChildScrollView(
-            child: Text(snapshot.data ?? 'No configuration available'),
+            child: Text(snapshot.data ?? '无可用配置'),
           );
         }
         return AlertDialog(
           insetPadding: const EdgeInsets.all(4),
-          title: const Text("Configuration"),
+          title: const Text("配置"),
           content: content,
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text(
-                'Close',
+                '关闭',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -424,10 +422,10 @@ class _PveBackupFormState extends State<PveBackupForm> {
   PveVZDumpModeType? mode = PveVZDumpModeType.suspend;
   PveVZDumpCompressionType? compression = PveVZDumpCompressionType.zstd;
   static const compTypes = [
-    {'type': PveVZDumpCompressionType.none, 'name': 'none'},
-    {'type': PveVZDumpCompressionType.gzip, 'name': 'GZIP (good)'},
-    {'type': PveVZDumpCompressionType.lzo, 'name': 'LZO (fast)'},
-    {'type': PveVZDumpCompressionType.zstd, 'name': 'ZSTD (fast & good)'},
+    {'type': PveVZDumpCompressionType.none, 'name': '无'},
+    {'type': PveVZDumpCompressionType.gzip, 'name': 'GZIP（较好）'},
+    {'type': PveVZDumpCompressionType.lzo, 'name': 'LZO（较快）'},
+    {'type': PveVZDumpCompressionType.zstd, 'name': 'ZSTD（快且好）'},
   ];
   TextEditingController? emailToController;
   bool enableSubmitButton = true;
@@ -457,7 +455,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
           ),
           backgroundColor: Colors.transparent,
           title: Text(
-            "Schedule backup",
+            "计划备份",
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
@@ -474,7 +472,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
             child: Column(
               children: [
                 PveStorageSelectorDropdown(
-                  labelText: 'Storage',
+                  labelText: '存储',
                   sBloc: widget.sBloc,
                   allowBlank: false,
                 ),
@@ -482,14 +480,14 @@ class _PveBackupFormState extends State<PveBackupForm> {
                 _createCompressionDropdown(),
                 TextFormField(
                   decoration: const InputDecoration(
-                    labelText: 'Email to',
+                    labelText: '收件邮箱',
                     helperText: ' ',
                   ),
                   controller: emailToController,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (value) {
                     if (value!.isNotEmpty && !Validators.isValidEmail(value)) {
-                      return 'Please enter valid email address';
+                      return '请输入有效的邮箱地址';
                     }
                     return null;
                   },
@@ -523,7 +521,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
                         }
                       : null,
                   icon: const Icon(Icons.save),
-                  label: const Text('Start backup now'),
+                  label: const Text('立即开始备份'),
                 ),
               ],
             ),
@@ -559,7 +557,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
           node,
           jobId,
           icon: const Icon(Icons.save),
-          jobTitle: Text('Backup $guestId'),
+          jobTitle: Text('备份 $guestId'),
         );
         if (mounted) Navigator.of(context).pop();
       }
@@ -577,7 +575,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
       _scaffoldKey.currentState!.showSnackBar(
         SnackBar(
           content: Text(
-            "Error: Could not start backup",
+            "错误：无法启动备份",
             style: ThemeData.dark().textTheme.labelLarge,
           ),
           backgroundColor: ThemeData.dark().colorScheme.error,
@@ -588,7 +586,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
 
   Widget _createModeDropdown() {
     return DropdownButtonFormField(
-      decoration: const InputDecoration(labelText: 'Mode', helperText: ' '),
+      decoration: const InputDecoration(labelText: '模式', helperText: ' '),
       items: <DropdownMenuItem<PveVZDumpModeType>>[
         for (var mode in PveVZDumpModeType.values)
           DropdownMenuItem(value: mode, child: Text(mode.name.toUpperCase())),
@@ -603,10 +601,7 @@ class _PveBackupFormState extends State<PveBackupForm> {
 
   Widget _createCompressionDropdown() {
     return DropdownButtonFormField(
-      decoration: const InputDecoration(
-        labelText: 'Compression',
-        helperText: ' ',
-      ),
+      decoration: const InputDecoration(labelText: '压缩方式', helperText: ' '),
       items: <DropdownMenuItem<PveVZDumpCompressionType>>[
         for (var comp in compTypes)
           DropdownMenuItem(

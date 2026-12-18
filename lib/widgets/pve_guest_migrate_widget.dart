@@ -26,7 +26,7 @@ class PveGuestMigrate extends StatelessWidget {
         return Scaffold(
           appBar: PveAppBar(
             title: const Text(
-              "Migration",
+              "迁移",
               style: TextStyle(color: Colors.white, fontSize: 25),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -59,11 +59,13 @@ class PveGuestMigrate extends StatelessWidget {
                       ListTile(
                         leading: const FaIcon(FontAwesomeIcons.globe),
                         title: Text(
-                          'Mode',
+                          '模式',
                           style: TextStyle(color: colorScheme.onPrimary),
                         ),
                         subtitle: Text(
-                          migrateState.mode.name,
+                          migrateState.mode == PveMigrationMode.online
+                              ? '在线迁移'
+                              : '离线迁移',
                           style: TextStyle(
                             color: colorScheme.onPrimary.withValues(
                               alpha: 0.66,
@@ -74,7 +76,7 @@ class PveGuestMigrate extends StatelessWidget {
                       ListTile(
                         leading: const FaIcon(FontAwesomeIcons.mapPin),
                         title: Text(
-                          'Source',
+                          '源',
                           style: TextStyle(color: colorScheme.onPrimary),
                         ),
                         subtitle: Text(
@@ -129,7 +131,7 @@ class PveGuestMigrate extends StatelessWidget {
                   },
                   label: migrateState.inProgress
                       ? const Text('')
-                      : const Text('Start'),
+                      : const Text('开始'),
                   icon: migrateState.inProgress
                       ? const Icon(Icons.more_horiz)
                       : const Icon(Icons.send),
@@ -170,7 +172,7 @@ class _MigrateTargetSelector extends StatelessWidget {
       builder: (context, state) {
         return ListTile(
           leading: const Icon(Icons.fiber_new),
-          title: Text('Target', style: TextStyle(color: titleColor)),
+          title: Text('目标', style: TextStyle(color: titleColor)),
           subtitle: DropdownButtonFormField(
             decoration: InputDecoration(
               enabledBorder: UnderlineInputBorder(
@@ -190,7 +192,7 @@ class _MigrateTargetSelector extends StatelessWidget {
                       ),
                       title: Text(item.nodeName),
                       subtitle: Text(
-                        'CPU: ${item.renderCpuUsage()}\nMemory: ${item.renderMemoryUsagePercent()}',
+                        'CPU: ${item.renderCpuUsage()}\n内存: ${item.renderMemoryUsagePercent()}',
                       ),
                     ),
                   ),

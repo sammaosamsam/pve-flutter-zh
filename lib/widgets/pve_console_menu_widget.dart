@@ -48,9 +48,7 @@ class PveConsoleMenu extends StatelessWidget {
                   "SPICE",
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: const Text(
-                  "Open SPICE connection file with external App",
-                ),
+                subtitle: const Text("使用外部应用打开 SPICE 连接文件"),
                 onTap: () async {
                   final tempDir = await getTemporaryDirectory();
 
@@ -72,11 +70,7 @@ class PveConsoleMenu extends StatelessWidget {
                     }
                   } catch (e) {
                     if (context.mounted) {
-                      showTextDialog(
-                        context,
-                        'SPICE connection failed',
-                        e.toString(),
-                      );
+                      showTextDialog(context, 'SPICE 连接失败', e.toString());
                     }
                     return;
                   }
@@ -84,8 +78,8 @@ class PveConsoleMenu extends StatelessWidget {
                     if (context.mounted) {
                       showTextDialog(
                         context,
-                        'Empty reply from SPICE API',
-                        'Ensure you have "${type == 'node' ? 'Sys' : 'VM'}.Console" permissions.',
+                        'SPICE API 返回空响应',
+                        '请确认您拥有「${type == 'node' ? 'Sys' : 'VM'}.Console」权限。',
                       );
                     }
                     return;
@@ -102,8 +96,8 @@ class PveConsoleMenu extends StatelessWidget {
                     if (e.code.contains('ActivityNotFoundException')) {
                       showTextDialog(
                         context,
-                        'SPICE client required',
-                        'A Spice client-app is required.',
+                        '需要 SPICE 客户端',
+                        '需要安装 SPICE 客户端应用。',
                       );
                     } else {
                       debugPrint("$e $s");
@@ -111,12 +105,12 @@ class PveConsoleMenu extends StatelessWidget {
                         showDialog(
                           context: context,
                           builder: (context) => AlertDialog(
-                            title: const Text('Got Exception'),
+                            title: const Text('发生异常'),
                             content: Text(e.message!),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.of(context).pop(),
-                                child: const Text('Close'),
+                                child: const Text('关闭'),
                               ),
                             ],
                           ),
@@ -130,10 +124,10 @@ class PveConsoleMenu extends StatelessWidget {
               ListTile(
                 title: const Text(
                   //type == "qemu" ? "noVNC Console" : "xterm.js Console",
-                  "noVNC Console", // xterm.js doesn't work that well on mobile
+                  "noVNC 控制台", // xterm.js doesn't work that well on mobile
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: const Text("Open console view"),
+                subtitle: const Text("打开控制台视图"),
                 onTap: () => _openNoVncConsole(context, type),
               ),
           ],
@@ -161,7 +155,7 @@ class PveConsoleMenu extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: const Text('关闭'),
           ),
         ],
       ),
@@ -263,7 +257,7 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Text(
-                  'Failed to initialize console: ${snapshot.error}',
+                  '控制台初始化失败：${snapshot.error}',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -307,9 +301,9 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
                 if (context.mounted) {
                   trust = await showTLSWarning(
                     context,
-                    sslError ?? 'An unknown TLS error has occurred',
-                    issuedTo ?? 'unknown',
-                    formattedHash ?? 'unknown',
+                    sslError ?? '发生未知 TLS 错误',
+                    issuedTo ?? '未知',
+                    formattedHash ?? '未知',
                   );
                 }
               }
@@ -352,27 +346,24 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
               // prevent back button from canceling this callback
               canPop: false,
               child: AlertDialog(
-                title: const Text('A TLS error has occurred:'),
+                title: const Text('发生 TLS 错误：'),
                 content: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ListTile(
-                        title: const Text('Error Message:'),
+                        title: const Text('错误信息：'),
                         subtitle: Text(sslError),
                       ),
-                      const ListTile(title: Text('Certificate Information:')),
+                      const ListTile(title: Text('证书信息：')),
                       ListTile(
-                        title: const Text('Issued to:'),
+                        title: const Text('颁发给：'),
                         subtitle: Text(issuedTo),
                       ),
-                      ListTile(
-                        title: const Text('Fingerprint:'),
-                        subtitle: Text(hash),
-                      ),
+                      ListTile(title: const Text('指纹：'), subtitle: Text(hash)),
                       const Text(''), // spacer
-                      const Text('Do you want to continue?'),
+                      const Text('是否继续？'),
                     ],
                   ),
                 ),
@@ -382,13 +373,13 @@ class PVEWebConsoleState extends State<PVEWebConsole> {
                       Navigator.of(context).pop(false);
                       Navigator.of(context).pop();
                     },
-                    child: const Text('No'),
+                    child: const Text('否'),
                   ),
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pop(true);
                     },
-                    child: const Text('Yes'),
+                    child: const Text('是'),
                   ),
                 ],
               ),

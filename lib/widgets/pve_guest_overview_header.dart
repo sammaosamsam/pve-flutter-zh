@@ -126,7 +126,7 @@ class PveGuestOverviewHeader extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Text(
-                          "HA State",
+                          "HA 状态",
                           style: TextStyle(
                             color: fgColor,
                             fontWeight: FontWeight.w500,
@@ -173,7 +173,7 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
     if (widget.rrdData == null || widget.rrdData!.isEmpty) {
       return const SizedBox(
         height: 200,
-        child: Center(child: Text('no rrd data')),
+        child: Center(child: Text('暂无 RRD 数据')),
       );
     }
     var rrdData = widget
@@ -189,7 +189,7 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
         itemBuilder: (context, item) {
           final page = item + 1;
           final pageIndicator = Text(
-            '$page of 2',
+            '第 $page 页，共 2 页',
             style: TextStyle(color: fgColor, fontWeight: FontWeight.w500),
           );
           return Column(
@@ -218,7 +218,7 @@ class _PveGuestHeaderRRDPageViewState extends State<PveGuestHeaderRRDPageView> {
                     titlePadding: const EdgeInsets.only(bottom: 80),
                     titleWidth: 200,
                     titleAlignment: CrossAxisAlignment.end,
-                    title: 'Memory',
+                    title: '内存',
                     subtitle: Renderers.formatSize(rrdData.last.mem ?? 0),
                     data: rrdData
                         .where((e) => e.mem != null)

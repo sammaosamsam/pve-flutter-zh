@@ -26,30 +26,30 @@ class StatusChip extends StatelessWidget {
     switch (status) {
       case PveResourceStatusType.running:
         statusColor = onlineColor;
-        statusText = 'online';
+        statusText = '在线';
         break;
       case PveResourceStatusType.stopped:
         statusColor = offlineColor;
-        statusText = 'offline';
+        statusText = '离线';
         break;
       case PveResourceStatusType.suspended:
         statusColor = offlineColor;
-        statusText = 'suspended';
+        statusText = '已挂起';
         break;
       case PveResourceStatusType.paused:
         statusColor = intermediateColor;
-        statusText = 'paused';
+        statusText = '已暂停';
         break;
       case PveResourceStatusType.suspending:
         statusColor = intermediateColor;
-        statusText = 'suspending';
+        statusText = '正在挂起';
         break;
       case PveResourceStatusType.prelaunch:
         statusColor = offlineColor;
-        statusText = 'prelaunch';
+        statusText = '预启动';
       default:
         statusColor = offlineColor;
-        statusText = 'unknown';
+        statusText = '未知';
     }
     return Container(
       decoration: BoxDecoration(

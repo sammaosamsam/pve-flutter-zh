@@ -27,19 +27,19 @@ class PveLxcOptions extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     ListTile(
-                      title: const Text("Name"),
-                      subtitle: Text(config.hostname ?? 'undefined'),
+                      title: const Text("名称"),
+                      subtitle: Text(config.hostname ?? '未定义'),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Start on boot",
-                      trailingText: config.onboot == true ? 'Yes' : 'No',
+                      title: "开机启动",
+                      trailingText: config.onboot == true ? '是' : '否',
                       pending: config.getPending('onboot'),
                       onSubmit: (value) => lxcBloc!.events.add(
                         UpdateLxcConfigBool('onboot', value),
                       ),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Start on boot",
+                          title: "开机启动",
                           value: config.onboot == true,
                           controller: controller,
                         );
@@ -48,20 +48,20 @@ class PveLxcOptions extends StatelessWidget {
                           lxcBloc!.events.add(RevertPendingLxcConfig('onboot')),
                     ),
                     ListTile(
-                      title: const Text("Start/Shutdown order"),
-                      subtitle: Text(config.startup ?? "Default (any)"),
+                      title: const Text("启动/关机顺序"),
+                      subtitle: Text(config.startup ?? "默认（任意）"),
                     ),
                     ListTile(
-                      title: const Text("OS Type"),
+                      title: const Text("操作系统类型"),
                       subtitle: Text("${config.ostype}"),
                     ),
                     ListTile(
-                      title: const Text("Architecture"),
+                      title: const Text("架构"),
                       subtitle: Text("${config.arch}"),
                     ),
                     PveConfigListTile<bool>(
                       title: "/dev/console",
-                      trailingText: config.console == true ? 'Yes' : 'No',
+                      trailingText: config.console == true ? '是' : '否',
                       pending: config.getPending('console'),
                       onSubmit: (v) => lxcBloc!.events.add(
                         UpdateLxcConfigBool('console', v),
@@ -78,23 +78,23 @@ class PveLxcOptions extends StatelessWidget {
                       ),
                     ),
                     ListTile(
-                      title: const Text("TTY Count"),
+                      title: const Text("TTY 数量"),
                       subtitle: Text("${config.tty ?? 2}"),
                     ),
                     ListTile(
-                      title: const Text("Console Mode"),
+                      title: const Text("控制台模式"),
                       subtitle: Text(config.cmode?.name ?? 'tty'),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Protection",
-                      trailingText: config.protection == true ? 'Yes' : 'No',
+                      title: "保护",
+                      trailingText: config.protection == true ? '是' : '否',
                       pending: config.getPending('protection'),
                       onSubmit: (v) => lxcBloc!.events.add(
                         UpdateLxcConfigBool('protection', v),
                       ),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Protection",
+                          title: "保护",
                           value: config.protection == true,
                           controller: controller,
                         );
@@ -104,14 +104,12 @@ class PveLxcOptions extends StatelessWidget {
                       ),
                     ),
                     ListTile(
-                      title: const Text("Unprivileged"),
-                      subtitle: Text(
-                        config.unprivileged ?? false ? 'Yes' : 'No',
-                      ),
+                      title: const Text("非特权"),
+                      subtitle: Text(config.unprivileged ?? false ? '是' : '否'),
                     ),
                     ListTile(
-                      title: const Text("Features"),
-                      subtitle: Text(config.features?.toString() ?? 'none'),
+                      title: const Text("功能"),
+                      subtitle: Text(config.features?.toString() ?? '无'),
                     ),
                   ],
                 ),

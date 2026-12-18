@@ -55,7 +55,7 @@ class PveConfigListTile<T> extends StatelessWidget {
               children: [
                 Text(title),
                 Chip(
-                  label: const Text('pending'),
+                  label: const Text('待处理'),
                   backgroundColor: Colors.orange,
                   onDeleted: onCancelEdit,
                 ),
@@ -73,7 +73,7 @@ class PveConfigListTile<T> extends StatelessWidget {
                 context,
                 builder: (_) {
                   return _PveConfigEditorForm(
-                    title: 'Edit: $title',
+                    title: '编辑：$title',
                     editorBuilder: editorBuilder,
                     onSubmit: onSubmit,
                   );
@@ -148,7 +148,7 @@ class _PveConfigEditorFormState<T> extends State<_PveConfigEditorForm<T>> {
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Close'),
+                  child: const Text('关闭'),
                 ),
               ],
             ),
@@ -158,7 +158,7 @@ class _PveConfigEditorFormState<T> extends State<_PveConfigEditorForm<T>> {
               alignment: Alignment.bottomRight,
               child: FilledButton(
                 onPressed: _isDirty ? _submit : null,
-                child: const Text('Update'),
+                child: const Text('更新'),
               ),
             ),
             const SizedBox(height: 8),

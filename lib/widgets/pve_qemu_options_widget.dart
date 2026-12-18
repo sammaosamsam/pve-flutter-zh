@@ -34,18 +34,18 @@ class PveQemuOptions extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     ListTile(
-                      title: const Text("Name"),
-                      subtitle: Text(config.name ?? 'VM$guestID'),
+                      title: const Text("名称"),
+                      subtitle: Text(config.name ?? '虚拟机$guestID'),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Start on boot",
-                      trailingText: config.onboot == true ? 'Yes' : 'No',
+                      title: "开机启动",
+                      trailingText: config.onboot == true ? '是' : '否',
                       pending: config.getPending('onboot'),
                       onSubmit: (v) =>
                           bloc.events.add(UpdateQemuConfigBool('onboot', v)),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Start on boot",
+                          title: "开机启动",
                           value: config.onboot == true,
                           controller: controller,
                         );
@@ -54,31 +54,31 @@ class PveQemuOptions extends StatelessWidget {
                           bloc.events.add(RevertPendingQemuConfig('onboot')),
                     ),
                     ListTile(
-                      title: const Text("Start/Shutdown order"),
-                      subtitle: Text(config.startup ?? "Default (any)"),
+                      title: const Text("启动/关机顺序"),
+                      subtitle: Text(config.startup ?? "默认（任意）"),
                     ),
                     ListTile(
-                      title: const Text("OS Type"),
+                      title: const Text("操作系统类型"),
                       subtitle: Text(
                         config.ostype != null
                             ? "${config.ostype!.type} ${config.ostype!.description}"
-                            : "Other",
+                            : "其他",
                       ),
                     ),
                     //TODO add better ui component e.g. collapseable
                     ListTile(
-                      title: const Text("Boot Device"),
-                      subtitle: Text(config.boot ?? 'Disk, Network, USB'),
+                      title: const Text("启动设备"),
+                      subtitle: Text(config.boot ?? '磁盘、网络、USB'),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Use tablet for pointer",
-                      trailingText: config.tablet == true ? 'Yes' : 'No',
+                      title: "使用平板作为指针设备",
+                      trailingText: config.tablet == true ? '是' : '否',
                       pending: config.getPending('tablet'),
                       onSubmit: (v) =>
                           bloc.events.add(UpdateQemuConfigBool('tablet', v)),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Use tablet for pointer",
+                          title: "使用平板作为指针设备",
                           value: config.tablet == true,
                           controller: controller,
                         );
@@ -87,18 +87,18 @@ class PveQemuOptions extends StatelessWidget {
                           bloc.events.add(RevertPendingQemuConfig('tablet')),
                     ),
                     ListTile(
-                      title: const Text("Hotplug"),
+                      title: const Text("热插拔"),
                       subtitle: Text(config.hotplug ?? 'disk,network,usb'),
                     ),
                     PveConfigListTile<bool>(
-                      title: "ACPI support",
-                      trailingText: config.acpi == true ? 'Yes' : 'No',
+                      title: "ACPI 支持",
+                      trailingText: config.acpi == true ? '是' : '否',
                       pending: config.getPending('acpi'),
                       onSubmit: (v) =>
                           bloc.events.add(UpdateQemuConfigBool('acpi', v)),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "ACPI support",
+                          title: "ACPI 支持",
                           value: config.acpi == true,
                           controller: controller,
                         );
@@ -107,14 +107,14 @@ class PveQemuOptions extends StatelessWidget {
                           bloc.events.add(RevertPendingQemuConfig('acpi')),
                     ),
                     PveConfigListTile<bool>(
-                      title: "KVM hardware virtualization",
-                      trailingText: config.kvm == true ? 'Yes' : 'No',
+                      title: "KVM 硬件虚拟化",
+                      trailingText: config.kvm == true ? '是' : '否',
                       pending: config.getPending('kvm'),
                       onSubmit: (v) =>
                           bloc.events.add(UpdateQemuConfigBool('kvm', v)),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "KVM hardware virtualization",
+                          title: "KVM 硬件虚拟化",
                           value: config.kvm == true,
                           controller: controller,
                         );
@@ -123,14 +123,14 @@ class PveQemuOptions extends StatelessWidget {
                           bloc.events.add(RevertPendingQemuConfig('kvm')),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Freeze CPU on startup",
-                      trailingText: config.freeze == true ? 'Yes' : 'No',
+                      title: "启动时冻结 CPU",
+                      trailingText: config.freeze == true ? '是' : '否',
                       pending: config.getPending('freeze'),
                       onSubmit: (v) =>
                           bloc.events.add(UpdateQemuConfigBool('freeze', v)),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Freeze CPU on startup",
+                          title: "启动时冻结 CPU",
                           value: config.freeze == true,
                           controller: controller,
                         );
@@ -139,14 +139,14 @@ class PveQemuOptions extends StatelessWidget {
                           bloc.events.add(RevertPendingQemuConfig('freeze')),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Use local time for RTC",
-                      trailingText: config.localtime == true ? 'Yes' : 'No',
+                      title: "RTC 使用本地时间",
+                      trailingText: config.localtime == true ? '是' : '否',
                       pending: config.getPending('localtime'),
                       onSubmit: (v) =>
                           bloc.events.add(UpdateQemuConfigBool('localtime', v)),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Use local time for RTC",
+                          title: "RTC 使用本地时间",
                           value: config.localtime == true,
                           controller: controller,
                         );
@@ -155,28 +155,28 @@ class PveQemuOptions extends StatelessWidget {
                           bloc.events.add(RevertPendingQemuConfig('localtime')),
                     ),
                     ListTile(
-                      title: const Text("RTC start date"),
+                      title: const Text("RTC 启动日期"),
                       subtitle: Text(config.startdate ?? 'now'),
                     ),
                     ListTile(
-                      title: const Text("SMBIOS settings (type1)"),
+                      title: const Text("SMBIOS 设置（type1）"),
                       subtitle: Text(config.smbios1 ?? ''),
                     ),
                     //Todo enhance UI
                     ListTile(
-                      title: const Text("QEMU Guest Agent"),
-                      subtitle: Text(config.agent ?? 'Default (disabled)'),
+                      title: const Text("QEMU 客户机代理"),
+                      subtitle: Text(config.agent ?? '默认（已禁用）'),
                     ),
                     PveConfigListTile<bool>(
-                      title: "Protection",
-                      trailingText: config.protection == true ? 'Yes' : 'No',
+                      title: "保护",
+                      trailingText: config.protection == true ? '是' : '否',
                       pending: config.getPending('protection'),
                       onSubmit: (v) => bloc.events.add(
                         UpdateQemuConfigBool('protection', v),
                       ),
                       editorBuilder: (_, controller) {
                         return PveConfigSwitchForm(
-                          title: "Protection",
+                          title: "保护",
                           value: config.protection == true,
                           controller: controller,
                         );
@@ -186,14 +186,12 @@ class PveQemuOptions extends StatelessWidget {
                       ),
                     ),
                     ListTile(
-                      title: const Text("Spice Enhancements"),
-                      subtitle: Text(
-                        config.spiceEnhancements ?? 'No enhancements',
-                      ),
+                      title: const Text("SPICE 增强功能"),
+                      subtitle: Text(config.spiceEnhancements ?? '无增强功能'),
                     ),
                     ListTile(
-                      title: const Text("VM State Storage"),
-                      subtitle: Text(config.vmstatestorage ?? 'Automatic'),
+                      title: const Text("虚拟机状态存储"),
+                      subtitle: Text(config.vmstatestorage ?? '自动'),
                     ),
                   ],
                 ),

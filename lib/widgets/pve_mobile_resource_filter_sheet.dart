@@ -22,12 +22,12 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8.0, 20.0, 8.0, 0),
                 child: ListTile(
-                  title: const Text('Filter Results'),
+                  title: const Text('筛选结果'),
                   trailing: rBloc.isFiltered
                       ? TextButton(
                           onPressed: () => rBloc.events.add(ResetFilter()),
                           child: Text(
-                            'Reset',
+                            '重置',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.secondary,
                             ),
@@ -38,10 +38,10 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
               ),
               const Divider(indent: 0, endIndent: 0),
               _PveFilterSheetSection(
-                sectionTitle: 'Type',
+                sectionTitle: '类型',
                 items: [
                   _ProxmoxResourceFilterListTile(
-                    title: 'Nodes',
+                    title: '节点',
                     value: state.typeFilter.contains('node'),
                     onChanged: (v) => rBloc.events.add(
                       FilterResources(
@@ -50,7 +50,7 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                     ),
                   ),
                   _ProxmoxResourceFilterListTile(
-                    title: 'Qemu',
+                    title: '虚拟机',
                     value: state.typeFilter.contains('qemu'),
                     onChanged: (v) => rBloc.events.add(
                       FilterResources(
@@ -59,7 +59,7 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                     ),
                   ),
                   _ProxmoxResourceFilterListTile(
-                    title: 'LXC',
+                    title: 'LXC 容器',
                     value: state.typeFilter.contains('lxc'),
                     onChanged: (v) => rBloc.events.add(
                       FilterResources(
@@ -68,7 +68,7 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                     ),
                   ),
                   _ProxmoxResourceFilterListTile(
-                    title: 'Storage',
+                    title: '存储',
                     value: state.typeFilter.contains('storage'),
                     onChanged: (v) => rBloc.events.add(
                       FilterResources(
@@ -83,12 +83,12 @@ class PveMobileResourceFilterSheet extends StatelessWidget {
                 ],
               ),
               _PveFilterSheetSection(
-                sectionTitle: 'Status',
+                sectionTitle: '状态',
                 items: [
                   for (var filterItem in [
-                    (title: 'Online', type: PveResourceStatusType.running),
-                    (title: 'Offline', type: PveResourceStatusType.stopped),
-                    (title: 'Paused', type: PveResourceStatusType.paused),
+                    (title: '在线', type: PveResourceStatusType.running),
+                    (title: '离线', type: PveResourceStatusType.stopped),
+                    (title: '已暂停', type: PveResourceStatusType.paused),
                   ])
                     _ProxmoxResourceFilterListTile(
                       title: filterItem.title,

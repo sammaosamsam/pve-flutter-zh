@@ -4,10 +4,10 @@ import 'package:proxmox_dart_api_client/proxmox_dart_api_client.dart';
 
 class Renderers {
   static const supportLevelMap = {
-    'c': 'Community',
-    'b': 'Basic',
-    's': 'Standard',
-    'p': 'Premium',
+    'c': '社区版',
+    'b': '基础版',
+    's': '标准版',
+    'p': '高级版',
   };
 
   static String formatSize(num? size) {
@@ -48,6 +48,23 @@ class Renderers {
     }
   }
 
+  static String getResourceTypeLabel(String type) {
+    switch (type) {
+      case "node":
+        return '节点';
+      case "qemu":
+        return '虚拟机';
+      case "lxc":
+        return 'LXC 容器';
+      case "storage":
+        return '存储';
+      case "pool":
+        return '资源池';
+      default:
+        return type;
+    }
+  }
+
   static String renderDuration(Duration duration) {
     String twoDigits(int n) {
       if (n >= 10) return "$n";
@@ -59,7 +76,7 @@ class Renderers {
     String seconds = twoDigits(duration.inSeconds.remainder(60));
 
     if (duration.inDays > 0) {
-      return "${duration.inDays}d $hours:$minutes:$seconds";
+      return "${duration.inDays}天 $hours:$minutes:$seconds";
     } else {
       return "$hours:$minutes:$seconds";
     }
@@ -78,6 +95,6 @@ class Renderers {
   }
 
   static String renderSupportLevel(String? level) {
-    return supportLevelMap[level ?? 'none'] ?? 'no support';
+    return supportLevelMap[level ?? 'none'] ?? '无支持';
   }
 }

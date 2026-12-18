@@ -93,8 +93,8 @@ class _PveRRDChartState extends State<PveRRDChart> {
             children: [
               Text(
                 widget.dataRenderer != null
-                    ? 'max ${widget.dataRenderer!(globalMaxima)}'
-                    : 'max $globalMaximaLabel',
+                    ? '最大值 ${widget.dataRenderer!(globalMaxima)}'
+                    : '最大值 $globalMaximaLabel',
                 style: TextStyle(color: fgColor, fontSize: 11),
               ),
             ],
@@ -138,7 +138,7 @@ class _PveRRDChartState extends State<PveRRDChart> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'past ${Renderers.renderDuration(timeWindow)}',
+              '近 ${Renderers.renderDuration(timeWindow)}',
               style: TextStyle(color: fgColor, fontSize: 11),
             ),
             if (widget.bottomRight != null) widget.bottomRight!,

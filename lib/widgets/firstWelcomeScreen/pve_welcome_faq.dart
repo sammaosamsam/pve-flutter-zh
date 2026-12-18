@@ -18,14 +18,10 @@ class PveWelcomePageFAQ extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const PveQuestion(
-            text: "How do I connect if I am not using the default port 8006?",
-          ),
+          const PveQuestion(text: "如果不使用默认端口 8006，该如何连接？"),
+          const PveAnswer(text: "在地址末尾用冒号加上端口。若使用默认的 HTTPS 端口，请添加 443。"),
           const PveAnswer(
-            text: "Add the port at the end, separated by a colon. For the default https port add 443.",
-          ),
-          const PveAnswer(
-            text: "For example: 192.168.1.10",
+            text: "例如：192.168.1.10",
             spans: [
               TextSpan(
                 text: ":443",
@@ -36,14 +32,10 @@ class PveWelcomePageFAQ extends StatelessWidget {
               ),
             ],
           ),
-          const PveQuestion(text: "What about remote consoles?"),
-          const PveAnswer(
-            text: "Spice is currently supported, and we also support VNC through noVNC.",
-          ),
-          const PveQuestion(text: "Which Spice client works?"),
-          const PveAnswer(
-            text: 'Currently only the following 3rd party Spice client works:',
-          ),
+          const PveQuestion(text: "远程控制台怎么办？"),
+          const PveAnswer(text: "目前支持 Spice，也可通过 noVNC 使用 VNC。"),
+          const PveQuestion(text: "哪个 Spice 客户端可用？"),
+          const PveAnswer(text: '目前仅以下第三方 Spice 客户端可用：'),
           Center(
             child: OutlinedButton(
               onPressed: () {

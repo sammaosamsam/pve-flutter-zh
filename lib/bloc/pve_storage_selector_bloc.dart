@@ -27,7 +27,7 @@ class PveStorageSelectorBloc
       );
 
       if (selected == null && latestState.selected != null) {
-        yield* yieldErrorState('Selected storage no longer available');
+        yield* yieldErrorState('所选存储已不可用。');
       }
 
       if (storages.length == 1 && selected == null) {

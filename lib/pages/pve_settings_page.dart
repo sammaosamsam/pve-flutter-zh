@@ -17,11 +17,11 @@ class PveSettingsPage extends StatelessWidget {
           children: [
             ProxmoxGeneralSettingsForm(),
             _PveSettingsSection(
-              sectionTitle: 'LEGAL',
+              sectionTitle: '法律信息',
               items: [
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
-                  title: const Text('Privacy Policy'),
+                  title: const Text('隐私政策'),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _launchUrl(
                     url: Links.privacyPolicyUrl,
@@ -29,7 +29,7 @@ class PveSettingsPage extends StatelessWidget {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Could not launch privacy policy'),
+                          content: Text('无法打开隐私政策。'),
                         ),
                       );
                     },
@@ -38,18 +38,18 @@ class PveSettingsPage extends StatelessWidget {
               ],
             ),
             _PveSettingsSection(
-              sectionTitle: 'HELP',
+              sectionTitle: '帮助',
               items: [
                 ListTile(
                   leading: Icon(Icons.web),
                   trailing: const Icon(Icons.open_in_new),
-                  title: const Text('Proxmox Forum'),
+                  title: const Text('Proxmox 论坛'),
                   onTap: () => _launchUrl(
                     url: Links.proxmoxForum,
                     onFailure: () {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Could not open forum')),
+                        const SnackBar(content: Text('无法打开论坛。')),
                       );
                     },
                   ),
@@ -57,14 +57,14 @@ class PveSettingsPage extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.bug_report_outlined),
                   trailing: const Icon(Icons.open_in_new),
-                  title: const Text('Report a bug'),
+                  title: const Text('报告问题'),
                   onTap: () => _launchUrl(
                     url: Links.bugzillaUri,
                     onFailure: () {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Could not open bugzilla'),
+                          content: Text('无法打开 Bugzilla。'),
                         ),
                       );
                     },

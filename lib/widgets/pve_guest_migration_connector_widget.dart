@@ -63,7 +63,7 @@ class PveMigrateStreamConnector extends StatelessWidget {
                 state.nodeID,
                 taskUPID,
                 icon: const Icon(Icons.save),
-                jobTitle: Text('Migration ${mBloc.guestID}'),
+                jobTitle: Text('迁移 ${mBloc.guestID}'),
               );
             }
 

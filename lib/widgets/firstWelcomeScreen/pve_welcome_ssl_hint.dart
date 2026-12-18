@@ -12,10 +12,8 @@ class PveWelcomePageSSLValidation extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const PveQuestion(text: "Are you using a self signed certificate?"),
-          const PveAnswer(
-            text: "Disable SSL Validation in the Login Manager settings.",
-          ),
+          const PveQuestion(text: "您使用的是自签名证书吗？"),
+          const PveAnswer(text: "请在登录管理器设置中关闭 SSL 证书验证。"),
           Column(
             children: [
               Padding(

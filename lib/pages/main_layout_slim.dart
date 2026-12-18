@@ -114,16 +114,16 @@ class PveMobileBottomNavigationbar extends StatelessWidget {
     return NavigationBar(
       backgroundColor: light ? Colors.white : ProxmoxColors.greyShade40,
       destinations: const <Widget>[
-        NavigationDestination(icon: Icon(Icons.dashboard), label: "Dashboard"),
+        NavigationDestination(icon: Icon(Icons.dashboard), label: "仪表盘"),
         NavigationDestination(
           icon: Icon(Icons.developer_board),
-          label: "Resources",
+          label: "资源",
         ),
         NavigationDestination(
           icon: Icon(Icons.supervised_user_circle),
-          label: "Access",
+          label: "访问控制",
         ),
-        NavigationDestination(icon: Icon(Icons.logout), label: "Sites"),
+        NavigationDestination(icon: Icon(Icons.logout), label: "退出登录"),
       ],
       selectedIndex: pageSelector.value,
       onDestinationSelected: (int index) {
@@ -160,7 +160,7 @@ class MobileDashboard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Proxmox', style: TextStyle(fontSize: 14)),
-            Text('Virtual Environment', style: TextStyle(fontSize: 14)),
+            Text('虚拟化环境', style: TextStyle(fontSize: 14)),
           ],
         ),
         leading: const Icon(ProxmoxIcons.proxmox, size: 36),
@@ -188,14 +188,14 @@ class MobileDashboard extends StatelessWidget {
                   if (cState.cluster != null) ...[
                     ListTile(
                       title: const Text(
-                        "Status",
+                        "状态",
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
                       subtitle: Text(
-                        cState.cluster?.name ?? "Datacenter",
+                        cState.cluster?.name ?? "数据中心",
                         style: const TextStyle(color: Colors.white),
                       ),
                       trailing: SizedBox(
@@ -223,7 +223,7 @@ class MobileDashboard extends StatelessWidget {
                                 .primaryContainer,
                             avatar: const Icon(Icons.report, color: Colors.red),
                             label: const Text(
-                              'Subscription',
+                              '订阅',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -251,7 +251,7 @@ class MobileDashboard extends StatelessWidget {
                               size: 20,
                             ),
                             label: const Text(
-                              'Virtual Machines',
+                              '虚拟机',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -289,7 +289,7 @@ class MobileDashboard extends StatelessWidget {
                               size: 20,
                             ),
                             label: const Text(
-                              'Containers',
+                              '容器',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -337,20 +337,20 @@ class MobileDashboard extends StatelessWidget {
                               .toStringAsFixed(2);
                       return PveResourceDataCardWidget(
                         title: const Text(
-                          'Analytics',
+                          '分析',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
                           ),
                         ),
-                        subtitle: const Text('Usage across all online nodes'),
+                        subtitle: const Text('所有在线节点的使用率'),
                         children: [
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: ProxmoxGaugeChartListTile(
                               title: const Text('CPU'),
                               subtitle: Text(
-                                '$aggrCpus Cores ${nodes.length} Nodes',
+                                '$aggrCpus 核 · ${nodes.length} 个节点',
                               ),
                               legend: Text('$cpuUsagePercent %'),
                               value: aggrCpuUsage,
@@ -360,9 +360,9 @@ class MobileDashboard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: ProxmoxGaugeChartListTile(
-                              title: const Text('Memory'),
+                              title: const Text('内存'),
                               subtitle: Text(
-                                '${Renderers.formatSize(aggrMemUsage)} of ${Renderers.formatSize(aggrMem)}',
+                                '${Renderers.formatSize(aggrMemUsage)} / ${Renderers.formatSize(aggrMem)}',
                               ),
                               legend: Text('$memUsagePercent %'),
                               value: aggrMemUsage,
@@ -375,7 +375,7 @@ class MobileDashboard extends StatelessWidget {
                   ),
                   PveResourceDataCardWidget(
                     title: const Text(
-                      'Nodes',
+                      '节点',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 20,
@@ -408,7 +408,7 @@ class MobileDashboard extends StatelessWidget {
                       final offCTs = totalCTs - onlineCTs.length;
                       return PveResourceDataCardWidget(
                         title: const Text(
-                          'Guests',
+                          '客户机',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 20,
@@ -416,7 +416,7 @@ class MobileDashboard extends StatelessWidget {
                         ),
                         children: <Widget>[
                           ListTile(
-                            title: const Text("Virtual Machines"),
+                            title: const Text("虚拟机"),
                             trailing: Text(totalVMs.toString()),
                             leading: Icon(
                               Renderers.getDefaultResourceIcon('qemu'),
@@ -439,7 +439,7 @@ class MobileDashboard extends StatelessWidget {
                           ListTile(
                             dense: true,
                             title: const Text(
-                              "Online",
+                              "在线",
                               style: TextStyle(fontSize: 14),
                             ),
                             leading: const Icon(
@@ -468,7 +468,7 @@ class MobileDashboard extends StatelessWidget {
                           ListTile(
                             dense: true,
                             title: const Text(
-                              "Offline",
+                              "离线",
                               style: TextStyle(fontSize: 14),
                             ),
                             leading: const Icon(Icons.stop),
@@ -493,7 +493,7 @@ class MobileDashboard extends StatelessWidget {
                           ),
                           const Divider(indent: 10),
                           ListTile(
-                            title: const Text("Containers"),
+                            title: const Text("容器"),
                             trailing: Text(totalCTs.toString()),
                             leading: Icon(
                               Renderers.getDefaultResourceIcon('lxc'),
@@ -516,7 +516,7 @@ class MobileDashboard extends StatelessWidget {
                           ListTile(
                             dense: true,
                             title: const Text(
-                              "Online",
+                              "在线",
                               style: TextStyle(fontSize: 14),
                             ),
                             leading: const Icon(
@@ -545,7 +545,7 @@ class MobileDashboard extends StatelessWidget {
                           ListTile(
                             dense: true,
                             title: const Text(
-                              "Offline",
+                              "离线",
                               style: TextStyle(fontSize: 14),
                             ),
                             leading: const Icon(Icons.stop),
@@ -615,7 +615,7 @@ class PveNodeListTile extends StatelessWidget {
       }
       return supportLevel;
     }
-    return 'offline';
+    return '离线';
   }
 }
 
@@ -651,7 +651,7 @@ class MobileResourceOverview extends StatelessWidget {
               itemBuilder: (context, index) {
                 final resource = fResources[index];
                 StatelessWidget listWidget = const ListTile(
-                  title: Text('Unknown resource type'),
+                  title: Text('未知资源类型'),
                 );
                 if (const ['lxc', 'qemu'].contains(resource.type)) {
                   listWidget = PveGuestListTile(resource: resource);
@@ -675,7 +675,7 @@ class MobileResourceOverview extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.all(12.0),
                         child: Text(
-                          resource.type.toUpperCase(),
+                          Renderers.getResourceTypeLabel(resource.type),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -907,7 +907,7 @@ class MobileAccessManagement extends StatelessWidget {
       length: 5,
       child: Scaffold(
         appBar: PveAppBar(
-          title: const Text('Permissions'),
+          title: const Text('权限'),
           //backgroundColor: Colors.transparent,
           elevation: 0.0,
           automaticallyImplyLeading: false,
@@ -921,11 +921,11 @@ class MobileAccessManagement extends StatelessWidget {
             ),
             indicatorColor: Theme.of(context).colorScheme.secondary,
             tabs: const [
-              Tab(text: 'Users', icon: Icon(Icons.person)),
-              Tab(text: 'API Tokens', icon: Icon(Icons.person_outline)),
-              Tab(text: 'Groups', icon: Icon(Icons.group)),
-              Tab(text: 'Roles', icon: Icon(Icons.lock_open)),
-              Tab(text: 'Domains', icon: Icon(Icons.domain)),
+              Tab(text: '用户', icon: Icon(Icons.person)),
+              Tab(text: 'API 令牌', icon: Icon(Icons.person_outline)),
+              Tab(text: '组', icon: Icon(Icons.group)),
+              Tab(text: '角色', icon: Icon(Icons.lock_open)),
+              Tab(text: '认证域', icon: Icon(Icons.domain)),
             ],
           ),
         ),
@@ -954,7 +954,7 @@ class MobileAccessManagement extends StatelessWidget {
                     if (aState.tokens.isEmpty)
                       Align(
                         child: Text(
-                          "No Tokens",
+                          "暂无令牌",
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       )
@@ -963,7 +963,7 @@ class MobileAccessManagement extends StatelessWidget {
                         itemCount: aState.tokens.length,
                         itemBuilder: (context, index) {
                           final token = aState.tokens[index];
-                          var expireDate = 'never';
+                          var expireDate = '永不';
                           if (token.expire != null &&
                               token.expire?.millisecondsSinceEpoch != 0) {
                             expireDate = DateFormat.yMd().format(token.expire!);
@@ -971,14 +971,14 @@ class MobileAccessManagement extends StatelessWidget {
 
                           return ListTile(
                             title: Text('${token.userid} ${token.tokenid}'),
-                            subtitle: Text('Expires: $expireDate'),
+                            subtitle: Text('到期时间：$expireDate'),
                           );
                         },
                       ),
                     if (aState.groups.isEmpty)
                       Align(
                         child: Text(
-                          "No Groups",
+                          "暂无组",
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       )
@@ -1030,7 +1030,7 @@ class MobileAccessManagement extends StatelessWidget {
                                       ),
                                       ListTile(
                                         title: Text(
-                                          'Group members (${users.length})',
+                                          '组成员（${users.length}）',
                                         ),
                                       ),
                                       const Divider(),
@@ -1065,8 +1065,8 @@ class MobileAccessManagement extends StatelessWidget {
                           title: Text(role.roleid),
                           subtitle: Text(
                             (role.special ?? false)
-                                ? 'Built in Role'
-                                : 'Custom',
+                                ? '内置角色'
+                                : '自定义',
                           ),
                           trailing: const Icon(Icons.arrow_right),
                           onTap: () => showModalBottomSheet(
@@ -1104,7 +1104,7 @@ class MobileAccessManagement extends StatelessWidget {
                                     ),
                                     ListTile(
                                       title: Text(
-                                        'Privileges (${perms.length})',
+                                        '权限（${perms.length}）',
                                       ),
                                     ),
                                     const Divider(),
